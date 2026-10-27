@@ -989,7 +989,7 @@
       ]
     },
     "registerDataCallback": {
-      "callbackFunction": [
+      "dataCallbackFunction": [
         "CallbackArgCheck.Function(var)"
       ]
     },
@@ -1075,7 +1075,7 @@
     },
     "drawText": {
       "text": [
-        "Deprecated.drawAlignedText?Warning:use drawAlignedText for better placement"
+        "Deprecated.drawAlignedText$?warning$:use drawAlignedText for better placement"
       ]
     },
     "fillAll": {
@@ -1085,7 +1085,7 @@
     },
     "fillRect": {
       "this": [
-        "MethodTouched.setColour,setGradientFill?Warning:Colour not set"
+        "GraphicsCheck.ColourSet"
       ],
       "area": [
         "GraphicsCheck.Area"
@@ -1527,12 +1527,12 @@
     },
     "setValueAsync": {
       "newValue": [
-        "Deprecated.setValue?Warning:Use setUseExternalConnection(), then setValue() instead."
+        "Deprecated.setValue$?warning$:Use setUseExternalConnection(), then setValue() instead"
       ]
     },
     "setValueSync": {
       "newValue": [
-        "Deprecated.setValue?Warning:Use setUseExternalConnection(), then setValue() instead."
+        "Deprecated.setValue$?warning$:Use setUseExternalConnection(), then setValue() instead"
       ]
     },
     "setRangeProperty": {
@@ -1645,7 +1645,9 @@
       ]
     },
     "clear": {
-      "this": "MethodTouched.$Reset$"
+      "this": [
+        "MethodTouched.$Reset$"
+      ]
     },
     "createStrokedPath": {
       "strokeData": [
@@ -3187,21 +3189,6 @@
     "storeEvent": {
       "holder": [
         "ObjectType.MessageHolder"
-      ]
-    }
-  },
-  "ScriptLookAndFeel": {
-    "registerFunction": {
-      "functionName": [
-        "StringValidator.Options[$CUSTOM.LafFunctions$]"
-      ],
-      "paintFunction": [
-        "CallbackArgCheck.Function(Graphics,MetaObjects::obj)"
-      ]
-    },
-    "setInlineStyleSheet": {
-      "cssCode": [
-        "Conditional.cssCode"
       ]
     }
   }

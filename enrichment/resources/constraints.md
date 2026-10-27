@@ -1,12 +1,33 @@
-# Constraint Normalization Guide
+# Constraint Guide
 
-This guide defines how natural-language parameter constraints from `constraints.json` are converted into diagnostic checks for the HiseScript shadow parser.
+This guide contains the syntax and rules for the JSON constraints file that is loaded and embedded by the HISE Shadow parser.
 
-The goal is **actionable, parser-stage validation**, not a complete restatement of the documentation. Preserve only constraints that can produce a reliable diagnostic or explicitly mark a parameter for a custom diagnostic implementation.
+## File Structure
 
-## Output form
+The JSON file contains checks for methods of a class for each parameter in the following structure:
 
-A normalized constraint is a string consisting of a check type followed by an optional argument:
+```json
+{
+  "ClassName":
+  {
+    "methodName":
+    {
+      "argumentId": [
+        "CheckType.argument",
+        "CheckType.argument"
+      ]
+    }	
+  }
+}
+```
+
+The `argumentId` must match the argument name in the full JSON help document. There is a special sentinel argument ID, `this`, which is used for checks that are not bound to a parameter or for methods without parameters. The `this` value contains the Lightweight diagnostic object.
+
+If a parameter needs more than one independent check, the normalized representation may contain multiple check entries.
+
+## Check Syntax
+
+A normalized constraint is a string consisting of a check type followed by an optional argument. Each argument entry contains an array of one or more normalized constraints:
 
 ```text
 CheckType.argument
@@ -18,18 +39,30 @@ Arguments that contain structured data use valid JSON:
 RangeCheck.{"min":0,"max":127,"inclusive":true,"clamps":false}
 ```
 
-If a parameter needs more than one independent check, the normalized representation may contain multiple check entries.
+## Override warning level & message
 
-## General rules
+To customize the diagnostic message, or to promote or demote its severity, use the `Check$?Severity$:Message$>Hint` syntax, for example:
 
-1. **Prefer deterministic checks.** Emit a check only when the source constraint gives enough information for a reliable parser diagnostic or clearly identifies a custom check.
-2. **Use method and parameter context.** Short constraints such as `1 argument`, `valid property ID`, or `range depends on the parameter` cannot be interpreted in isolation.
-3. **Scan the relevant C++ method when needed.** Valid option strings are often embedded in the implementation, for example in a `StringArray` or switch statement. The LLM should do a quick source scan rather than inventing values.
-4. **Use public/runtime concepts rather than internal C++ implementation types.** For example, normalize `ProcessorFilterStatistics::Holder` to `CurveEq`.
-5. **Do not infer checks from generic prose.** Skip behavioral descriptions, implementation details, internal sanitation, defaults, optionality, and constraints that require inspecting dynamic values unavailable to the parser.
-6. **Custom checks are valid.** `Conditional.<parameterName>` and `$CUSTOM.…$` explicitly identify cases requiring hand-written diagnostic logic.
+```text
+MethodTouched.startNewSubPath$?warning$:addArc needs a bounding box to be rendered consistently$>Call startNewSubPath twice with the top-left and bottom right corner of the area for a consistent bounding
+```
+
+> Omit the point at the end of a sentence, HISE will add that for you in the diagnostic message.
+
+The available severity strings are:
+
+```text
+"error"
+"warning"
+"info"
+"hint"
+```
+
+These map to `hise::DiagnosticBase::DiagnosticResult::getSeverityString()`.
 
 ## Check categories
+
+These checks are available:
 
 ### Range checks
 
@@ -52,7 +85,7 @@ RangeCheck.{"min":0.0,"max":1.0,"inclusive":true,"clamps":true}
 RangeCheck.{"min":0,"max":"$PP.MAX_SCRIPT_HEIGHT$","inclusive":true}
 ```
 
-- A bound requiring a custom runtime expression uses `$CUSTOM.…$`:
+- A bound requiring a custom runtime expression uses `$CUSTOM.expression$`:
 
 ```text
 RangeCheck.{"min":0,"max":"$CUSTOM.getNumAttributes() - 1$","inclusive":true}
@@ -75,42 +108,66 @@ CallbackArgCheck.Function(Graphics)
 CallbackArgCheck.Inline(ScriptSlider, double)
 ```
 
-The typed form contains the callback mode followed by the callback argument types in order. It is preferred when the C++ source or established API semantics provide the types. `ScriptPanel.setPaintRoutine` always receives a `Graphics` object, while `ScriptSlider.setControlCallback` receives `(ScriptSlider, double)` even though the original constraint only states the callback arity.
+The typed form contains the callback mode followed by the callback argument types in order. Separate multiple callback argument types with commas. It is preferred when the C++ source or established API semantics provide the types. `ScriptPanel.setPaintRoutine` always receives a `Graphics` object, while `ScriptSlider.setControlCallback` receives `(ScriptSlider, double)` even though the original constraint only states the callback arity.
 
-If the argument is a generic Object, you can override this with a custom diagnostic type using the syntax
+If a callback argument has the generic `Object` type, you can override it with a custom diagnostic type using this syntax:
 
 ```text
 CallbackArgCheck.Function(MetaObjects::ClassId)
 ```
 
-`ClassId` must be registered in `hise::LightweightDiagnostics::Factory::registerMetaType()` and be implemented as custom check class that performs custom diagnostics.
+`ClassId` must be registered in `hise::LightweightDiagnostics::Factory::registerMetaType()` and implemented as a custom check class that performs the diagnostic.
 
-Modes established so far:
+The available realtime modes are:
 
 - `Function`: callback/function required; use only when the arity is known.
 - `Inline`: callback must be an inline function.
 - `Realtime`: callback must be realtime-capable.
 
-Do not infer arity, argument types, or realtime/inline requirements from `Must be a function` alone. A vague callback constraint requires a C++ source scan when the method or parameter is an obvious callback candidate.
+#### Conditional realtime restrictions
 
-#### Callback hardening rule
-
-Callback-looking parameters must not silently pass through without a callback check. Treat a parameter as an obvious callback candidate when either:
-
-- the method name contains `Callback` (for example, `setServerCallback`), or
-- the parameter name is callback-like, such as `callback`, `function`, `callbackFunction`, `handler`, or another clearly equivalent name.
-
-Every obvious callback candidate must resolve to the appropriate `CallbackArgCheck` type. First use explicit arity, inline, and realtime information from the constraint text. If the constraint is underspecified, scan the C++ declaration and implementation to determine the callback signature and requirements. If the source still does not provide enough information, mark the parameter for a diagnostic follow-up rather than treating it as an ordinary function parameter.
-
-Examples:
+Conditional realtime requirements can be checked with the syntax
 
 ```text
-CallbackArgCheck.2.Inline
-CallbackArgCheck.3.Realtime
-CallbackArgCheck.1.Function
+CallbackArgCheck.Realtime?argumentId(...)
 ```
 
-This rule is stronger than the general disregard rule: `Must be a function` may be insufficient to construct the final check, but it is a signal that source lookup is required for an obvious callback candidate.
+Here, the bare `?` is followed directly by the controlling `argumentId`. This is different from a severity override, where the `?` is followed by a severity and then `$:`. The `argumentId` is the name of the parameter that sets the notification type. If the given variable evaluates to `AsyncNotification` (which requires a hardcoded literal in the calling code), then this diagnostic realtime restriction will be demoted to `Function` to allow async function callbacks.
+
+This is because many functions allow a non-realtime function to be used in async notifications:
+
+```js
+const var th = Engine.createTransportHandler();
+
+// Fail, sync callbacks must be inline functions
+th.setOnTempoChange(SyncNotification, function(isPlaying)
+{
+	
+});
+
+// OK, async callbacks don't need to be realtime safe
+th.setOnTempoChange(AsyncNotification, function(isPlaying)
+{
+	
+});
+```
+
+#### Predefined JSON arguments
+
+If a callback expects a JSON object with a predefined structure, you can give the check argument a type hint. This creates a diagnostic object that verifies `Object.property` accesses against the given structure. Use this syntax:
+
+```text
+CallbackArgCheck.Function(JSON{"Type":"String","rowIndex":"int","columnId":"String","value":"var"})
+```
+
+With this information, the shadow parser can detect errors like this:
+
+```javascript
+x.setCallback(function(obj)
+{
+	Console.print(obj.columnID); // wrong: parameter object has `columnId` property
+});
+```
 
 ### Runtime ID checks
 
@@ -154,6 +211,16 @@ Use `StringValidator.Option[...]` for a finite set of string options. The values
 StringValidator.Option["Back","Default","Front","AlwaysOnTop"]
 ```
 
+### Deprecation checks
+
+If a method is deprecated or superseded by another method, use this check to emit a diagnostic that names the better method:
+
+```
+Deprecated.betterMethod
+```
+
+> For more context, append a severity override and explanation, for example: `Deprecated.betterMethod$?warning$:Use betterMethod instead`. Here, `warning|hint` means that either severity may be used; the pipe is not part of the severity value.
+
 ### Graphics checks
 
 Use dedicated graphics checks for common HISE graphics argument conventions:
@@ -162,11 +229,13 @@ Use dedicated graphics checks for common HISE graphics argument conventions:
 GraphicsCheck.Area
 GraphicsCheck.Point
 GraphicsCheck.ValidColour
+GraphicsCheck.ColourSet
 ```
 
 - `GraphicsCheck.Area` accepts a `Rectangle` object or a four-element array representing a rectangle.
 - `GraphicsCheck.Point` accepts the graphics API's point representation, established here as a two-element array.
 - `GraphicsCheck.ValidColour` accepts the colour representations supported by the graphics/colour API, such as ARGB integers, hexadecimal strings, or named constants.
+- `GraphicsCheck.ColourSet` checks whether `g.setColour()` or `g.setGradientFill()` was called before this method. If neither was called, the graphics operation uses the default black colour. This check emits a warning rather than an error.
 
 ### Conditional checks
 
@@ -184,99 +253,16 @@ The suffix identifies the controlling parameter. For example, the `value` argume
 
 This is also a generic escape hatch for context-sensitive checks such as looking up modulation chains or attribute definitions in the target module.
 
-## Disregard categories
+### Touched methods
 
-Do not emit diagnostic checks for:
+Some methods require an earlier method to be called first.
 
-- `--`, `—`, or other placeholders.
-- Optional parameters or default values; these are already handled by diagnostics.
-- Primitive types such as Boolean, Number, String, or “Any type”; existing type validation handles them.
-- Behavioral descriptions, such as “0 for immediate”, “alpha controls opacity”, or “supports `*` glob wildcard”.
-- Internal sanitation, including NaN/Inf handling.
-- Requirements that need dynamic array element inspection.
-- Requirements that depend on complex memory layouts or fringe APIs.
-- File-path existence checks when only the static `File` object type is useful.
-- Generic structural requirements that cannot be reliably checked at parser stage.
+`MethodTouched.methodName`
 
-## Worked examples
+`methodName` is the name of the function without parentheses or arguments. There is also a special command argument that resets the touched method tracker. Use it when a function resets its internal state and the prerequisite method must be called again.
 
-The following examples are taken from the reviewed enrichment data and show the intended real-world normalization.
+```text
+MethodTouched.$Reset$
+```
 
-### Runtime IDs and object types
-
-| API parameter | Source constraint | Normalized check |
-|---|---|---|
-| `Engine.getDspNetworkReference(id)` | Must be a valid network ID registered on the target processor. | `RuntimeIdCheck.DspNetwork` |
-| `Broadcaster.addComponentValueListener(object)` | Must resolve to valid ScriptComponent(s). | `RuntimeIdCheck.ScriptComponent` |
-| `Broadcaster.attachToEqEvents(moduleIds)` | Each must resolve to a processor implementing `ProcessorFilterStatistics::Holder`. | `RuntimeIdCheck.CurveEq` |
-| `Broadcaster.attachToComplexData(moduleIds)` | Each must resolve to a processor that implements `ExternalDataHolder`. | `RuntimeIdCheck.ExternalDataHolder` |
-| `Content.getComponent(componentName)` | Must match a created component. | `RuntimeIdCheck.ScriptComponent` |
-| `ScriptButton.get(propertyName)` | Must be a valid property ID for this component type. | `RuntimeIdCheck.ScriptComponentProperty` |
-| `ExpansionHandler.getExpansion(name)` | Matched against the expansion's `Name` property. | `RuntimeIdCheck.Expansions` |
-| `Modulator.addGlobalModulator(modName)` | Should be unique within the module tree. | `RuntimeIdCheck.Modulator` |
-| `Settings.setSampleFolder(sampleFolder)` | Must be a `File` object pointing to an existing directory. | `ObjectType.File` (discard the directory-existence part) |
-| `ExpansionHandler.getExpansionForInstallPackage(packageFile)` | Must be a `File` object; non-File triggers script error. | `ObjectType.File` |
-| `MidiPlayer.flushMessageListToSequence(messageList)` | Each element must be a `MessageHolder`. | `ObjectType.Array` (discard element inspection) |
-| `WavetableController.setPostFXProcessors(postFXData)` | Each element must be a JSON object with a `Type` property. | `ObjectType.JSON` |
-| `NeuralNetwork.build(modelJSON)` | Must be a valid layer array. | `ObjectType.JSON` |
-
-### Ranges
-
-| API parameter | Source constraint | Normalized check |
-|---|---|---|
-| `ScriptTable.setTablePoint(curve)` | Clamped to 0.0–1.0. | `RangeCheck.{"min":0.0,"max":1.0,"inclusive":true,"clamps":true}` |
-| `ScriptTable.setTablePoint(y)` | Clamped to 0.0–1.0. | `RangeCheck.{"min":0.0,"max":1.0,"inclusive":true,"clamps":true}` |
-| `Table.setTablePoint(curve)` | 0.0–1.0. | `RangeCheck.{"min":0.0,"max":1.0,"inclusive":true}` |
-| `ScriptedViewport.setPosition(y)` | 0–`MAX_SCRIPT_HEIGHT`. | `RangeCheck.{"min":0,"max":"$PP.MAX_SCRIPT_HEIGHT$","inclusive":true}` |
-| `SliderPackData.setUsePreallocatedLength(length)` | >= 0. | `RangeCheck.{"min":0,"inclusive":true}` |
-| `SliderPackData.setRange(stepSize)` | > 0. | `RangeCheck.{"min":0,"inclusive":false}` |
-| `Math.log10(value)` | > 0.0. | `RangeCheck.{"min":0.0,"inclusive":false}` |
-| `Math.acosh(value)` | >= 1.0. | `RangeCheck.{"min":1.0,"inclusive":true}` |
-| `Engine.setLowestKeyToDisplay(keyNumber)` | 0–127; no range validation is performed. | `RangeCheck.{"min":0,"max":127,"inclusive":true,"clamps":false}` |
-| `Synth.playNoteWithStartOffset(offset)` | 0–65535. | `RangeCheck.{"min":0,"max":65535,"inclusive":true}` |
-| `Engine.getSamplesForQuarterBeats(quarterBeats)` | Any positive number. | `RangeCheck.{"min":0,"inclusive":false}` |
-| `Engine.getQuarterBeatsForMilliSeconds(milliSeconds)` | Any positive number. | `RangeCheck.{"min":0,"inclusive":false}` |
-| `Colours.withMultipliedBrightness(factor)` | >= 0.0; no upper bound; result clamped internally. | `RangeCheck.{"min":0.0,"inclusive":true,"clamps":true}` |
-| `Buffer.getMagnitude(numSamples)` | Clamped to available range. | `RangeCheck.{"clamps":true}` (dynamic upper bound requires custom resolution) |
-| `Engine.getGainFactorForDecibels(decibels)` | Values at or below -100 dB return 0.0. | `RangeCheck` threshold requiring method-context interpretation |
-| `Synth.addEffect(index)` | -1 to append, or 0-based index. | Disregard as behavioral/overloaded semantics |
-| `Sampler.setSoundProperty(soundIndex)` | 0 to `getNumSelectedSounds()-1`. | `RangeCheck.{"min":0,"max":"$CUSTOM.getNumSelectedSounds() - 1$","inclusive":true}` |
-| `MidiProcessor.getAttributeId(parameterIndex)` | 0 to `getNumAttributes()-1`. | `RangeCheck.{"min":0,"max":"$CUSTOM.getNumAttributes() - 1$","inclusive":true}` |
-
-### Callbacks
-
-| API parameter | Source constraint | Normalized check |
-|---|---|---|
-| `FFT.setPhaseFunction(newPhaseFunction)` | Must be an inline function with 2 parameters. | `CallbackArgCheck.2.Inline` |
-| `ScriptSlider.setControlCallback(controlFunction)` | Must be inline and take exactly 2 parameters. | `CallbackArgCheck.2.Inline` |
-| `SliderPackData.setContentCallback(contentFunction)` | 1 argument. | `CallbackArgCheck.1.Function` |
-| `ExpansionHandler.setExpansionCallback(expansionLoadedCallback)` | Must be a function. | Disregard arity/realtime is unspecified |
-
-### Conditional and specialized checks
-
-| API parameter | Source constraint | Normalized check |
-|---|---|---|
-| `ScriptPanel.setStyleSheetProperty(value)` | Type must match the conversion specified by the `type` parameter. | `Conditional.type` |
-| `ScriptButton.set(propertyId, newValue)` | Value depends on the selected property ID. | `Conditional.propertyId` |
-| `ScriptPanel.setImage(xOffset)` | One of `xOffset` or `yOffset` must be 0. | `Conditional.yOffset` |
-| `ChildSynth.addStaticGlobalModulator(chainIndex)` | Must be a valid ModulatorChain index. | `Conditional.chainIndex` |
-| `Synth.setAttribute(newAttribute)` | Range depends on the specific parameter. | `Conditional.attributeIndex` (use the actual controlling parameter name from the method) |
-| `NeuralNetwork.process(input)` | Number, Array, or Buffer matching model input size. | Disregard dynamic shape/size validation |
-| `Engine.isControllerUsedByAutomation(controllerNumber)` | Array form contains MIDI channel and CC number ranges. | Disregard; array lookup is required |
-
-### String and graphics validation
-
-| API parameter | Source constraint | Normalized check |
-|---|---|---|
-| `Content.addButton(buttonName)` | No whitespace. | `StringValidator.ValidVariableId` |
-| Other `Content.addXXX()` names | Identifier must be valid for a Content component name. | `StringValidator.ValidVariableId` |
-| `ScriptLabel.setZLevel(zLevel)` | One of four valid values; source lists `Back`, `Default`, `Front`, `AlwaysOnTop`. | `StringValidator.Option["Back","Default","Front","AlwaysOnTop"]` |
-| `Colours.mix(colour1)` | ARGB integer, hex string, or named constant. | `GraphicsCheck.ValidColour` |
-| `Path.addEllipse(area)` | 4-element array or Rectangle object. | `GraphicsCheck.Area` |
-| `Graphics.drawAlignedText(area)` | Area parameter in a graphics API. | `GraphicsCheck.Area` |
-| `DisplayBuffer.createPath(dstArea)` | 4-element array parseable as rectangle. | `GraphicsCheck.Area` |
-| `Path.addPolygon(center)` | 2-element array. | `GraphicsCheck.Point` |
-
-## Examples intentionally omitted
-
-The following kinds of reviewed entries were intentionally not normalized: placeholders, defaults, optional parameters, primitive Boolean/Number/Any-type descriptions, behavioral notes, NaN/Inf sanitation, wildcard matching, file/key-file fringe behavior, memory-layout matching, dynamic array element schemas, and internal C++ implementation details that do not map to a parser-stage check.
+An example for this is the `Path.reset()` method that clears the internal path data and thus requires to call `startSubPath()` again to establish a bounding box for `addArc`.
