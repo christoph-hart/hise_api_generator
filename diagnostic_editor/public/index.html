@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HISE Diagnostic Editor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1>HISE Diagnostic Editor</h1>
+    <div class="actions">
+      <button id="validateButton">Validate</button>
+      <button id="saveButton" class="primary">Save JSON</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="browser">
+      <label>Search API
+        <input id="treeSearch" type="search" placeholder="Class, method, or parameter...">
+      </label>
+      <div class="treeToolbar">
+        <label class="treeFilter"><input id="diagnosticOnly" type="checkbox"> Only show methods with diagnostics</label>
+        <button id="expandAllButton" type="button">Expand all</button>
+        <button id="collapseAllButton" type="button">Collapse all</button>
+      </div>
+      <div id="apiTree" class="apiTree"></div>
+      <div id="apiInfo" class="muted"></div>
+    </aside>
+
+    <section class="editor">
+      <div class="sectionHeading">
+        <h2 id="selectionTitle">Select an argument</h2>
+        <button id="deleteButton" class="danger">Delete selected</button>
+      </div>
+      <div id="checks"></div>
+
+      <section class="checkBuilder">
+        <div class="builderHeading">
+          <h2>Add diagnostic</h2>
+          <button id="rawModeButton" type="button">Raw syntax</button>
+        </div>
+        <div class="checkTypeRow">
+          <label>Check type
+            <select id="checkTypeSelect"></select>
+          </label>
+          <button id="checkHelpButton" type="button" title="Show documentation for this check type">?</button>
+        </div>
+        <div id="checkForm"></div>
+        <div class="builderActions">
+          <button id="addButton" class="primary">Add check</button>
+          <button id="clearBuilderButton" type="button">Clear</button>
+        </div>
+      </section>
+      <div id="message" class="message"></div>
+    </section>
+  </main>
+
+  <section class="validation">
+    <h2>Validation</h2>
+    <pre id="validationOutput">No validation run.</pre>
+  </section>
+
+  <dialog id="helpDialog">
+    <form method="dialog" class="helpDialogContent">
+      <div class="sectionHeading">
+        <h2 id="helpTitle">Constraint Guide</h2>
+        <button>Close</button>
+      </div>
+      <div id="guideHtml" class="markdown">Loading guide...</div>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

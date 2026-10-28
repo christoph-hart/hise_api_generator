@@ -1,0 +1,78 @@
+* { box-sizing: border-box; }
+
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #202124;
+  color: #e8eaed;
+}
+
+body { margin: 0; min-width: 900px; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid #444; }
+h1, h2 { margin: 0; font-weight: 500; }
+h1 { font-size: 20px; }
+h2 { font-size: 16px; }
+.actions, .builderActions { display: flex; gap: 8px; }
+main { display: grid; grid-template-columns: 320px 1fr; min-height: 520px; }
+.browser { padding: 20px; border-right: 1px solid #444; background: #292a2d; overflow: auto; }
+.browser label, .addCheck label, .checkBuilder > label { display: block; margin-bottom: 14px; color: #bdc1c6; font-size: 13px; }
+select, input, textarea { width: 100%; margin-top: 6px; padding: 9px; border: 1px solid #555; border-radius: 4px; background: #202124; color: #e8eaed; }
+textarea { min-height: 70px; resize: vertical; font-family: monospace; }
+button { padding: 8px 12px; border: 1px solid #666; border-radius: 4px; background: #3c4043; color: #fff; cursor: pointer; }
+button:hover { background: #505458; }
+button.primary { background: #1a73e8; border-color: #1a73e8; }
+button.danger { color: #ff8a80; }
+.editor { padding: 20px 24px; }
+.sectionHeading, .builderHeading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.check { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 10px; border: 1px solid #444; border-radius: 4px; background: #292a2d; }
+.check code { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; color: #d7e3fc; }
+.check button { padding: 4px 8px; }
+.checkBuilder { margin-top: 28px; padding: 16px; border: 1px solid #444; border-radius: 5px; background: #292a2d; }
+.builderHeading { margin-bottom: 14px; }
+.formField { display: block; margin: 10px 0; color: #bdc1c6; font-size: 13px; }
+.checkTypeRow { display: flex; align-items: end; gap: 8px; }
+.checkTypeRow label { flex: 1; }
+.checkTypeRow button { margin-bottom: 14px; padding: 7px 11px; }
+.checkboxField { display: flex; align-items: center; gap: 8px; }
+.checkboxField input { width: auto; margin: 0; }
+.builderActions { margin-top: 14px; }
+.apiTree { max-height: 620px; overflow: auto; margin: 12px -8px 0; }
+.apiTree details { margin: 1px 0; }
+.apiTree summary { padding: 5px 6px; cursor: pointer; color: #d7e3fc; user-select: none; }
+.apiTree summary:hover { background: #3c4043; }
+.treeMethod { margin-left: 12px !important; }
+.treeMethod summary { color: #bdc1c6; }
+.treeArgument { display: block; width: calc(100% - 24px); margin: 1px 0 1px 24px; padding: 4px 8px; border: 0; text-align: left; background: transparent; color: #9aa0a6; }
+.treeArgument:hover, .treeArgument.selected { background: #1a73e8; color: #fff; }
+.treeToolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+.treeFilter { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; }
+.treeFilter input { width: auto; margin: 0; }
+.treeToolbar button { padding: 4px 7px; font-size: 11px; }
+.muted { margin-top: 18px; color: #9aa0a6; font-size: 12px; line-height: 1.5; }
+.message { min-height: 24px; margin-top: 14px; color: #81c995; }
+.validation { padding: 16px 24px; border-top: 1px solid #444; }
+.validation pre, .markdown { min-height: 60px; margin: 12px 0 0; padding: 12px; overflow: auto; background: #171717; color: #bdc1c6; white-space: pre-wrap; }
+.validation pre { max-height: 180px; }
+.markdown { max-height: 70vh; font-size: 13px; line-height: 1.5; white-space: normal; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4 { margin: 1.2em 0 0.5em; color: #e8eaed; }
+.markdown h1 { font-size: 22px; }
+.markdown h2 { font-size: 18px; }
+.markdown h3 { font-size: 16px; }
+.markdown p { margin: 0.7em 0; }
+.markdown ul { padding-left: 24px; }
+.markdown blockquote { margin: 12px 0; padding-left: 12px; border-left: 3px solid #5f6368; color: #bdc1c6; }
+.markdown code { padding: 1px 4px; border-radius: 3px; background: #303134; color: #d7e3fc; font-family: monospace; }
+.markdown .codeBlock { overflow: auto; padding: 12px; background: #101112; white-space: pre; }
+.markdown .codeBlock code { padding: 0; background: transparent; white-space: pre; }
+.markdown table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.markdown th, .markdown td { padding: 6px 8px; border: 1px solid #444; text-align: left; vertical-align: top; }
+.markdown th { background: #303134; }
+.code-comment { color: #8ab4f8; }
+.code-string { color: #81c995; }
+.code-keyword { color: #c58af9; }
+.code-number { color: #fdd663; }
+.error { color: #ff8a80; }
+.empty { color: #9aa0a6; }
+dialog { width: min(1000px, 90vw); max-height: 85vh; border: 1px solid #666; border-radius: 6px; background: #202124; color: #e8eaed; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+.helpDialogContent { padding: 20px; }

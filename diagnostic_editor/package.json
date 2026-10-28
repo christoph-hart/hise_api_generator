@@ -1,0 +1,11 @@
+{
+  "name": "hise-diagnostic-editor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local editor and validator for HISE normalized diagnostics.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "validate": "node server.mjs --validate"
+  }
+}

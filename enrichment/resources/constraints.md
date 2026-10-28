@@ -110,6 +110,23 @@ CallbackArgCheck.Inline(ScriptSlider, double)
 
 The typed form contains the callback mode followed by the callback argument types in order. Separate multiple callback argument types with commas. It is preferred when the C++ source or established API semantics provide the types. `ScriptPanel.setPaintRoutine` always receives a `Graphics` object, while `ScriptSlider.setControlCallback` receives `(ScriptSlider, double)` even though the original constraint only states the callback arity.
 
+Callback argument types may be scripting object names from the API reference or one of these built-in values:
+
+```text
+Integer, Double, undefined, void, var, JSON, ScriptObject,
+NotUndefined, bool, Object, Number, AudioData, int, double, float, obj, event
+```
+
+A callback argument type may have a trailing `?` to mark it as optional:
+
+```text
+CallbackArgCheck.Function(String, int?)
+CallbackArgCheck.Inline(ScriptPanel, var?)
+CallbackArgCheck.Realtime?sync(int, int?)
+```
+
+Optional callback arguments must come after all required arguments. The example with `String, int?` accepts callbacks with either one or two declared parameters. The `?` in `int?` is distinct from the conditional realtime `?argumentId` modifier, which appears before the argument list.
+
 If a callback argument has the generic `Object` type, you can override it with a custom diagnostic type using this syntax:
 
 ```text
@@ -230,12 +247,16 @@ GraphicsCheck.Area
 GraphicsCheck.Point
 GraphicsCheck.ValidColour
 GraphicsCheck.ColourSet
+GraphicsCheck.FontSet
+GraphicsCheck.ValidJustification
 ```
 
 - `GraphicsCheck.Area` accepts a `Rectangle` object or a four-element array representing a rectangle.
 - `GraphicsCheck.Point` accepts the graphics API's point representation, established here as a two-element array.
 - `GraphicsCheck.ValidColour` accepts the colour representations supported by the graphics/colour API, such as ARGB integers, hexadecimal strings, or named constants.
 - `GraphicsCheck.ColourSet` checks whether `g.setColour()` or `g.setGradientFill()` was called before this method. If neither was called, the graphics operation uses the default black colour. This check emits a warning rather than an error.
+- `GraphicsCheck.FontSet` checks whether a font was set before a text drawing operation.
+- `GraphicsCheck.ValidJustification` checks whether a text justification value is valid for the graphics API.
 
 ### Conditional checks
 
