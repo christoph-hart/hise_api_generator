@@ -4,8 +4,8 @@
 
 **Signature:** `undefined setOnTempoChange(Number sync, Function f)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new Callback object (heap allocation via `new Callback(...)`) and stores it in a ScopedPointer.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setOnTempoChange(SyncNotification, onTempoChanged);`
 
 **Description:**
@@ -36,8 +36,8 @@ Registers a callback that fires whenever the host tempo (BPM) changes. The `sync
 
 **Signature:** `undefined setOnTransportChange(Number sync, Function f)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new Callback object (heap allocation via `new Callback(...)`).
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setOnTransportChange(AsyncNotification, onTransportChanged);`
 
 **Description:**
@@ -65,8 +65,8 @@ Registers a callback that fires when the transport state changes (play/stop). Th
 
 **Signature:** `undefined setOnBeatChange(Number sync, Function f)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new Callback object and registers/removes a MusicalUpdateListener.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setOnBeatChange(SyncNotification, onBeatChanged);`
 
 **Description:**
@@ -111,8 +111,8 @@ th.setOnBeatChange(SyncNotification, onBeatChanged);
 
 **Signature:** `undefined setOnGridChange(Number sync, Function f)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new Callback object and registers/removes a MusicalUpdateListener.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setOnGridChange(SyncNotification, onGridChanged);`
 
 **Description:**
@@ -166,8 +166,8 @@ th.setOnGridChange(SyncNotification, onGridChanged);
 
 **Signature:** `undefined setOnSignatureChange(Number sync, Function f)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new Callback object (heap allocation via `new Callback(...)`).
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setOnSignatureChange(AsyncNotification, onSignatureChanged);`
 
 **Description:**
@@ -207,8 +207,8 @@ th.setOnSignatureChange(AsyncNotification, onSignatureChanged);
 
 **Signature:** `undefined setOnBypass(Function f)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new Callback object and registers with the plugin bypass handler.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setOnBypass(onBypassChanged);`
 
 **Description:**

@@ -4,8 +4,8 @@
 
 **Signature:** `undefined browse(var startFolder, Integer forSaving, String wildcard, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Opens a native file dialog via MessageManager::callAsync, involving heap allocation, UI thread dispatch, and blocking OS file chooser.
+**Call Scope:** unsafe.fileIO|allocation|synchronisation|ui|callback
+**Call Scope Note:** Performs file or external I/O, allocates memory, uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `FileSystem.browse(FileSystem.Desktop, false, "*.wav", onFileSelected);`
 
 **Description:**
@@ -56,8 +56,8 @@ FileSystem.browse(FileSystem.Desktop, true, "*.json", onFileSaved);
 
 **Signature:** `undefined browseForDirectory(var startFolder, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Opens a native directory dialog via MessageManager::callAsync, involving heap allocation, UI thread dispatch, and blocking OS dialog.
+**Call Scope:** unsafe.fileIO|allocation|synchronisation|ui|callback
+**Call Scope Note:** Performs file or external I/O, allocates memory, uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `FileSystem.browseForDirectory(FileSystem.Desktop, onDirSelected);`
 
 **Description:**
@@ -85,8 +85,8 @@ Opens a native directory browser dialog for selecting a single directory. The di
 
 **Signature:** `undefined browseForMultipleDirectories(var startFolder, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Opens a native directory dialog via MessageManager::callAsync, involving heap allocation, UI thread dispatch, and blocking OS dialog.
+**Call Scope:** unsafe.fileIO|allocation|synchronisation|ui|callback
+**Call Scope Note:** Performs file or external I/O, allocates memory, uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `FileSystem.browseForMultipleDirectories(FileSystem.Desktop, onDirsSelected);`
 
 **Description:**
@@ -116,8 +116,8 @@ Unlike `browse` and `browseForDirectory`, this method uses the more permissive `
 
 **Signature:** `undefined browseForMultipleFiles(var startFolder, String wildcard, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Opens a native file dialog via MessageManager::callAsync, involving heap allocation, UI thread dispatch, and blocking OS dialog.
+**Call Scope:** unsafe.fileIO|allocation|synchronisation|ui|callback
+**Call Scope Note:** Performs file or external I/O, allocates memory, uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `FileSystem.browseForMultipleFiles(FileSystem.Desktop, "*.wav", onFilesSelected);`
 
 **Description:**
@@ -148,8 +148,8 @@ Like `browseForMultipleDirectories`, this method uses the `getFileFromVar` utili
 
 **Signature:** `String decryptWithRSA(String dataToDecrypt, String publicKey)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs BigInteger parsing, RSA key arithmetic, memory block allocation, and string construction -- not audio-thread safe.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var plainText = FileSystem.decryptWithRSA(encryptedHex, publicKeyString);`
 
 **Description:**
@@ -177,8 +177,8 @@ This is a raw RSA operation without hybrid encryption. The maximum data size is 
 
 **Signature:** `String descriptionOfSizeInBytes(Integer bytes)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Constructs and returns a String.
+**Call Scope:** warning.allocation
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var sizeText = FileSystem.descriptionOfSizeInBytes(1048576);`
 
 **Description:**
@@ -197,8 +197,8 @@ Converts a file size in bytes to a human-readable string description. Delegates 
 
 **Signature:** `String encryptWithRSA(String dataToEncrypt, String privateKey)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs BigInteger arithmetic, memory block allocation, and string construction -- not audio-thread safe.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var encrypted = FileSystem.encryptWithRSA("license-data", privateKeyString);`
 
 **Description:**
@@ -248,8 +248,8 @@ Console.print("Decrypted: " + decrypted);
 
 **Signature:** `Array findFiles(ScriptObject directory, String wildcard, Integer recursive)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem directory traversal with heap allocations (Array, ScriptFile construction) and uses TimeoutExtender. Not audio-thread safe.
+**Call Scope:** unsafe.fileIO|allocation|synchronisation
+**Call Scope Note:** Performs file or external I/O, allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var files = FileSystem.findFiles(FileSystem.getFolder(FileSystem.Desktop), "*.wav", true);`
 
 **Description:**
@@ -294,8 +294,8 @@ Console.print("Found " + wavFiles.length + " WAV files");
 
 **Signature:** `Array findFileSystemRoots()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates an Array and creates ScriptFile objects on the heap for each filesystem root. Not audio-thread safe.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var roots = FileSystem.findFileSystemRoots();`
 
 **Description:**
@@ -316,8 +316,8 @@ Returns an `Array` of `File` objects representing all root drives on the current
 
 **Signature:** `ScriptObject fromAbsolutePath(String path)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptFile object on the heap and constructs strings. Not audio-thread safe.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var f = FileSystem.fromAbsolutePath("C:/Users/MyFile.txt");`
 
 **Description:**
@@ -343,8 +343,8 @@ The method does not verify that the file or directory actually exists on disk --
 
 **Signature:** `ScriptObject fromReferenceString(String referenceStringOrFullPath, Integer locationType)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptFile object, constructs PoolReference with string operations, and accesses MainController. Not audio-thread safe.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var f = FileSystem.fromReferenceString("{PROJECT_FOLDER}impulse.wav", FileSystem.AudioFiles);`
 
 **Description:**
@@ -382,8 +382,8 @@ Only three location types are valid: `FileSystem.AudioFiles`, `FileSystem.Sample
 
 **Signature:** `Integer getBytesFreeOnVolume(var folder)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls JUCE's File::getBytesFreeOnVolume() which performs an OS filesystem query. Not audio-thread safe.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var freeBytes = FileSystem.getBytesFreeOnVolume(FileSystem.Desktop);`
 
 **Description:**
@@ -411,8 +411,8 @@ If the folder parameter is neither a valid `SpecialLocations` constant nor a `Fi
 
 **Signature:** `ScriptObject getFolder(Integer locationType)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptFile object on the heap, resolves platform-specific paths, and may create directories (AppData). Not audio-thread safe.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var desktop = FileSystem.getFolder(FileSystem.Desktop);`
 
 **Description:**
@@ -461,8 +461,8 @@ Returns `undefined` if the resolved path does not point to an existing directory
 
 **Signature:** `String getSystemId()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Returns a String constructed from JUCE's machine ID utilities.
+**Call Scope:** warning.allocation
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var machineId = FileSystem.getSystemId();`
 
 **Description:**
@@ -482,8 +482,8 @@ The returned string is deterministic for a given machine -- calling it multiple 
 
 **Signature:** `undefined loadExampleAssets()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Backend-only. Accesses BackendProcessor, creates ExampleAssetManager, and populates it with dummy files. Not audio-thread safe.
+**Call Scope:** unsafe.engineState
+**Call Scope Note:** Changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `FileSystem.loadExampleAssets();`
 
 **Description:**

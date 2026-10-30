@@ -2,8 +2,8 @@
 
 **Signature:** `Integer analyse(ScriptObject file, Double rootFrequency)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Heavy FFT-based spectral analysis with heap allocations and DLL/library calls.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.analyse(audioFile, 440.0);`
 
 **Description:**
@@ -31,8 +31,8 @@ When caching is enabled (the default), re-analysing the same file reuses the cac
 
 **Signature:** `Array createEnvelopePaths(ScriptObject file, String parameter, Integer harmonicIndex)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls createEnvelopes internally, then creates Path objects with heap allocations.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var paths = {obj}.createEnvelopePaths(audioFile, "gain", 0);`
 
 **Description:**
@@ -69,8 +69,8 @@ Pass `0` for harmonicIndex to get the envelope for the fundamental. The file mus
 
 **Signature:** `Array createEnvelopes(ScriptObject file, String parameter, Integer harmonicIndex)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates heap buffers for envelope data and creates VariantBuffer objects per channel.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var envelopes = {obj}.createEnvelopes(audioFile, "gain", 0);`
 
 **Description:**
@@ -108,8 +108,8 @@ Pass `0` for harmonicIndex to get the envelope for the fundamental. The `rootFre
 
 **Signature:** `Array createSnapshot(ScriptObject file, String parameter, Double time)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates heap buffer (NUM_MAX_CHANNELS * 512 doubles), DLL/library call.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var snapshot = {obj}.createSnapshot(audioFile, "gain", 0.5);`
 
 **Description:**
@@ -149,8 +149,8 @@ The time value is interpreted according to the current `timedomain` setting (def
 
 **Signature:** `Double get(String optionId)`
 **Return Type:** `Double`
-**Call Scope:** unsafe
-**Call Scope Note:** String operations and DLL/library function call.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var val = {obj}.get("windowwidth");`
 
 **Description:**
@@ -184,8 +184,8 @@ Returns the current value of a Loris analysis option as a number. All options re
 
 **Signature:** `undefined process(ScriptObject file, String command, JSON data)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** JSON serialization/parsing, DLL/library call, heap allocations during partial list manipulation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.process(audioFile, "shiftPitch", {"offset": 100});`
 
 **Description:**
@@ -246,8 +246,8 @@ lm.process(audioFile, "reset", {});
 
 **Signature:** `undefined processCustom(ScriptObject file, Function processCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates over every breakpoint in every partial, calling the script function synchronously for each. Heavy processing with heap allocations.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.processCustom(audioFile, onProcessPartial);`
 
 **Description:**
@@ -318,8 +318,8 @@ var buffers = lm.synthesise(audioFile);
 
 **Signature:** `undefined set(String optionId, NotUndefined newValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** String construction and DLL/library function call.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.set("windowwidth", 2.0);`
 
 **Description:**
@@ -357,8 +357,8 @@ An invalid option ID produces an error in the Loris library that is reported to 
 
 **Signature:** `Array synthesise(ScriptObject file)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates heap buffers for audio output, DLL/library call for additive resynthesis.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var buffers = {obj}.synthesise(audioFile);`
 
 **Description:**

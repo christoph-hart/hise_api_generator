@@ -4,8 +4,8 @@
 
 **Signature:** `void disconnect()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Removes a ValueTree child with UndoManager, which involves heap operations and potential listener notifications.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.disconnect();`
 
 **Description:**

@@ -4,8 +4,8 @@
 
 **Signature:** `ScriptObject getDisplayBuffer(int index)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new ScriptRingBuffer (DisplayBuffer) object on each call.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var buf = {obj}.getDisplayBuffer(0);`
 
 **Description:**

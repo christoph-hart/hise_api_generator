@@ -2,8 +2,8 @@
 
 **Signature:** `Array getAudioFileList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls loadAllFilesFromProjectFolder() which performs filesystem I/O, plus heap allocations for array and string construction.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var files = {obj}.getAudioFileList();`
 
 **Description:**
@@ -22,8 +22,8 @@ None.
 
 **Signature:** `Array getDataFileList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap allocations for array and string construction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var files = {obj}.getDataFileList();`
 
 **Description:**
@@ -40,8 +40,8 @@ None.
 
 **Signature:** `int getExpansionType()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** For Intermediate/Encrypted expansions, the underlying implementation checks file existence on disk to determine the type.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var type = {obj}.getExpansionType();`
 
 **Description:**
@@ -63,8 +63,8 @@ None.
 
 **Signature:** `Array getImageList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls loadAllFilesFromProjectFolder() which performs filesystem I/O, plus heap allocations for array and string construction.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var images = {obj}.getImageList();`
 
 **Description:**
@@ -83,8 +83,8 @@ None.
 
 **Signature:** `Array getMidiFileList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap allocations for array and string construction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var midiFiles = {obj}.getMidiFileList();`
 
 **Description:**
@@ -100,8 +100,8 @@ None.
 
 **Signature:** `JSON getProperties()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a DynamicObject from the internal ValueTree (heap allocation, string construction).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var props = {obj}.getProperties();`
 
 **Description:**
@@ -135,8 +135,8 @@ if (list.length > 0)
 
 **Signature:** `ScriptObject getRootFolder()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap allocation of ScriptFile object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var root = {obj}.getRootFolder();`
 
 **Description:**
@@ -152,8 +152,8 @@ None.
 
 **Signature:** `ScriptObject getSampleFolder()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap allocation of ScriptFile object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var samples = {obj}.getSampleFolder();`
 
 **Description:**
@@ -173,8 +173,8 @@ None.
 
 **Signature:** `Array getSampleMapList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap allocations for array and string construction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var maps = {obj}.getSampleMapList();`
 
 **Description:**
@@ -190,8 +190,8 @@ None.
 
 **Signature:** `Array getUserPresetList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs recursive filesystem scan for .preset files.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var presets = {obj}.getUserPresetList();`
 
 **Description:**
@@ -207,8 +207,8 @@ None.
 
 **Signature:** `String getWildcardReference(var relativePath)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String construction and concatenation involve atomic ref-count operations.
+**Call Scope:** warning.allocation
+**Call Scope Note:** Creating or processing strings adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var ref = {obj}.getWildcardReference("SampleMaps/Piano.xml");`
 
 **Description:**
@@ -251,8 +251,8 @@ if (list.length > 0)
 
 **Signature:** `var loadDataFile(var relativePath)`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O (FileBased path) or pool loading (Intermediate/Encrypted), plus JSON parsing and heap allocation.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var data = {obj}.loadDataFile("myConfig.json");`
 
 **Description:**
@@ -276,8 +276,8 @@ Loads a JSON data file from this expansion's AdditionalSourceCode directory. Beh
 
 **Signature:** `bool rebuildUserPresets()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O for ValueTree loading, potential decryption, and user preset file extraction to disk.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.rebuildUserPresets();`
 
 **Description:**
@@ -298,8 +298,8 @@ None.
 
 **Signature:** `void setAllowDuplicateSamples(var shouldAllowDuplicates)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets a boolean flag on the sample pool. No allocations, locks, or I/O.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.setAllowDuplicateSamples(true);`
 
 **Description:**
@@ -315,8 +315,8 @@ Controls whether this expansion's sample pool allows duplicate sample file refer
 
 **Signature:** `bool setSampleFolder(var newSampleFolder)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a link file on disk and refreshes subdirectory state.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSampleFolder(FileSystem.getFolder(FileSystem.Samples));`
 
 **Description:**
@@ -340,8 +340,8 @@ Redirects this expansion's Samples folder to a new location by creating a link f
 
 **Signature:** `void unloadExpansion()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to ExpansionHandler which triggers expansion removal, listener notifications, and potential voice killing.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.unloadExpansion();`
 
 **Description:**
@@ -360,8 +360,8 @@ None.
 
 **Signature:** `bool writeDataFile(var relativePath, var dataToWrite)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** JSON serialization and file I/O (replaceWithText).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.writeDataFile("myConfig.json", {"key": "value"});`
 
 **Description:**

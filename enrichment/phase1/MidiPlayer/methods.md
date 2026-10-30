@@ -4,8 +4,8 @@
 
 **Signature:** `ScriptObject asMidiProcessor()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new ScriptingMidiProcessor wrapper object (heap allocation).
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var proc = {obj}.asMidiProcessor();`
 
 **Description:**
@@ -25,8 +25,8 @@ Returns a typed MidiProcessor reference for the underlying MIDI Player module. T
 
 **Signature:** `undefined clearAllSequences()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls clearSequences with sendNotificationAsync, which modifies the sequence list and triggers listener notifications.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 
 **Minimal Example:** `{obj}.clearAllSequences();`
 
@@ -47,8 +47,8 @@ Removes all loaded MIDI sequences and tracks from this player. Sends an async no
 
 **Signature:** `undefined connectToMetronome(String metronome)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Processor lookup traverses the module tree.
+**Call Scope:** unsafe.engineState
+**Call Scope Note:** Changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.connectToMetronome("Metronome1");`
 
 **Description:**
@@ -69,8 +69,8 @@ Connects this MIDI player to a MidiMetronome effect module by its processor ID. 
 
 **Signature:** `undefined connectToPanel(ScriptObject panel)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Stores a weak reference to the panel object.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.connectToPanel(Panel1);`
 
 **Description:**
@@ -94,8 +94,8 @@ Connects this MIDI player to a ScriptPanel for automatic UI updates. The connect
 
 **Signature:** `Array convertEventListToNoteRectangles(Array eventList, Array targetBounds)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a temporary HiseMidiSequence and performs heap allocations for rectangle construction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var rects = {obj}.convertEventListToNoteRectangles(events, [0, 0, 500, 200]);`
 
 **Description:**
@@ -120,8 +120,8 @@ Each rectangle is `[x, y, width, height]` where x/width represent time position/
 
 **Signature:** `undefined create(Integer nominator, Integer denominator, Integer barLength)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new HiseMidiSequence and adds it to the sequence list.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.create(4, 4, 4);`
 
 **Description:**
@@ -148,8 +148,8 @@ Creates a new empty MIDI sequence with the given time signature and bar count, a
 
 **Signature:** `undefined flushMessageList(Array messageList)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates EditAction, writes to sequence. Undoable operation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.flushMessageList(events);`
 
 **Description:**
@@ -175,8 +175,8 @@ Event timestamps are interpreted as samples (default) or ticks, depending on `se
 
 **Signature:** `undefined flushMessageListToSequence(Array messageList, Integer sequenceIndexOneBased)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates EditAction, writes to sequence. Undoable operation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.flushMessageListToSequence(events, 1);`
 
 **Description:**
@@ -202,8 +202,8 @@ Event timestamps are interpreted as samples (default) or ticks, depending on `se
 
 **Signature:** `Array getEventList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates MessageHolder objects on the heap for each event.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var events = {obj}.getEventList();`
 
 **Description:**
@@ -229,8 +229,8 @@ Internally delegates to `getEventListFromSequence(-1)` where -1 means "current s
 
 **Signature:** `Array getEventListFromSequence(Integer sequenceIndexOneBased)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates MessageHolder objects on the heap for each event.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var events = {obj}.getEventListFromSequence(1);`
 
 **Description:**
@@ -252,8 +252,8 @@ Returns an array of MessageHolder objects for all MIDI events in the specified s
 
 **Signature:** `Double getLastPlayedNotePosition()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Reads a cached value from the sequence.
+**Call Scope:** safe.general
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var pos = {obj}.getLastPlayedNotePosition();`
 
 **Description:**
@@ -272,8 +272,8 @@ Returns the normalised position (0.0-1.0) of the last note that was played durin
 
 **Signature:** `Array getMidiFileList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates the MIDI file pool and constructs String objects.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var files = {obj}.getMidiFileList();`
 
 **Description:**
@@ -292,8 +292,8 @@ Returns an array of string references for all MIDI files embedded in the plugin'
 
 **Signature:** `Array getNoteRectangleList(Array targetBounds)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates sequence events and constructs rectangle objects on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var rects = {obj}.getNoteRectangleList([0, 0, 500, 200]);`
 
 **Description:**
@@ -356,8 +356,8 @@ Returns the number of tracks in the current sequence. Returns 0 if no sequence i
 
 **Signature:** `Double getPlaybackPosition()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Reads a cached double value.
+**Call Scope:** safe.general
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var pos = {obj}.getPlaybackPosition();`
 
 **Description:**
@@ -407,8 +407,8 @@ Returns the current transport state as an integer: 0 = Stop, 1 = Play, 2 = Recor
 
 **Signature:** `Integer getTicksPerQuarter()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Returns a compile-time constant (960).
+**Call Scope:** safe.general
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var tpq = {obj}.getTicksPerQuarter();`
 
 **Description:**
@@ -427,8 +427,8 @@ Returns the MIDI tick resolution per quarter note. Always returns 960. Use this 
 
 **Signature:** `JSON getTimeSignature()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a DynamicObject on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sig = {obj}.getTimeSignature();`
 
 **Description:**
@@ -459,8 +459,8 @@ Returns the time signature of the current sequence as a JSON object. Internally 
 
 **Signature:** `JSON getTimeSignatureFromSequence(Integer index)`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a DynamicObject on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sig = {obj}.getTimeSignatureFromSequence(1);`
 
 **Description:**
@@ -523,8 +523,8 @@ Returns true if the sequence at the given one-based index contains no MIDI event
 
 **Signature:** `Integer play(Integer timestamp)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Delegates to MidiPlayer::play() which modifies transport state and calls sendPlaybackChangeMessage(). Safe for audio thread calling but triggers listener notifications. When syncToMasterClock is true, this is a no-op (returns false).
+**Call Scope:** warning.synchronisation|callback
+**Call Scope Note:** Changes transport state and triggers playback notifications. When syncToMasterClock is enabled, this call does nothing and returns false.
 **Minimal Example:** `{obj}.play(0);`
 
 **Description:**
@@ -550,8 +550,8 @@ When `syncToMasterClock` is enabled, this method returns false without doing any
 
 **Signature:** `Integer record(Integer timestamp)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Delegates to MidiPlayer::record() which modifies transport state. When syncToMasterClock is true and stopped, defers via recordOnNextPlaybackStart flag (returns false).
+**Call Scope:** warning.synchronisation
+**Call Scope Note:** Changes transport state. When syncToMasterClock is enabled while playback is stopped, recording is deferred and the method returns false.
 **Minimal Example:** `{obj}.record(0);`
 
 **Description:**
@@ -576,8 +576,8 @@ The recording uses overdub mode by default, where new notes are merged with exis
 
 **Signature:** `undefined redo()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls UndoManager::redo() which replays actions on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.redo();`
 
 **Description:**
@@ -597,8 +597,8 @@ Redoes the last undone edit operation. Throws a script error if undo is deactiva
 
 **Signature:** `undefined reset()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Resets sequence data, involves pool operations.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.reset();`
 
 **Description:**
@@ -618,8 +618,8 @@ Resets the current sequence to the state it was in when last loaded from a MIDI 
 
 **Signature:** `Integer saveAsMidiFile(String file, Integer trackIndex)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O operation, writes to disk and reloads pool.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.saveAsMidiFile("{PROJECT_FOLDER}output.mid", 0);`
 
 **Description:**
@@ -662,8 +662,8 @@ When enabled, CC messages played back from the MIDI file are sent to the global 
 
 **Signature:** `Integer setFile(String fileName, Integer clearExistingSequences, Integer selectNewSequence)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Loads from pool, allocates sequence objects, modifies sequence list.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setFile("{PROJECT_FOLDER}myfile.mid", true, true);`
 
 **Description:**
@@ -712,8 +712,8 @@ if (files.length > 0)
 
 **Signature:** `undefined setGlobalPlaybackRatio(Double globalRatio)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets an atomic value on MainController.
+**Call Scope:** safe.general
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.setGlobalPlaybackRatio(0.5);`
 
 **Description:**
@@ -734,8 +734,8 @@ Sets a global playback speed multiplier that affects ALL MidiPlayer instances. T
 
 **Signature:** `undefined setPlaybackCallback(Function playbackCallback, Number synchronous)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a PlaybackUpdater object, registers as PlaybackListener.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setPlaybackCallback(onPlaybackChange, 0);`
 
 **Description:**
@@ -770,8 +770,8 @@ The `synchronous` parameter controls threading: when 0 (async), the callback fir
 
 **Signature:** `undefined setPlaybackPosition(Double newPosition)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls setAttribute with sendNotificationAsync, which involves attribute change notification.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setPlaybackPosition(0.5);`
 
 **Description:**
@@ -792,8 +792,8 @@ Sets the playback position within the current loop. The value is clamped to 0.0-
 
 **Signature:** `undefined setRecordEventCallback(Function recordEventCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates ScriptEventRecordProcessor, registers with player.
+**Call Scope:** unsafe.engineState
+**Call Scope Note:** Changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setRecordEventCallback(onRecordEvent);`
 
 **Description:**
@@ -851,8 +851,8 @@ mp.setRecordEventCallback(onRecordEvent);
 
 **Signature:** `undefined setRepaintOnPositionChange(Integer shouldRepaintPanel)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Starts/stops SuspendableTimer (message thread timer).
+**Call Scope:** unsafe.synchronisation|ui|callback
+**Call Scope Note:** Uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setRepaintOnPositionChange(true);`
 
 **Description:**
@@ -873,8 +873,8 @@ When enabled, the connected panel (set via `connectToPanel()`) receives `repaint
 
 **Signature:** `undefined setSequence(Integer sequenceIndex)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls setAttribute with sendNotificationAsync.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSequence(1);`
 
 **Description:**
@@ -896,8 +896,8 @@ Selects one of the previously loaded sequences as the current active sequence. U
 
 **Signature:** `undefined setSequenceCallback(Function updateFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates WeakCallbackHolder, stores callback reference.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSequenceCallback(onSequenceChange);`
 
 **Description:**
@@ -926,8 +926,8 @@ Immediately fires the callback once upon registration (so you can initialise you
 
 **Signature:** `undefined setSyncToMasterClock(Integer shouldSyncToMasterClock)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies player state and validates master clock availability.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSyncToMasterClock(true);`
 
 **Description:**
@@ -957,8 +957,8 @@ Throws a script error if the master clock grid is not enabled when trying to ena
 
 **Signature:** `Integer setTimeSignature(JSON timeSignatureObject)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies sequence length, may use undo manager.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setTimeSignature({"Nominator": 3, "Denominator": 4, "NumBars": 8});`
 
 **Description:**
@@ -995,8 +995,8 @@ The Tempo property from `getTimeSignature()` is NOT consumed -- only Nominator, 
 
 **Signature:** `Integer setTimeSignatureToSequence(Integer index, JSON timeSignatureObject)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies sequence length, may use undo manager.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setTimeSignatureToSequence(1, {"Nominator": 4, "Denominator": 4, "NumBars": 4});`
 
 **Description:**
@@ -1019,8 +1019,8 @@ Sets the time signature and length of the sequence at the given one-based index.
 
 **Signature:** `undefined setTrack(Integer trackIndex)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls setAttribute with sendNotificationAsync.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setTrack(1);`
 
 **Description:**
@@ -1093,8 +1093,8 @@ Tick mode is recommended for musical editing (quantization, grid alignment) sinc
 
 **Signature:** `Integer stop(Integer timestamp)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Delegates to MidiPlayer::stop() which modifies transport state and calls sendPlaybackChangeMessage(). When syncToMasterClock is true, this is a no-op (returns false).
+**Call Scope:** warning.synchronisation
+**Call Scope Note:** Changes transport state and triggers playback notifications. When syncToMasterClock is enabled, this call does nothing and returns false.
 **Minimal Example:** `{obj}.stop(0);`
 
 **Description:**
@@ -1119,8 +1119,8 @@ If the player was recording, stops recording and flushes recorded events to the 
 
 **Signature:** `undefined undo()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls UndoManager::undo() which replays actions on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.undo();`
 
 **Description:**

@@ -25,8 +25,8 @@ Resets all elements in the array to their default values. Internally delegates t
 
 **Signature:** `Integer contains(var obj)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Linear search over all elements using the compare function. O(n) where n is the array length.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var found = {obj}.contains(element);`
 
 **Description:**
@@ -51,8 +51,8 @@ The argument must be a FixObject (ObjectReference) from the same factory layout.
 
 **Signature:** `Integer copy(String propertyName, var target)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Populates the target Array or Buffer, which involves heap operations (Array::ensureStorageAllocated, Array::set).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.copy("velocity", targetBuffer);`
 
 **Description:**
@@ -133,8 +133,8 @@ If the decoded size does not match, the array is left unchanged and the method r
 
 **Signature:** `Integer indexOf(var obj)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Linear search over all elements using the compare function. O(n) where n is the array length.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var idx = {obj}.indexOf(element);`
 
 **Description:**
@@ -181,8 +181,8 @@ Note: FixObjectStack overrides this method to return the current occupancy (`pos
 
 **Signature:** `undefined sort()`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** Uses std::sort with the factory's compare function. O(n log n) where n is the array size. If a custom JavaScript compare function is set, each comparison invokes a script callback.
+**Call Scope:** warning.callback
+**Call Scope Note:** A custom JavaScript comparator invokes a callback for every comparison and can add significant processing overhead.
 **Minimal Example:** `{obj}.sort();`
 
 **Description:**
@@ -209,8 +209,8 @@ The sort is only meaningful when a property-based or custom compare function has
 
 **Signature:** `String toBase64()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var encoded = {obj}.toBase64();`
 
 **Description:**

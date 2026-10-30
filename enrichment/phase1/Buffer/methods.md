@@ -222,8 +222,8 @@ Returns a new copied buffer with samples removed from the start and end. The sou
 
 **Signature:** `Double getRMSLevel(Integer startSample, Integer numSamples)`
 **Return Type:** `Double`
-**Call Scope:** warning
-**Call Scope Note:** Performance-sensitive O(n) analysis over the selected range.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var rms = {obj}.getRMSLevel(0, {obj}.length);`
 
 **Description:**
@@ -275,8 +275,8 @@ Returns a new Buffer object that references a subrange of the original buffer. T
 
 **Signature:** `Integer indexOfPeak(Integer startSample, Integer numSamples)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Linear scan over the selected range.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var peakIndex = {obj}.indexOfPeak(0, {obj}.length);`
 
 **Description:**
@@ -300,8 +300,8 @@ Finds the index of the sample with the highest absolute value in the selected ra
 
 **Signature:** `undefined normalise(Double gainInDecibels)`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** In-place O(n) normalization over the full buffer.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `{obj}.normalise(-6.0);`
 
 **Description:**
@@ -349,8 +349,8 @@ Decodes a Base64 payload created by `Buffer.toBase64()`, resizes this buffer to 
 
 **Signature:** `Double getMagnitude(Integer startSample, Integer numSamples)`
 **Return Type:** `Double`
-**Call Scope:** warning
-**Call Scope Note:** Performance-sensitive O(n) scan over the selected sample range.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var peak = {obj}.getMagnitude(0, {obj}.length);`
 
 **Description:**
@@ -376,8 +376,8 @@ Returns the absolute peak magnitude in the selected region. If the buffer is emp
 
 **Signature:** `Integer getNextZeroCrossing(Integer index)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Performance-sensitive linear scan from `index` to the end of the buffer.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var cross = {obj}.getNextZeroCrossing(0);`
 
 **Description:**

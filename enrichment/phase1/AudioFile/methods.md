@@ -2,8 +2,8 @@
 
 **Signature:** `Array getContent()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates Array and Buffer objects (heap allocation).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var channels = {obj}.getContent();`
 
 **Description:**
@@ -46,8 +46,8 @@ Returns the current display position index as a floating-point value. This is th
 
 **Signature:** `String getCurrentlyLoadedFile()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var ref = {obj}.getCurrentlyLoadedFile();`
 
 **Description:**
@@ -69,8 +69,8 @@ Returns the reference string of the currently loaded audio file. This is a HISE 
 
 **Signature:** `Array getLoopRange(Integer subtractStart)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates Array (heap allocation).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var loop = {obj}.getLoopRange(0);`
 
 **Description:**
@@ -117,8 +117,8 @@ Returns the number of samples in the current range. After calling `setRange`, th
 
 **Signature:** `Array getRange()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates Array (heap allocation).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var range = {obj}.getRange();`
 
 **Description:**
@@ -181,8 +181,8 @@ Returns the total length of the original audio file in samples, regardless of th
 
 **Signature:** `undefined linkTo(ScriptObject otherAudioFile)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies listener registrations and data holder linkage.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.linkTo(otherAudioFile);`
 
 **Description:**
@@ -208,8 +208,8 @@ Links this AudioFile's data slot to another AudioFile's data source. After linki
 
 **Signature:** `undefined loadBuffer(AudioData bufferData, Double sampleRate, Array loopRange)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies audio buffer, acquires write lock.
+**Call Scope:** unsafe.synchronisation|engineState
+**Call Scope Note:** Uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadBuffer(myBuffer, 44100.0, [0, 1000]);`
 
 **Description:**
@@ -241,8 +241,8 @@ Loads audio data from script Buffer objects into the AudioFile. Accepts either a
 
 **Signature:** `undefined loadFile(String filePath)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O, acquires write lock on the audio buffer.
+**Call Scope:** unsafe.fileIO|synchronisation|engineState
+**Call Scope Note:** Performs file or external I/O, uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadFile("{PROJECT_FOLDER}audiofile.wav");`
 
 **Description:**
@@ -267,8 +267,8 @@ Loads an audio file from a HISE pool reference string. The reference format is t
 
 **Signature:** `undefined setContentCallback(Function contentFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates WeakCallbackHolder (heap allocation).
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setContentCallback(onContentChanged);`
 
 **Callback Signature:** contentFunction()
@@ -296,8 +296,8 @@ Registers a callback function that fires when the audio content changes (file lo
 
 **Signature:** `undefined setDisplayCallback(Function displayFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates WeakCallbackHolder (heap allocation).
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setDisplayCallback(onDisplayUpdate);`
 
 **Callback Signature:** displayFunction(displayIndex: double)
@@ -340,8 +340,8 @@ af.setDisplayCallback(onDisplayUpdate);
 
 **Signature:** `undefined setRange(Integer min, Integer max)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires write lock, copies buffer data for the sub-range.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setRange(0, 44100);`
 
 **Description:**
@@ -366,8 +366,8 @@ Sets the active sample range within the loaded audio file. The range is clamped 
 
 **Signature:** `undefined update()`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Posts an asynchronous notification only, no allocation or lock.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** Triggers a lightweight notification without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.update();`
 
 **Description:**

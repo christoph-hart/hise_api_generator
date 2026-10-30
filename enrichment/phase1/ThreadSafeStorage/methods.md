@@ -4,8 +4,8 @@
 
 **Signature:** `void clear()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires exclusive write lock via ScopedMultiWriteLock (delegates to store()).
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.clear();`
 
 **Description:**
@@ -22,8 +22,8 @@ Resets the storage to an empty (undefined) state. Delegates to `store()` with an
 
 **Signature:** `var load()`
 **Return Type:** `NotUndefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires blocking shared read lock via ScopedReadLock. Use tryLoad() for audio-thread reads.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var data = {obj}.load();`
 
 **Description:**
@@ -44,8 +44,8 @@ Returns the currently stored value. Acquires a shared read lock that blocks if a
 
 **Signature:** `void store(var dataToStore)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires exclusive write lock via ScopedMultiWriteLock.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.store([1, 2, 3]);`
 
 **Description:**
@@ -70,8 +70,8 @@ Stores a value with reference semantics. Acquires an exclusive write lock and sw
 
 **Signature:** `void storeWithCopy(var dataToStore)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a deep copy via clone(), then acquires exclusive write lock via store().
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.storeWithCopy(myArray);`
 
 **Description:**
@@ -96,8 +96,8 @@ Stores a deep copy of the value, breaking reference semantics. For arrays and ob
 
 **Signature:** `var tryLoad(var returnValueIfLocked)`
 **Return Type:** `NotUndefined`
-**Call Scope:** safe
-**Call Scope Note:** Non-blocking. Uses try_lock_shared() which returns immediately if the lock is unavailable.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses a non-blocking load attempt and returns immediately if the data is unavailable.
 **Minimal Example:** `var data = {obj}.tryLoad(-1);`
 
 **Description:**

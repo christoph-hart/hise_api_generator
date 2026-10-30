@@ -2,8 +2,8 @@
 
 **Signature:** `bool isBeatportAccess()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Blocks the calling thread (500ms simulated delay in development mode, SDK call in production). Extends the script engine timeout to prevent watchdog termination.
+**Call Scope:** unsafe.fileIO|synchronisation
+**Call Scope Note:** Performs file or external I/O, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var access = {obj}.isBeatportAccess();`
 
 **Description:**
@@ -24,8 +24,8 @@ None.
 
 **Signature:** `void setProductId(String productId)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** String construction and console logging in simulation mode; SDK call in production mode.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setProductId("my-product-id");`
 
 **Description:**
@@ -49,8 +49,8 @@ None.
 
 **Signature:** `var validate()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Blocks the calling thread (1.5s simulated delay in development mode, SDK call in production). Performs file I/O and JSON parsing in simulation mode. Extends the script engine timeout to prevent watchdog termination.
+**Call Scope:** unsafe.fileIO|synchronisation
+**Call Scope Note:** Performs file or external I/O, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var result = {obj}.validate();`
 
 **Description:**

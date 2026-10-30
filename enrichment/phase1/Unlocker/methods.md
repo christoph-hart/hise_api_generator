@@ -24,8 +24,8 @@ Returns whether the current license has an expiration time set. This checks the 
 
 **Signature:** `var checkExpirationData(String encodedTimeString)`
 **Return Type:** `NotUndefined`
-**Call Scope:** unsafe
-**Call Scope Note:** RSA decryption, ISO8601 parsing, and string operations allocate.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var daysLeft = {obj}.checkExpirationData(encodedHexString);`
 
 **Description:**
@@ -72,8 +72,8 @@ else
 
 **Signature:** `void checkMuseHub(Function resultCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WeakCallbackHolder construction and timer/SDK setup allocate.
+**Call Scope:** unsafe.fileIO|allocation|callback
+**Call Scope Note:** Performs file or external I/O, allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.checkMuseHub(onMuseHubResult);`
 
 **Description:**
@@ -121,8 +121,8 @@ ul.checkMuseHub(onMuseHubResult);
 
 **Signature:** `bool contains(String otherString)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var found = {obj}.contains("FeatureX");`
 
 **Description:**
@@ -145,8 +145,8 @@ Checks whether the loaded key file data contains the given substring. This deleg
 
 **Signature:** `String getLicenseKeyFile()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations on the returned path string.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var path = {obj}.getLicenseKeyFile();`
 
 **Description:**
@@ -165,8 +165,8 @@ Returns the full file path of the license key file. In backend builds, this is `
 
 **Signature:** `String getRegisteredMachineId()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations on the returned string.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var machineId = {obj}.getRegisteredMachineId();`
 
 **Description:**
@@ -184,8 +184,8 @@ Returns the machine ID extracted from the loaded license key file. The machine I
 
 **Signature:** `String getUserEmail()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations on the returned string.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var email = {obj}.getUserEmail();`
 
 **Description:**
@@ -222,8 +222,8 @@ Returns whether the plugin is currently unlocked (licensed). This delegates to `
 
 **Signature:** `bool isValidKeyFile(String possibleKeyData)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var valid = {obj}.isValidKeyFile(keyDataString);`
 
 **Description:**
@@ -243,8 +243,8 @@ Checks whether the given string looks like a valid JUCE RSA key file by verifyin
 
 **Signature:** `bool keyFileExists()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** File system existence check performs I/O.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var exists = {obj}.keyFileExists();`
 
 **Description:**
@@ -262,8 +262,8 @@ Returns whether the license key file exists on disk at the expected location. Th
 
 **Signature:** `bool loadExpansionList()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O, RSA decryption, BlowFish decryption, XML parsing.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.loadExpansionList();`
 
 **Description:**
@@ -290,8 +290,8 @@ This method is called automatically by the constructor if the preprocessor is en
 
 **Signature:** `bool loadKeyFile()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O, RSA validation, string parsing.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.loadKeyFile();`
 
 **Description:**
@@ -315,8 +315,8 @@ The product ID matching uses the `doesProductIDMatch()` virtual, which by defaul
 
 **Signature:** `void setProductCheckFunction(Function checkFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WeakCallbackHolder construction allocates.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setProductCheckFunction(onProductCheck);`
 
 **Description:**
@@ -364,8 +364,8 @@ ul.setProductCheckFunction(onProductCheck);
 
 **Signature:** `bool unlockExpansionList(var expansionIdList)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O scanning expansion folders, XML parsing, string operations.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.unlockExpansionList(expansionIds);`
 
 **Description:**
@@ -391,8 +391,8 @@ The method iterates over expansion folders, reading either `project_info.xml` (f
 
 **Signature:** `bool writeExpansionKeyFile(String keyData)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O write, then delegates to loadExpansionList() for decryption.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.writeExpansionKeyFile(expansionKeyData);`
 
 **Description:**
@@ -417,8 +417,8 @@ Writes expansion key data to the expansion list file (a sibling of the main lice
 
 **Signature:** `bool writeKeyFile(String keyData)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O write to the license key file location.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.writeKeyFile(keyFileContent);`
 
 **Description:**

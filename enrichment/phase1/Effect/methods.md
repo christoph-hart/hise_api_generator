@@ -35,8 +35,8 @@ Returns the current value of the parameter at the given index. Use the effect's 
 
 **Signature:** `String getAttributeId(int index)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = {obj}.getAttributeId(0);`
 
 **Description:**
@@ -56,8 +56,8 @@ Returns the name of the parameter at the given index as a string. Useful for bui
 
 **Signature:** `int getAttributeIndex(String id)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String parameter comparison involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Passing a string parameter adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var idx = {obj}.getAttributeIndex("Frequency");`
 
 **Description:**
@@ -76,8 +76,8 @@ Returns the parameter index for the given parameter name string. Returns -1 if n
 
 **Signature:** `String getId()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var id = {obj}.getId();`
 
 **Description:**
@@ -139,8 +139,8 @@ None.
 
 **Signature:** `void setAttribute(int parameterIndex, float newValue)`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** Uses context-dependent notification via getAttributeNotificationType(). On the audio thread, sets the value with dontSendNotification. On other threads, involves ValueTree property update with string lookup and notification dispatch.
+**Call Scope:** warning.callback|engineState
+**Call Scope Note:** On the audio thread, updates the value without sending notifications. On other threads, it updates the property and sends a notification, which adds processing overhead.
 **Minimal Example:** `{obj}.setAttribute({obj}.Frequency, 1000.0);`
 
 **Description:**
@@ -162,8 +162,8 @@ Sets the value of the parameter at the given index. Use the effect's named const
 
 **Signature:** `void setBypassed(bool shouldBeBypassed)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Sends bypass notification and an async dispatch message for UI update.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setBypassed(true);`
 
 **Description:**
@@ -182,8 +182,8 @@ Enables or disables bypass for the effect. When bypassed, the effect passes audi
 
 **Signature:** `String exportState()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Base64 encoding involves heap allocation and string construction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var state = {obj}.exportState();`
 
 **Description:**
@@ -200,8 +200,8 @@ None.
 
 **Signature:** `void restoreState(String base64State)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Suspends audio processing, kills voices, and waits for audio thread clearance before restoring. Heavy operation.
+**Call Scope:** unsafe.synchronisation|engineState
+**Call Scope Note:** Uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.restoreState(savedState);`
 
 **Description:**
@@ -221,8 +221,8 @@ Restores the full processor state from a Base64 string previously obtained via `
 
 **Signature:** `String exportScriptControls()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Base64 encoding involves heap allocation and string construction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var controls = {obj}.exportScriptControls();`
 
 **Description:**
@@ -239,8 +239,8 @@ None.
 
 **Signature:** `void restoreScriptControls(String base64Controls)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** State deserialization involves heap allocation and property restoration.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.restoreScriptControls(savedControls);`
 
 **Description:**
@@ -279,8 +279,8 @@ Returns the current output level of the effect for the specified channel. Pass t
 
 **Signature:** `var addModulator(var chainIndex, var typeName, var modName)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new processor in the module tree (heap allocation, module tree modification via ModuleHandler.addModule).
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var mod = {obj}.addModulator(0, "LFO", "MyLFO");`
 
 **Description:**
@@ -306,8 +306,8 @@ Adds a new modulator of the specified type to one of the effect's internal modul
 
 **Signature:** `var getModulatorChain(var chainIndex)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new ScriptingModulator wrapper on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var chain = {obj}.getModulatorChain(0);`
 
 **Description:**
@@ -326,8 +326,8 @@ Returns a `Modulator` handle to the modulator chain at the specified child proce
 
 **Signature:** `var addGlobalModulator(var chainIndex, var globalMod, String modName)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a GlobalTimeVariantModulator receiver and connects it to the global source (heap allocation, module tree modification).
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var mod = {obj}.addGlobalModulator(0, globalLfo, "GlobalLFO");`
 
 **Description:**
@@ -353,8 +353,8 @@ Creates a `GlobalTimeVariantModulator` receiver in the specified modulator chain
 
 **Signature:** `var addStaticGlobalModulator(var chainIndex, var timeVariantMod, String modName)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a GlobalStaticTimeVariantModulator receiver and connects it (heap allocation, module tree modification).
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var mod = {obj}.addStaticGlobalModulator(0, globalLfo, "StaticLFO");`
 
 **Description:**
@@ -379,8 +379,8 @@ Creates a `GlobalStaticTimeVariantModulator` receiver in the specified modulator
 
 **Signature:** `var getDraggableFilterData()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a DynamicObject on the heap for the JSON return value.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var data = {obj}.getDraggableFilterData();`
 
 **Description:**
@@ -399,8 +399,8 @@ None.
 
 **Signature:** `void setDraggableFilterData(var filterData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies internal processor filter statistics state.
+**Call Scope:** unsafe.engineState
+**Call Scope Note:** Changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setDraggableFilterData(filterConfig);`
 
 **Description:**

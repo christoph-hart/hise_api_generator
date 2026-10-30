@@ -25,8 +25,8 @@ Adds a sample start offset to the voice start data for a specific layer/group co
 
 **Signature:** `undefined createNoteMap(var layerIdOrIndex)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates all samples in the sample map and allocates a VoiceBitMap for lookup storage.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.createNoteMap(0);`
 
 **Description:**
@@ -139,8 +139,8 @@ Returns the current peak volume of the voice matching the specified layer, group
 
 **Signature:** `Integer getLayerIndex(var layerIdOrIndex)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement when a string layer ID is passed -- atomic ref-count operations during string comparison.
+**Call Scope:** warning.general
+**Call Scope Note:** Comparing string IDs adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var idx = {obj}.getLayerIndex("Articulation");`
 
 **Description:**
@@ -156,8 +156,8 @@ Resolves a layer identifier to its zero-based numeric index. If a String is pass
 
 **Signature:** `var getLayerProperty(Number layerIndex, String propertyId)`
 **Return Type:** `NotUndefined`
-**Call Scope:** unsafe
-**Call Scope Note:** ValueTree access with String property lookups and type conversion.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var type = {obj}.getLayerProperty(0, "type");`
 
 **Description:**
@@ -239,8 +239,8 @@ Returns whether any samples in the specified layer have a mapping that includes 
 
 **Signature:** `undefined registerGroupStartCallback(var layerIdOrIndex, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a GroupCallback wrapper object and modifies layer post-processor state.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.registerGroupStartCallback(0, onGroupStart);`
 
 **Description:**
@@ -309,8 +309,8 @@ Sets the active group filter for the specified layer. On the next noteOn, only s
 
 **Signature:** `undefined setEnableGainTracking(var layerIdOrIndex, Number groupIndex, Integer shouldBeActive)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates all samples in the sample map and modifies per-sample release tracking state.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setEnableGainTracking(0, 1, 1);`
 
 **Description:**
@@ -379,8 +379,8 @@ Sets the per-group gain factor for a specific layer/group combination. The gain 
 
 **Signature:** `undefined setLayerProperty(Number layerIndex, String propertyId, var value)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** ValueTree modification with async listener notifications and type conversion.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setLayerProperty(0, "fadeTime", 50.0);`
 
 **Description:**

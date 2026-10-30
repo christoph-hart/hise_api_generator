@@ -61,8 +61,8 @@ Resets the internal millisecond counter to the current system time. Subsequent c
 
 **Signature:** `void setTimerCallback(Function callbackFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new WeakCallbackHolder (heap allocation) and increments its reference count.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setTimerCallback(onTimerTick);`
 
 **Description:**
@@ -87,8 +87,8 @@ Sets the function to be called on each timer tick. The callback receives zero ar
 
 **Signature:** `void startTimer(int intervalInMilliSeconds)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** JUCE Timer::startTimer acquires a lock on the internal timer thread.
+**Call Scope:** unsafe.synchronisation|callback
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.startTimer(100);`
 
 **Description:**
@@ -113,8 +113,8 @@ Starts the timer with the given interval in milliseconds. The minimum allowed in
 
 **Signature:** `void stopTimer()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** JUCE Timer::stopTimer acquires a lock on the internal timer thread.
+**Call Scope:** unsafe.synchronisation|callback
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.stopTimer();`
 
 **Description:**

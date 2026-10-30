@@ -665,8 +665,8 @@ When ignoring an artificial note-off whose event ID matches the `artificialNoteO
 
 **Signature:** `undefined setAllNotesOffCallback(Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new WeakCallbackHolder (heap allocation) and increments a reference count. Not safe for the audio thread.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Message.setAllNotesOffCallback(onAllNotesOff);`
 
 **Description:**
@@ -869,8 +869,8 @@ Sets the pressure value of a monophonic (channel pressure) aftertouch event. Onl
 
 **Signature:** `undefined sendToMidiOut()`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** Acquires a SimpleReadWriteLock (ScopedWriteLock) in MainController::sendToMidiOut(). Lock-free in HISE's audio architecture but uses a read-write lock for the output buffer.
+**Call Scope:** warning.synchronisation
+**Call Scope Note:** Has thread-safety or performance caveats. Use it carefully from the audio thread.
 **Minimal Example:** `Message.sendToMidiOut();`
 
 **Description:**

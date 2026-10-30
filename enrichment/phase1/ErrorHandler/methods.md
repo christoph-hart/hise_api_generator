@@ -22,8 +22,8 @@ None.
 
 **Signature:** `undefined clearErrorLevel(int stateToClear)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Triggers the error callback synchronously when other errors remain, involving String construction via getErrorMessage().
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.clearErrorLevel(eh.SamplesNotFound);`
 
 **Description:**
@@ -67,8 +67,8 @@ None.
 
 **Signature:** `String getErrorMessage()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return type involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var msg = {obj}.getErrorMessage();`
 
 **Description:**
@@ -103,8 +103,8 @@ None.
 
 **Signature:** `undefined setCustomMessageToShow(int state, String messageToShow)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** String copy into internal StringArray involves heap allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setCustomMessageToShow(eh.SamplesNotFound, "Please locate the samples folder.");`
 
 **Description:**
@@ -128,8 +128,8 @@ Overrides the default error message for a specific state. The custom message tak
 
 **Signature:** `undefined setErrorCallback(var errorCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder with heap allocation.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setErrorCallback(onError);`
 
 **Description:**
@@ -159,8 +159,8 @@ Registers a callback function that fires when an error state changes. The callba
 
 **Signature:** `undefined simulateErrorEvent(int state)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Triggers the error callback synchronously, involving String construction via getErrorMessage().
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.simulateErrorEvent(eh.SamplesNotFound);`
 
 **Description:**

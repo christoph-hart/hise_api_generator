@@ -4,8 +4,8 @@
 
 **Signature:** `void fromBase64(String b64)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new VariantBuffer and swaps the internal data buffer.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fromBase64("AAAAAAAAAIA/");`
 
 **Description:**
@@ -44,8 +44,8 @@ None.
 
 **Signature:** `var getDataAsBuffer()`
 **Return Type:** `Buffer`
-**Call Scope:** safe
-**Call Scope Note:** Returns a reference wrapper around the existing internal buffer without allocation.
+**Call Scope:** safe.allocation
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var buf = {obj}.getDataAsBuffer();`
 
 **Description:**
@@ -68,8 +68,8 @@ None.
 
 **Signature:** `int getNumSliders()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Acquires a lightweight read lock (atomic) to read the buffer size.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var num = {obj}.getNumSliders();`
 
 **Description:**
@@ -90,8 +90,8 @@ None.
 
 **Signature:** `float getValue(int index)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Acquires a lightweight read lock (atomic) for bounds check and sample read.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var val = {obj}.getValue(0);`
 
 **Description:**
@@ -114,8 +114,8 @@ Returns the slider value at the given index. If the index is out of range (negat
 
 **Signature:** `void linkTo(var other)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies event listener registrations and re-resolves the internal data pointer.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.linkTo(otherSpd);`
 
 **Description:**
@@ -137,8 +137,8 @@ Links this SliderPackData to another SliderPackData so they share the same under
 
 **Signature:** `void setAllValues(var value)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates an Array<float> and copies data into the internal buffer.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setAllValues(0.5);`
 
 **Description:**
@@ -164,8 +164,8 @@ Sets slider values from a single number, an Array, or a Buffer. When passed a si
 
 **Signature:** `void setAllValuesWithUndo(var value)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates an Array<float> and interacts with the undo manager.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setAllValuesWithUndo(0.5);`
 
 **Description:**
@@ -185,8 +185,8 @@ Same as `setAllValues()` but registers the operation with the undo manager, enab
 
 **Signature:** `void setAssignIsUndoable(bool shouldBeUndoable)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets an internal boolean flag without any allocations or locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.setAssignIsUndoable(true);`
 
 **Description:**
@@ -206,8 +206,8 @@ When enabled, `[]` operator assignments (e.g., `spd[3] = 0.75`) go through the u
 
 **Signature:** `void setContentCallback(var contentFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder for the callback function.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setContentCallback(onContentChanged);`
 
 **Description:**
@@ -232,8 +232,8 @@ Registers a callback that fires when slider values change. The callback receives
 
 **Signature:** `void setDisplayCallback(var displayFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder for the callback function.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setDisplayCallback(onDisplayChanged);`
 
 **Description:**
@@ -276,8 +276,8 @@ spd.setDisplayCallback(onDisplayChanged);
 
 **Signature:** `void setNumSliders(var numSliders)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new VariantBuffer when no preallocated length is set.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setNumSliders(8);`
 
 **Description:**
@@ -300,8 +300,8 @@ Sets the number of sliders. Existing values are preserved up to the new count. N
 
 **Signature:** `void setRange(double minValue, double maxValue, double stepSize)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets two member variables with no locks or allocations.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.setRange(0.0, 1.0, 0.1);`
 
 **Description:**
@@ -323,8 +323,8 @@ Sets the value range and step size for all sliders. The range constrains values 
 
 **Signature:** `void setUsePreallocatedLength(int length)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a HeapBlock for the preallocated buffer.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setUsePreallocatedLength(32);`
 
 **Description:**
@@ -346,8 +346,8 @@ Configures a fixed-size preallocated memory block for the slider data. Once set,
 
 **Signature:** `void setValue(int sliderIndex, float value)`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** Acquires a read lock (atomic compare-exchange) and dispatches a synchronous content change notification.
+**Call Scope:** warning.synchronisation|callback
+**Call Scope Note:** Has thread-safety or performance caveats. Use it carefully from the audio thread.
 **Minimal Example:** `{obj}.setValue(0, 0.75);`
 
 **Description:**
@@ -371,8 +371,8 @@ Sets the value of a single slider at the given index. Out-of-range indices are s
 
 **Signature:** `void setValueWithUndo(int sliderIndex, float value)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a SliderPackAction object for the undo manager.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setValueWithUndo(0, 0.75);`
 
 **Description:**
@@ -394,8 +394,8 @@ Sets a single slider value with undo support. Behaves like `setValue()` but regi
 
 **Signature:** `String toBase64()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a MemoryBlock and constructs a String from the encoded data.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var encoded = {obj}.toBase64();`
 
 **Description:**

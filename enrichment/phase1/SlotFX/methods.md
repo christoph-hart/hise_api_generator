@@ -4,8 +4,8 @@
 
 **Signature:** `undefined clear()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates EmptyFX placeholder (HotswappableProcessor mode) or clears network objects (DspNetwork mode). Both paths involve heap operations and audio lock acquisition.
+**Call Scope:** unsafe.fileIO|allocation|synchronisation|engineState
+**Call Scope Note:** Performs file or external I/O, allocates memory, uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.clear();`
 
 **Description:**
@@ -42,8 +42,8 @@ None.
 
 **Signature:** `ScriptObject getCurrentEffect()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new ScriptingEffect wrapper object (heap allocation) in HotswappableProcessor mode.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var fx = {obj}.getCurrentEffect();`
 
 **Description:**
@@ -63,8 +63,8 @@ None.
 
 **Signature:** `String getCurrentEffectId()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var id = {obj}.getCurrentEffectId();`
 
 **Description:**
@@ -82,8 +82,8 @@ None.
 
 **Signature:** `Array getModuleList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates an Array and String elements.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var list = {obj}.getModuleList();`
 
 **Description:**
@@ -102,8 +102,8 @@ None.
 
 **Signature:** `Array getParameterProperties()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates Array and DynamicObject instances for each parameter.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var props = {obj}.getParameterProperties();`
 
 **Description:**
@@ -160,8 +160,8 @@ if (isDefined(params))
 
 **Signature:** `ScriptObject setEffect(var effectName)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Suspends audio processing, kills voices, acquires processing chain lock. Creates new processor via factory and asynchronously deletes the old one.
+**Call Scope:** unsafe.allocation|synchronisation|callback|engineState
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var fx = {obj}.setEffect("SimpleReverb");`
 
 **Description:**
@@ -189,8 +189,8 @@ In DspNetwork::Holder mode, clears all existing networks and loads the named net
 
 **Signature:** `Integer swap(var otherSlot)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires MainController lock for the atomic exchange.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.swap(otherSlot);`
 
 **Description:**

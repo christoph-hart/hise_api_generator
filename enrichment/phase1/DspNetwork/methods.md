@@ -4,8 +4,8 @@
 
 **Signature:** `undefined clear(Integer removeNodesFromSignalChain, Integer removeUnusedNodes)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Removes ValueTree children with undo manager notifications. When removeUnusedNodes is true, acquires MessageManagerLock inside the cleanup loop.
+**Call Scope:** unsafe.synchronisation|callback
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.clear(true, true);`
 
 **Description:**
@@ -29,8 +29,8 @@ Removes nodes from the network. When `removeNodesFromSignalChain` is true, remov
 
 **Signature:** `ScriptObject create(String path, String id)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a ValueTree and instantiates a node object via factory lookup. Involves heap allocations and string operations.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var node = {obj}.create("core.gain", "myGain");`
 
 **Description:**
@@ -77,8 +77,8 @@ const var osc = nw.create("core.oscillator", "");
 
 **Signature:** `ScriptObject createAndAdd(String path, String id, ScriptObject parent)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to create() (heap allocations) then calls setParent() which modifies the ValueTree hierarchy.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var node = {obj}.createAndAdd("core.gain", "myGain", parentNode);`
 
 **Description:**
@@ -101,8 +101,8 @@ Convenience method that creates a node and immediately adds it as the last child
 
 **Signature:** `ScriptObject createFromJSON(JSON jsonData, ScriptObject parent)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Recursively creates nodes via createAndAdd(), involving heap allocations, ValueTree construction, and string operations.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var node = {obj}.createFromJSON(nodeTree, parentNode);`
 
 **Description:**
@@ -155,8 +155,8 @@ var result = nw.createFromJSON(tree, root);
 
 **Signature:** `ScriptObject createTest(JSON testData)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptNetworkTest object. Backend-only (USE_BACKEND).
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var test = {obj}.createTest({"SignalType": "Noise"});`
 
 **Description:**
@@ -183,8 +183,8 @@ Creates a `ScriptNetworkTest` object for automated testing of this network. The 
 
 **Signature:** `ScriptObject get(String id)`
 **Return Type:** `ScriptObject`
-**Call Scope:** warning
-**Call Scope Note:** String involvement (atomic ref-count operations on toString() and ID comparisons). O(n) iteration over the network's node list.
+**Call Scope:** warning.fileIO
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var node = {obj}.get("myGain");`
 
 **Description:**
@@ -203,8 +203,8 @@ Returns a reference to the node with the given ID. If the ID matches the network
 
 **Signature:** `Integer injectAndProbe(JSON injectData, Function reportCallback)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates an InjectChecker helper, starts a timer, resolves the target container by ID, and updates injection state guarded by a lock. Callback dispatch happens asynchronously on the message thread.
+**Call Scope:** unsafe.allocation|synchronisation|ui|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.injectAndProbe({"parent": "chain1", "signalType": "dirac"}, function(report) { Console.print(trace(report)); });`
 
 **Description:**
@@ -317,8 +317,8 @@ Each recursive child report contains `id`, `factoryPath`, and `signal`. In full 
 
 **Signature:** `undefined prepareToPlay(Double sampleRate, Double blockSize)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires a write lock on the connection lock (if already initialized). Calls prepare() and reset() on the root node, which may allocate buffers and initialize DSP state.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.prepareToPlay(44100.0, 512);`
 
 **Description:**
@@ -338,8 +338,8 @@ Initializes the network for audio processing at the given sample rate and block 
 
 **Signature:** `undefined processBlock(Array data)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** No allocations. Reads array/buffer pointers, constructs ProcessDataDyn on stack, delegates to process() which uses a non-blocking ScopedTryReadLock.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.processBlock([ch1, ch2]);`
 
 **Description:**
@@ -381,8 +381,8 @@ nw.processBlock([ch1, ch2]);
 
 **Signature:** `undefined setForwardControlsToParameters(Integer shouldForward)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets a boolean flag. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.setForwardControlsToParameters(true);`
 
 **Description:**
@@ -401,8 +401,8 @@ Controls whether UI control values are forwarded directly to the network's root 
 
 **Signature:** `Integer setParameterDataFromJSON(JSON jsonData)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs string operations (toString, substring extraction), node/parameter lookups, and ValueTree property changes with undo manager.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setParameterDataFromJSON({"myGain.Gain": -6.0});`
 
 **Description:**
@@ -445,8 +445,8 @@ nw.setParameterDataFromJSON({
 
 **Signature:** `Integer undo()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls UndoManager::undo() which replays ValueTree property changes, potentially triggering listeners and allocations.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.undo();`
 
 **Description:**

@@ -2,8 +2,8 @@
 
 **Signature:** `bool canConnect(String source, String target)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates ValueTree children internally.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.canConnect("LFO1", "CutoffMod");`
 
 **Description:**
@@ -28,8 +28,8 @@ Checks whether a modulation connection between the given source and target can b
 
 **Signature:** `void clearAllConnections(String targetId)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Uses killVoicesAndCall to suspend audio before modifying the connection tree.
+**Call Scope:** unsafe.synchronisation|engineState
+**Call Scope Note:** Uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.clearAllConnections("CutoffMod");`
 
 **Description:**
@@ -52,8 +52,8 @@ Removes all modulation connections for the specified target. If an empty string 
 
 **Signature:** `bool connect(String sourceId, String targetId, bool addConnection)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Uses killVoicesAndCall to suspend audio before modifying the connection tree.
+**Call Scope:** unsafe.synchronisation|engineState
+**Call Scope Note:** Uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.connect("LFO1", "CutoffMod", true);`
 
 **Description:**
@@ -80,8 +80,8 @@ Adds or removes a modulation connection between the specified source and target.
 
 **Signature:** `void fromBase64(String b64)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Uses killVoicesAndCall to suspend audio before restoring the connection tree.
+**Call Scope:** unsafe.synchronisation|engineState
+**Call Scope Note:** Uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fromBase64(savedState);`
 
 **Description:**
@@ -101,8 +101,8 @@ Restores the modulation matrix state from a previously exported Base64 string. T
 
 **Signature:** `var getComponent(String targetId)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates all UI components with dynamic_cast checks.
+**Call Scope:** unsafe.ui
+**Call Scope Note:** Interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `var comp = {obj}.getComponent("CutoffMod");`
 
 **Description:**
@@ -122,8 +122,8 @@ Returns the UI component (ScriptSlider or other ScriptComponent) associated with
 
 **Signature:** `var getConnectionProperty(String sourceId, String targetId, String propertyId)`
 **Return Type:** `NotUndefined`
-**Call Scope:** unsafe
-**Call Scope Note:** ValueTree property access with internal locking.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var intensity = {obj}.getConnectionProperty("LFO1", "CutoffMod", "Intensity");`
 
 **Description:**
@@ -160,8 +160,8 @@ Returns the value of a specific property on the connection between the given sou
 
 **Signature:** `var getMatrixModulationProperties()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new JSON object via the container's toJSON method.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var props = {obj}.getMatrixModulationProperties();`
 
 **Description:**
@@ -178,8 +178,8 @@ Returns a JSON object containing the current global matrix modulation properties
 
 **Signature:** `var getModulationDisplayData(String targetId)`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Accesses slider state, creates DynamicObject, may cache query functions.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var data = {obj}.getModulationDisplayData("CutoffMod");`
 
 **Description:**
@@ -212,8 +212,8 @@ Returns a JSON object containing modulation visualization data for the specified
 
 **Signature:** `var getSourceList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new Array from the internal source list.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sources = {obj}.getSourceList();`
 
 **Description:**
@@ -231,8 +231,8 @@ Returns an array of strings containing the IDs of all modulation sources. Source
 
 **Signature:** `String getTargetId(var componentOrId)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Looks up components by name, involves string construction and dynamic_cast.
+**Call Scope:** unsafe.allocation|ui
+**Call Scope Note:** Allocates memory, interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `var id = {obj}.getTargetId(mySlider);`
 
 **Description:**
@@ -252,8 +252,8 @@ Returns the modulation target ID for the given UI component. Accepts either a di
 
 **Signature:** `var getTargetList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new Array from the internal target list.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var targets = {obj}.getTargetList();`
 
 **Description:**
@@ -271,8 +271,8 @@ Returns an array of strings containing the IDs of all modulation targets. Target
 
 **Signature:** `void setConnectionCallback(Function updateFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a WeakCallbackHolder.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setConnectionCallback(onMatrixChanged);`
 
 **Description:**
@@ -315,8 +315,8 @@ mm.setConnectionCallback(onMatrixChanged);
 
 **Signature:** `bool setConnectionProperty(String sourceId, String targetId, String propertyId, var value)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** ValueTree setProperty with undo manager, triggers property listeners.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setConnectionProperty("LFO1", "CutoffMod", "Intensity", 0.75);`
 
 **Description:**
@@ -339,8 +339,8 @@ Sets the value of a specific property on the connection between the given source
 
 **Signature:** `void setCurrentlySelectedSource(String sourceId)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls setExlusiveMatrixSource which modifies container state.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setCurrentlySelectedSource("LFO1");`
 
 **Description:**
@@ -363,8 +363,8 @@ Sets the currently selected modulation source in exclusive source selection mode
 
 **Signature:** `void setDragCallback(Function newDragCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a WeakCallbackHolder and registers a broadcaster listener.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setDragCallback(onDrag);`
 
 **Description:**
@@ -420,8 +420,8 @@ mm.setDragCallback(onDrag);
 
 **Signature:** `void setEditCallback(ComplexType menuItems, Function editFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a WeakCallbackHolder, modifies container state, registers broadcaster listener.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setEditCallback(["Edit", "Remove"], onEdit);`
 
 **Description:**
@@ -471,8 +471,8 @@ mm.setEditCallback(["Edit Ranges", "Clear All"], onEdit);
 
 **Signature:** `void setMatrixModulationProperties(var newProperties)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Parses JSON and modifies container state.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setMatrixModulationProperties({"SelectableSources": true});`
 
 **Description:**
@@ -532,8 +532,8 @@ mm.setMatrixModulationProperties({
 
 **Signature:** `void setSourceSelectionCallback(Function newCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a WeakCallbackHolder, modifies container state, registers broadcaster listener.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSourceSelectionCallback(onSourceSelected);`
 
 **Description:**
@@ -579,8 +579,8 @@ mm.setSourceSelectionCallback(onSourceSelected);
 
 **Signature:** `String toBase64()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Compresses ValueTree data and performs Base64 encoding (heap allocations).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var state = {obj}.toBase64();`
 
 **Description:**

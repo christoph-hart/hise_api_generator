@@ -4,8 +4,8 @@
 
 **Signature:** `bool addConnection(int sourceIndex, int destinationIndex)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock write lock on MatrixData; triggers sendChangeMessage for listener notification.
+**Call Scope:** unsafe.synchronisation|callback
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.addConnection(0, 2);`
 
 **Description:**
@@ -29,8 +29,8 @@ Adds a primary channel connection, routing audio from `sourceIndex` to `destinat
 
 **Signature:** `bool addSendConnection(int sourceIndex, int destinationIndex)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock write lock on MatrixData; triggers sendChangeMessage.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.addSendConnection(0, 2);`
 
 **Description:**
@@ -51,8 +51,8 @@ Adds a send connection, routing a copy of the audio from `sourceIndex` to `desti
 
 **Signature:** `void clear()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock write lock multiple times (resetToDefault + two removeConnection calls); triggers sendChangeMessage.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.clear();`
 
 **Description:**
@@ -71,8 +71,8 @@ Removes all primary and send connections. Internally calls `resetToDefault()` (w
 
 **Signature:** `var getDestinationChannelForSource(var sourceIndex)`
 **Return Type:** `Integer` or `Array`
-**Call Scope:** warning
-**Call Scope Note:** No lock acquired for single-value queries (reads fixed-size array). Array input mode constructs a new Array (heap allocation).
+**Call Scope:** warning.allocation|synchronisation
+**Call Scope Note:** May allocate memory depending on the arguments or current capacity. Use it carefully from the audio thread.
 **Minimal Example:** `var dest = {obj}.getDestinationChannelForSource(0);`
 
 **Description:**
@@ -120,8 +120,8 @@ Returns the current number of source (input) channels in the routing matrix. Unl
 
 **Signature:** `var getSourceChannelsForDestination(var destinationIndex)`
 **Return Type:** `Integer` or `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** May construct a new Array when multiple sources map to the same destination (heap allocation even for single-value input).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sources = {obj}.getSourceChannelsForDestination(0);`
 
 **Description:**
@@ -144,8 +144,8 @@ Returns the source channel(s) connected to the given destination via primary con
 
 **Signature:** `float getSourceGainValue(int channelIndex)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Uses ScopedTryReadLock (non-blocking). Returns 0.0 if the lock cannot be acquired.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses a non-blocking read. Returns 0.0 if the data is currently unavailable.
 **Minimal Example:** `var peak = {obj}.getSourceGainValue(0);`
 
 **Description:**
@@ -167,8 +167,8 @@ Returns the current peak level for the given source channel as a linear gain val
 
 **Signature:** `bool removeConnection(int sourceIndex, int destinationIndex)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock write lock; triggers sendChangeMessage.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.removeConnection(0, 2);`
 
 **Description:**
@@ -192,8 +192,8 @@ Removes the primary channel connection between `sourceIndex` and `destinationInd
 
 **Signature:** `bool removeSendConnection(int sourceIndex, int destinationIndex)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock write lock; triggers sendChangeMessage.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.removeSendConnection(0, 2);`
 
 **Description:**
@@ -219,8 +219,8 @@ Removes a send connection between `sourceIndex` and `destinationIndex`. Returns 
 
 **Signature:** `void setNumChannels(int numSourceChannels)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock write lock; triggers processor numSourceChannelsChanged() callback and sendChangeMessage.
+**Call Scope:** unsafe.synchronisation|callback|engineState
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setNumChannels(8);`
 
 **Description:**

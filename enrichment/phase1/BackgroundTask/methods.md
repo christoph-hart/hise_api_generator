@@ -2,8 +2,8 @@
 
 **Signature:** `void callOnBackgroundThread(Function backgroundTaskFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Stops any running thread (blocking up to timeout ms), allocates WeakCallbackHolder, starts new high-priority thread.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.callOnBackgroundThread(onBackgroundWork);`
 
 **Description:**
@@ -73,8 +73,8 @@ None.
 
 **Signature:** `var getProperty(String id)`
 **Return Type:** `var`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock::ScopedReadLock to read from the synchronized property store.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var val = {obj}.getProperty("status");`
 
 **Description:**
@@ -93,8 +93,8 @@ Returns the value stored under the given key in the thread-safe property store. 
 
 **Signature:** `String getStatusMessage()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock::ScopedReadLock and returns a String (atomic ref-count on StringHolder).
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var msg = {obj}.getStatusMessage();`
 
 **Description:**
@@ -110,8 +110,8 @@ None.
 
 **Signature:** `bool killVoicesAndCall(Function loadingFunction)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Stops any running background thread, then uses KillStateHandler to kill voices and execute on the sample loading thread.
+**Call Scope:** unsafe.engineState
+**Call Scope Note:** Changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.killVoicesAndCall(onLoadingWork);`
 
 **Description:**
@@ -158,8 +158,8 @@ bt.killVoicesAndCall(onLoadingWork);
 
 **Signature:** `void runProcess(String command, var args, Function logFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Stops any running thread, allocates ChildProcessData, starts a new high-priority thread that spawns an OS child process.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.runProcess("python", ["-c", "print('hello')"], onProcessLog);`
 
 **Description:**
@@ -212,8 +212,8 @@ bt.runProcess("echo", ["hello", "world"], onProcessLog);
 
 **Signature:** `void sendAbortSignal(Integer blockUntilStopped)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** When blockUntilStopped is true, calls stopThread() which blocks the calling thread for up to timeout ms and extends the script engine timeout. Non-blocking mode only sets an atomic flag.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.sendAbortSignal(false);`
 
 **Description:**
@@ -236,8 +236,8 @@ Signals the background thread to stop. When `blockUntilStopped` is false, sets t
 
 **Signature:** `void setFinishCallback(Function newFinishCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates WeakCallbackHolder, sets source tracking properties.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setFinishCallback(onTaskFinished);`
 
 **Description:**
@@ -307,8 +307,8 @@ When enabled, calls to `setProgress()` and `setStatusMessage()` additionally upd
 
 **Signature:** `void setProgress(Double p)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Writes to std::atomic<double> (lock-free). When loading thread forwarding is enabled, additionally updates the SampleManager preload progress.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.setProgress(0.5);`
 
 **Description:**
@@ -328,8 +328,8 @@ Sets the progress value for this task, clamped to the range 0.0 to 1.0. The valu
 
 **Signature:** `void setProperty(String id, var value)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock::ScopedWriteLock to write to the synchronized property store. Also constructs a juce::Identifier from the string key.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setProperty("result", 42);`
 
 **Description:**
@@ -349,8 +349,8 @@ Stores a key-value pair in the thread-safe property store. The store is protecte
 
 **Signature:** `void setStatusMessage(String m)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock::ScopedWriteLock and performs String assignment.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setStatusMessage("Loading samples...");`
 
 **Description:**
@@ -390,8 +390,8 @@ Sets the timeout in milliseconds used for thread stop operations. This value aff
 
 **Signature:** `bool shouldAbort()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** In exported plugins: checks an atomic bool and extends script timeout (both lock-free). In the HISE IDE, additionally performs String-based warning logging, but backend-only code is excluded from callScope classification per the compiled-out rule.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var abort = {obj}.shouldAbort();`
 
 **Description:**

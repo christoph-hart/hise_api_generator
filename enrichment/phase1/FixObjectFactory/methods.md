@@ -4,8 +4,8 @@
 
 **Signature:** `FixObject create()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates heap memory via the internal block allocator (HeapBlock construction).
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var obj = {obj}.create();`
 
 **Description:**
@@ -29,8 +29,8 @@ Returns `undefined` if the factory's layout description was invalid (see Pitfall
 
 **Signature:** `FixObjectArray createArray(int numElements)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a contiguous heap block for all elements.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var arr = {obj}.createArray(16);`
 
 **Description:**
@@ -57,8 +57,8 @@ Returns `undefined` if the factory's layout description was invalid.
 
 **Signature:** `void setCompareFunction(var newCompareFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs string objects internally and iterates the container list to propagate the comparator. When set to a JavaScript function, every subsequent comparison invokes a synchronous script callback.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setCompareFunction("score");`
 
 **Description:**
@@ -116,8 +116,8 @@ Returns an integer hash computed from the factory's member names and data types 
 
 **Signature:** `FixObjectStack createStack(int numElements)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a contiguous heap block for all elements.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var stack = {obj}.createStack(32);`
 
 **Description:**

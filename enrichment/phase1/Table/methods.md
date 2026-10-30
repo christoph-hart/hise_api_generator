@@ -4,8 +4,8 @@
 
 **Signature:** `void addTablePoint(double x, double y)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock::ScopedWriteLock on graphPoints, then calls fillLookUpTable() which allocates a HeapBlock and creates a JUCE Path.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.addTablePoint(0.5, 0.8);`
 
 **Description:**
@@ -47,8 +47,8 @@ None.
 
 **Signature:** `var getTablePointsAsArray()`
 **Return Type:** `Array`
-**Call Scope:** warning
-**Call Scope Note:** Acquires SimpleReadWriteLock::ScopedReadLock and iterates all graph points to build the return array. Lock-free but O(n) with heap allocation for the array construction.
+**Call Scope:** warning.allocation|synchronisation
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var points = {obj}.getTablePointsAsArray();`
 
 **Description:**
@@ -68,8 +68,8 @@ None.
 
 **Signature:** `float getTableValueNormalised(double normalisedInput)`
 **Return Type:** `Double`
-**Call Scope:** warning
-**Call Scope Note:** Reads from the internal 512-float lookup array (lock-free), but sends a display index notification as a side effect which involves async notification dispatch.
+**Call Scope:** warning.synchronisation|callback
+**Call Scope Note:** Has thread-safety or performance caveats. Use it carefully from the audio thread.
 **Minimal Example:** `var val = {obj}.getTableValueNormalised(0.5);`
 
 **Description:**
@@ -95,8 +95,8 @@ Returns the interpolated output value of the table at the given normalized input
 
 **Signature:** `void linkTo(var otherTable)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Unregisters/re-registers event listeners and calls ExternalDataHolder::linkTo which may involve lock acquisition and data swapping.
+**Call Scope:** unsafe.synchronisation|callback
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.linkTo(otherTableData);`
 
 **Description:**
@@ -123,8 +123,8 @@ Makes this Table handle refer to the same underlying data as another Table objec
 
 **Signature:** `void reset()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock::ScopedWriteLock, clears the graphPoints array (heap deallocation), rebuilds the lookup table (HeapBlock allocation + Path construction).
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.reset();`
 
 **Description:**
@@ -142,8 +142,8 @@ None.
 
 **Signature:** `void setContentCallback(var contentFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder (heap allocation), increments ref count, registers as source.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setContentCallback(onTableChanged);`
 
 **Description:**
@@ -174,8 +174,8 @@ Registers a callback function that fires whenever the table's content changes --
 
 **Signature:** `void setDisplayCallback(var displayFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder (heap allocation), increments ref count, registers as source.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setDisplayCallback(onDisplayChanged);`
 
 **Description:**
@@ -201,8 +201,8 @@ Registers a callback function that fires whenever the table's ruler/display posi
 
 **Signature:** `void setTablePoint(int pointIndex, float x, float y, float curve)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock::ScopedReadLock on graphPoints, then calls fillLookUpTable() which allocates a HeapBlock and creates a JUCE Path.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setTablePoint(1, 0.5, 0.8, 0.3);`
 
 **Description:**
@@ -230,8 +230,8 @@ Modifies an existing control point at the given index. All coordinate values (x,
 
 **Signature:** `void setTablePointsFromArray(var pointList)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock::ScopedWriteLock, replaces all graph points, calls fillLookUpTable() which allocates a HeapBlock and creates a JUCE Path. Also performs Array iteration and validation.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setTablePointsFromArray([[0.0, 0.0, 0.5], [0.5, 1.0, 0.3], [1.0, 0.5, 0.5]]);`
 
 **Description:**

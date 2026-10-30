@@ -4,8 +4,8 @@
 
 **Signature:** `undefined addController(Integer channel, Integer number, Integer value, Integer timeStampSamples)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** The method creates a HiseEvent on the stack and inserts it into the MIDI buffer via addHiseEventToBuffer -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.addController(1, 1, 64, 0);`
 
 **Description:**
@@ -33,8 +33,8 @@ The `number` parameter supports three event types through special constants: sta
 
 **Signature:** `ScriptEffect addEffect(String type, String id, Integer index)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new processor via ModuleHandler.addModule, which performs heap allocation, acquires a ScopedTicket, kills voices, and uses the GlobalAsyncModuleHandler.
+**Call Scope:** unsafe.allocation|callback|engineState
+**Call Scope Note:** Allocates memory, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var fx = Synth.addEffect("SimpleGain", "NewGain", -1);`
 
 **Description:**
@@ -76,8 +76,8 @@ gain.setBypassed(true);
 
 **Signature:** `Integer addMessageFromHolder(ScriptObject messageHolder)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Creates a HiseEvent copy on the stack, registers with EventHandler, and inserts into the MIDI buffer -- all lock-free operations.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var id = Synth.addMessageFromHolder(holder);`
 
 **Description:**
@@ -108,8 +108,8 @@ This is a low-level method for injecting pre-constructed MIDI events. The `messa
 
 **Signature:** `ScriptObject addModulator(Integer chainId, String type, String id)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new processor via ModuleHandler.addModule, which performs heap allocation, acquires a ScopedTicket, kills voices, and uses the GlobalAsyncModuleHandler.
+**Call Scope:** unsafe.allocation|callback|engineState
+**Call Scope Note:** Allocates memory, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var mod = Synth.addModulator(1, "LFOModulator", "ScriptLFO");`
 
 **Description:**
@@ -152,8 +152,8 @@ lfo.setBypassed(false);
 
 **Signature:** `undefined addNoteOff(Integer channel, Integer noteNumber, Integer timeStampSamples)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Creates a HiseEvent on the stack, queries EventHandler for matching event ID, and inserts into buffer -- all lock-free.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.addNoteOff(1, 60, 100);`
 
 **Description:**
@@ -185,8 +185,8 @@ This is a low-level note-off method that matches by channel and note number. For
 
 **Signature:** `Integer addNoteOn(Integer channel, Integer noteNumber, Integer velocity, Integer timeStampSamples)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Creates a HiseEvent on the stack, registers with EventHandler, and inserts into buffer -- all lock-free operations.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var id = Synth.addNoteOn(1, 60, 100, 0);`
 
 **Description:**
@@ -223,8 +223,8 @@ When `HISE_USE_BACKWARDS_COMPATIBLE_TIMESTAMPS` is enabled (the default), timest
 
 **Signature:** `Integer removeEffect(ScriptObject effect)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to `ModuleHandler::removeModule`, which checks the current thread and throws if on the audio thread, then schedules asynchronous removal via `GlobalAsyncModuleHandler::removeAsync`. Involves thread checking, async scheduling, and internal handler operations.
+**Call Scope:** unsafe.synchronisation|callback|engineState
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = Synth.removeEffect(fx);`
 
 **Description:**
@@ -258,8 +258,8 @@ The method always returns `true` when given a valid `ScriptEffect` handle, even 
 
 **Signature:** `Integer removeModulator(ScriptObject mod)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to `ModuleHandler::removeModule`, which checks the current thread and throws if on the audio thread, then schedules asynchronous removal via `GlobalAsyncModuleHandler::removeAsync`. Involves thread checking, async scheduling, and internal handler operations.
+**Call Scope:** unsafe.synchronisation|callback|engineState
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = Synth.removeModulator(mod);`
 
 **Description:**
@@ -293,8 +293,8 @@ The method always returns `true` when given a valid `ScriptModulator` handle. It
 
 **Signature:** `undefined noteOffDelayedByEventId(Integer eventId, Integer timestamp)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Creates a HiseEvent on the stack, pops the matching note-on from EventHandler (a fixed-size array lookup), and inserts into the MIDI buffer via addHiseEventToBuffer -- all lock-free operations.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.noteOffDelayedByEventId(eventId, 512);`
 
 **Description:**
@@ -353,8 +353,8 @@ inline function onNoteOn()
 
 **Signature:** `undefined noteOffFromUI(Integer channel, Integer noteNumber)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `CustomKeyboardState::injectMessage()` which posts a MIDI message through the message-thread keyboard state pipeline. The `injectMessage` method involves internal locking on the keyboard state's critical section.
+**Call Scope:** unsafe.synchronisation|ui
+**Call Scope Note:** Uses synchronisation and may block, interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `Synth.noteOffFromUI(1, 60);`
 
 **Description:**
@@ -385,8 +385,8 @@ No validation is performed on the channel or note number parameters. Invalid val
 
 **Signature:** `Integer playNote(Integer noteNumber, Integer velocity)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Delegates to `internalAddNoteOn` which creates a HiseEvent on the stack, registers with EventHandler (fixed-size array write), and inserts into the MIDI buffer -- all lock-free operations.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var id = Synth.playNote(60, 100);`
 
 **Description:**
@@ -447,8 +447,8 @@ inline function onNoteOff()
 
 **Signature:** `undefined playNoteFromUI(Integer channel, Integer noteNumber, Integer velocity)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `CustomKeyboardState::injectMessage()` which posts a MIDI message through the message-thread keyboard state pipeline. The `injectMessage` method involves internal locking on the keyboard state's critical section.
+**Call Scope:** unsafe.synchronisation|ui
+**Call Scope Note:** Uses synchronisation and may block, interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `Synth.playNoteFromUI(1, 60, 100);`
 
 **Description:**
@@ -482,8 +482,8 @@ No validation is performed on parameters. Invalid channel, note number, or veloc
 
 **Signature:** `Integer playNoteWithStartOffset(Integer channel, Integer number, Integer velocity, Integer offset)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Delegates to `internalAddNoteOn` which creates a HiseEvent on the stack, registers with EventHandler (fixed-size array write), and inserts into the MIDI buffer -- all lock-free operations.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var id = Synth.playNoteWithStartOffset(1, 60, 100, 4410);`
 
 **Description:**
@@ -524,8 +524,8 @@ Requires a MIDI processor context (`parentMidiProcessor` must be non-null).
 
 **Signature:** `undefined addPitchFade(Integer eventId, Integer fadeTimeMilliseconds, Integer targetCoarsePitch, Integer targetFinePitch)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Creates a HiseEvent on the stack and inserts it into the MIDI buffer via addHiseEventToBuffer -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.addPitchFade(eventId, 500, 12, 0);`
 
 **Description:**
@@ -557,8 +557,8 @@ The coarse and fine pitch values are cast to `uint8`, so negative values or valu
 
 **Signature:** `undefined addToFront(Integer addToFront)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets a boolean flag and in frontend builds unsuspends the content update dispatcher -- no allocations or locks.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.addToFront(true);`
 
 **Description:**
@@ -585,8 +585,8 @@ In exported frontend builds (`USE_FRONTEND`), calling this also unsuspends the c
 
 **Signature:** `undefined addVolumeFade(Integer eventId, Integer fadeTimeMilliseconds, Integer targetVolume)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Creates a HiseEvent on the stack and inserts it into the MIDI buffer via addHiseEventToBuffer -- no allocations, no locks. The auto-kill path (targetVolume == -100) also pops a note-on from the EventHandler and inserts a note-off, all lock-free operations.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.addVolumeFade(eventId, 500, -12);`
 
 **Description:**
@@ -639,8 +639,8 @@ inline function onNoteOn()
 
 **Signature:** `Integer attachNote(Integer originalNoteId, Integer artificialNoteId)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Delegates to MidiProcessorChain::attachNote which inserts into a pre-allocated buffer -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation|engineState
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ok = Synth.attachNote(Message.getEventId(), artificialId);`
 
 **Description:**
@@ -695,8 +695,8 @@ inline function onNoteOn()
 
 **Signature:** `ScriptObject createBuilder()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new ScriptBuilder object on the heap via `new ScriptingObjects::ScriptBuilder(...)`.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var builder = Synth.createBuilder();`
 
 **Description:**
@@ -734,8 +734,8 @@ builder.flush();
 
 **Signature:** `undefined deferCallbacks(Integer makeAsynchronous)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Stops the synth timer (which may involve ModulatorSynth internals) and in the non-deferred-to-deferred transition, starts a JUCE Timer which allocates internally.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Synth.deferCallbacks(true);`
 
 **Description:**
@@ -770,8 +770,8 @@ Only works when the Synth object belongs to a `JavascriptMidiProcessor`. The int
 
 **Signature:** `Array getAllEffects(String regex)`
 **Return Type:** `Array`
-**Call Scope:** init
-**Call Scope Note:** Checks `objectsCanBeCreated()` which restricts to onInit. Also allocates ScriptEffect wrapper objects on the heap.
+**Call Scope:** init.allocation
+**Call Scope Note:** Sets up resources or connections. Call it only during onInit.
 **Minimal Example:** `var effects = Synth.getAllEffects(".*");`
 
 **Description:**
@@ -801,8 +801,8 @@ Has `WARN_IF_AUDIO_THREAD` guard for debug builds.
 
 **Signature:** `Array getAllModulators(String regex)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates ScriptingModulator wrapper objects on the heap via `new ScriptingObjects::ScriptingModulator(...)`. Also constructs an Array on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var mods = Synth.getAllModulators("LFO*");`
 
 **Description:**
@@ -836,8 +836,8 @@ The returned array can be empty if no modulators match the pattern.
 
 **Signature:** `Double getAttribute(Integer attributeIndex)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Directly calls `owner->getAttribute(attributeIndex)` which reads a float member -- no allocations, no locks, no iteration.
+**Call Scope:** safe.allocation|synchronisation|engineState
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var gain = Synth.getAttribute(0);`
 
 **Description:**
@@ -867,8 +867,8 @@ This method operates directly on the parent synth (`owner`). To get attributes o
 
 **Signature:** `ScriptObject getAudioSampleProcessor(String name)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptAudioSampleProcessor wrapper on the heap. Has WARN_IF_AUDIO_THREAD guard. String comparison in the iterator loop involves atomic ref-count operations.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var asp = Synth.getAudioSampleProcessor("AudioLooper1");`
 
 **Description:**
@@ -928,8 +928,8 @@ The parent synth must be a container type (SynthChain or SynthGroup) that has ch
 
 **Signature:** `undefined setVoiceGainValue(Integer voiceIndex, Double gainValue)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Writes a float member on the target voice object via a direct indexed array access -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation|engineState
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.setVoiceGainValue(0, 0.5);`
 
 **Description:**
@@ -960,8 +960,8 @@ This method is intended for use inside voice start modulators or similar voice-i
 
 **Signature:** `undefined setVoicePitchValue(Integer voiceIndex, Double pitchValue)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Writes a float member on the target voice object via a direct indexed array access -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation|engineState
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.setVoicePitchValue(0, 1.5);`
 
 **Description:**
@@ -993,8 +993,8 @@ This method is intended for use inside voice start modulators or similar voice-i
 
 **Signature:** `undefined startTimer(Double seconds)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** In non-deferred mode, writes to atomic timer interval storage and sets the next callback time -- no allocations, no locks. In deferred mode, starts a JUCE Timer which may allocate internally, making the deferred path `unsafe`, but the dominant non-deferred path is safe.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** The normal timer mode is safe for the audio thread. Deferred mode may allocate memory and is not audio-thread safe.
 **Minimal Example:** `Synth.startTimer(0.1);`
 
 **Description:**
@@ -1059,8 +1059,8 @@ inline function onTimer()
 
 **Signature:** `undefined stopTimer()`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** In non-deferred mode, writes 0.0 to the synth timer interval and next callback time -- no allocations, no locks. In deferred mode, stops a JUCE Timer and clears the synth timer slot.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** The normal timer mode stops without allocation or blocking. Deferred mode stops the UI timer and follows its message-thread behaviour.
 **Minimal Example:** `Synth.stopTimer();`
 
 **Description:**
@@ -1097,8 +1097,8 @@ After stopping, `isTimerRunning()` returns `false` and `getTimerInterval()` retu
 
 **Signature:** `undefined noteOffByEventId(Integer eventId)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Delegates directly to `noteOffDelayedByEventId(eventId, 0)`, which creates a HiseEvent on the stack, pops the matching note-on from EventHandler (a fixed-size array lookup), and inserts into the MIDI buffer -- all lock-free operations.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.noteOffByEventId(eventId);`
 
 **Description:**
@@ -1133,8 +1133,8 @@ Requires a MIDI processor context (`parentMidiProcessor` must be non-null). Call
 
 **Signature:** `Integer isArtificialEventActive(Integer eventId)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Calls `EventHandler.isArtificialEventId()` which performs a single array lookup into a pre-allocated fixed-size array using modular index -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var active = Synth.isArtificialEventActive(eventId);`
 
 **Description:**
@@ -1164,8 +1164,8 @@ Only artificial events (those generated by script via `playNote`, `addNoteOn`, `
 
 **Signature:** `Integer isKeyDown(Integer noteNumber)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Reads a bit from a BigInteger bitfield -- a single array element access, no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var down = Synth.isKeyDown(60);`
 
 **Description:**
@@ -1193,8 +1193,8 @@ Only real (non-artificial) MIDI events affect the bitfield -- script-generated n
 
 **Signature:** `Integer isLegatoInterval()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Reads an `Atomic<int>` via `.get()` and compares to 1 -- a single atomic load plus integer comparison, no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var legato = Synth.isLegatoInterval();`
 
 **Description:**
@@ -1225,8 +1225,8 @@ Only real (non-artificial) MIDI events affect the pressed key count.
 
 **Signature:** `Integer isSustainPedalDown()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Reads a plain boolean member variable -- no allocations, no locks, no atomic operations.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var sustain = Synth.isSustainPedalDown();`
 
 **Description:**
@@ -1250,8 +1250,8 @@ The sustain state reflects only the real MIDI pedal status. It is not affected b
 
 **Signature:** `Integer isTimerRunning()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** In non-deferred mode, reads a stored double from the owner synth's timer interval array and compares to 0. In deferred mode, calls JUCE Timer's isTimerRunning() which reads a stored atomic. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var running = Synth.isTimerRunning();`
 
 **Description:**
@@ -1279,8 +1279,8 @@ Returns `true` if the timer for this script processor is currently running, `fal
 
 **Signature:** `Double getTimerInterval()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** In non-deferred mode, reads a stored double from the owner synth's timer interval array via a direct index lookup. In deferred mode, reads a JUCE Timer interval (stored int) and divides by 1000. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var interval = Synth.getTimerInterval();`
 
 **Description:**
@@ -1304,8 +1304,8 @@ If no timer has been started, the return value is `0.0`.
 
 **Signature:** `ScriptObject getWavetableController(String processorId)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptWavetableController wrapper on the heap. No objectsCanBeCreated() guard -- not restricted to onInit, but should only be called in onInit due to heap allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var wt = Synth.getWavetableController("WavetableSynth1");`
 
 **Description:**
@@ -1511,8 +1511,8 @@ for (id in lfoIds)
 
 **Signature:** `ScriptObject getMidiPlayer(String playerId)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptedMidiPlayer wrapper on the heap. No objectsCanBeCreated() guard -- not restricted to onInit, but should only be called in onInit due to heap allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var player = Synth.getMidiPlayer("MidiPlayer1");`
 
 **Description:**
@@ -1689,8 +1689,8 @@ The returned `ScriptModulator` handle provides methods for setting attributes, b
 
 **Signature:** `Integer getModulatorIndex(Integer chainId, String id)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String comparison in the iteration loop involves atomic ref-count operations on the String holder. The method iterates over all modulators in the chain, making it O(n) in the chain length.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var idx = Synth.getModulatorIndex(1, "LFO1");`
 
 **Description:**
@@ -1720,8 +1720,8 @@ This method does NOT check `objectsCanBeCreated()` -- it has no `onInit` restric
 
 **Signature:** `Integer getNumChildSynths()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Calls `dynamic_cast<Chain*>(owner)->getHandler()->getNumProcessors()` which returns a stored count -- no allocations, no locks, no iteration.
+**Call Scope:** safe.allocation|synchronisation|engineState
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var count = Synth.getNumChildSynths();`
 
 **Description:**
@@ -1744,8 +1744,8 @@ This method has no `onInit` restriction and no `WARN_IF_AUDIO_THREAD` guard. It 
 
 **Signature:** `Integer getNumPressedKeys()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Reads an `Atomic<int>` via `.get()` -- a single atomic load, no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var keys = Synth.getNumPressedKeys();`
 
 **Description:**
@@ -1768,8 +1768,8 @@ This is distinct from the number of playing voices -- a single key press can tri
 
 **Signature:** `undefined sendController(Integer number, Integer value)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Creates a HiseEvent on the stack and inserts it into the MIDI buffer via addHiseEventToBuffer -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.sendController(1, 64);`
 
 **Description:**
@@ -1798,8 +1798,8 @@ Requires a MIDI processor context (`parentMidiProcessor` must be non-null). Call
 
 **Signature:** `undefined sendControllerToChildSynths(Integer controllerNumber, Integer controllerValue)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Delegates directly to sendController, which creates a HiseEvent on the stack and inserts it into the MIDI buffer -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.sendControllerToChildSynths(1, 64);`
 
 **Description:**
@@ -1822,8 +1822,8 @@ All validation, event creation, and buffer insertion behavior is inherited from 
 
 **Signature:** `undefined setAttribute(Integer attributeIndex, Double newAttribute)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `Processor::setAttribute()` with `sendNotification`, which dispatches a change message. The dispatch mechanism involves the processor's dispatcher and potentially notification-chain work including string lookups and var comparisons.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `Synth.setAttribute(0, 0.5);`
 
 **Description:**
@@ -1859,8 +1859,8 @@ This method operates directly on the parent synth (`owner`). To set attributes o
 
 **Signature:** `undefined setClockSpeed(Integer clockSpeed)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Writes a single enum value to the owner synth's clockSpeed member -- no allocations, no locks, no dispatch.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.setClockSpeed(4);`
 
 **Description:**
@@ -1909,8 +1909,8 @@ Any other value produces a script error "Unknown clockspeed. Use 1,2,4,8,16 or 3
 
 **Signature:** `undefined setFixNoteOnAfterNoteOff(Integer shouldBeFixed)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets a boolean flag on the MidiProcessorChain via a direct member write -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation|engineState
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.setFixNoteOnAfterNoteOff(true);`
 
 **Description:**
@@ -1938,8 +1938,8 @@ When `parentMidiProcessor` is null (i.e., called from a non-MIDI script processo
 
 **Signature:** `undefined setMacroControl(Integer macroIndex, Double newValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `ModulatorSynthChain::setMacroControl()` with `sendNotification`, which dispatches change notifications to all connected macro targets. This involves iterating connected parameters and calling setAttribute on each.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `Synth.setMacroControl(1, 64.0);`
 
 **Description:**
@@ -1968,8 +1968,8 @@ This method only works when the parent synth is a `ModulatorSynthChain`. If the 
 
 **Signature:** `undefined setModulatorAttribute(Integer chainId, Integer modulatorIndex, Integer attributeIndex, Double newValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `setAttribute` or `setIntensity` on the target modulator with `dontSendNotification`, then calls `sendOtherChangeMessage` to dispatch an attribute change event. The dispatch involves the processor's notification system.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `Synth.setModulatorAttribute(1, 0, 0, 0.5);`
 
 **Description:**
@@ -2025,8 +2025,8 @@ Synth.setModulatorAttribute(2, 1, -13, 1.0);
 
 **Signature:** `undefined setShouldKillRetriggeredNote(Integer killNote)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets a boolean member on the owner synth -- a direct member write, no allocations, no locks, no dispatch.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Synth.setShouldKillRetriggeredNote(true);`
 
 **Description:**
@@ -2051,8 +2051,8 @@ This is useful for polyphonic instruments where you want multiple velocity layer
 
 **Signature:** `ScriptObject getRoutingMatrix(String processorId)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptRoutingMatrix wrapper on the heap. No objectsCanBeCreated() guard, no WARN_IF_AUDIO_THREAD guard. Should only be called in onInit.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var rm = Synth.getRoutingMatrix("MySynth");`
 
 **Description:**

@@ -211,8 +211,8 @@ Note: The `int16` cast in the MessageHolder wrapper limits the effective delta r
 
 **Signature:** `var clone()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new MessageHolder object on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var copy = {obj}.clone();`
 
 **Description:**
@@ -238,8 +238,8 @@ None.
 
 **Signature:** `String dump()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a new String via heap-allocating concatenation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var info = {obj}.dump();`
 
 **Description:**

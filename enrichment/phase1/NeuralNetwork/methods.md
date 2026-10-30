@@ -4,8 +4,8 @@
 
 **Signature:** `undefined build(JSON modelJSON)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires ScopedMultiWriteLock, allocates DynamicModel on heap.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.build(layerData);`
 
 **Description:**
@@ -61,8 +61,8 @@ nn.build(layers);
 
 **Signature:** `undefined clearModel()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires ScopedMultiWriteLock, allocates EmptyModel on heap.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.clearModel();`
 
 **Description:**
@@ -83,8 +83,8 @@ Replaces the current model with an empty no-op model. After calling this, `proce
 
 **Signature:** `undefined connectToGlobalCables(String inputId, String outputId)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Accesses GlobalRoutingManager, creates CableTargetBase objects on heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.connectToGlobalCables("NNInput", "NNOutput");`
 
 **Description:**
@@ -107,8 +107,8 @@ Connects the neural network to global routing cables for automatic input/output.
 
 **Signature:** `JSON createModelJSONFromTextFile(ScriptObject fileObject)`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O (reads file content from disk).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var layers = {obj}.createModelJSONFromTextFile(modelFile);`
 
 **Description:**
@@ -131,8 +131,8 @@ Parses a Pytorch model text file (output of Python's `print(model)`) and returns
 
 **Signature:** `JSON getModelJSON()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires ScopedReadLock, constructs JSON objects on heap.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var json = {obj}.getModelJSON();`
 
 **Description:**
@@ -153,8 +153,8 @@ Returns the JSON layer description of the currently loaded model. Only works wit
 
 **Signature:** `JSON getNetworkInfo()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a DynamicObject and Array on the heap, queries compiled backend metadata, and may construct backend-only File paths.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var info = {obj}.getNetworkInfo();`
 
 **Description:**
@@ -249,8 +249,8 @@ Console.print("NAM gain mode: " + info.namGainMode);
 
 **Signature:** `String getNetworkState()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** Returns a String, which involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var state = {obj}.getNetworkState();`
 
 **Description:**
@@ -292,8 +292,8 @@ if (nn.getNetworkState() == "compiled")
 
 **Signature:** `undefined loadNAMModel(JSON modelJSON)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires ScopedMultiWriteLock, allocates NAMModel on heap.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadNAMModel(namData);`
 
 **Description:**
@@ -317,8 +317,8 @@ Loads a Neural Amp Modeler (NAM) wavenet model from JSON data. NAM models use a 
 
 **Signature:** `Integer loadOnnxModel(String base64Data, Integer numOutputs)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** DLL loading, heap allocations, base64 decoding.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadOnnxModel(encodedData, 10);`
 
 **Description:**
@@ -341,8 +341,8 @@ Loads an ONNX model from base64-encoded binary data. This is a separate subsyste
 
 **Signature:** `undefined loadPytorchModel(JSON modelJSON)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires ScopedMultiWriteLock, allocates DynamicModel on heap, loads weights.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadPytorchModel(fullModel);`
 
 **Description:**
@@ -398,8 +398,8 @@ nn.loadPytorchModel(fullModel);
 
 **Signature:** `undefined loadTensorFlowModel(JSON modelJSON)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires ScopedMultiWriteLock, allocates TensorFlowModel on heap.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadTensorFlowModel(tfData);`
 
 **Description:**
@@ -425,8 +425,8 @@ Loads a TensorFlow model from JSON data. The JSON must contain the full model de
 
 **Signature:** `undefined loadWeights(JSON weightData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires ScopedMultiWriteLock, JSON serialization to string.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadWeights(weights);`
 
 **Description:**
@@ -450,8 +450,8 @@ Loads trained weights into the current model. Must be called after `build` for P
 
 **Signature:** `var process(var input)`
 **Return Type:** `var`
-**Call Scope:** warning
-**Call Scope Note:** Uses ScopedTryReadLock (non-blocking, skips if write lock held). No allocations on the processing path. Inference computation is O(model_size) per call.
+**Call Scope:** warning.allocation|synchronisation
+**Call Scope Note:** Uses a non-blocking processing path with no allocations, but its cost increases with the model size.
 **Minimal Example:** `var result = {obj}.process(0.5);`
 
 **Description:**
@@ -495,8 +495,8 @@ var multiResult = nn.process([0.1, 0.2, 0.3, 0.0]);
 
 **Signature:** `Array processFFTSpectrum(ScriptObject fftObject, Integer numFreqPixels, Integer numTimePixels)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Image rescaling, DLL inference call, Array construction on heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var classes = {obj}.processFFTSpectrum(fft, 128, 64);`
 
 **Description:**
@@ -518,8 +518,8 @@ Runs ONNX inference on an FFT spectrum for spectral classification. Takes an FFT
 
 **Signature:** `undefined reset()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires blocking ScopedReadLock. NAM models run warmup inference (prewarm) during reset.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.reset();`
 
 **Description:**
@@ -537,8 +537,8 @@ Resets the internal state of the neural network model. For DynamicModel and Tens
 
 **Signature:** `Integer setNAMGainMode(JSON modeOrOptions)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Kills voices and executes on the sample-loading thread before mutating NAM gain metadata and compiled JSON.
+**Call Scope:** unsafe.engineState
+**Call Scope Note:** Changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setNAMGainMode({"mode": "calibrated", "inputCalibrationLevelDbu": -12.0});`
 
 **Description:**
@@ -597,8 +597,8 @@ nn.setNAMGainMode(gainOptions);
 
 **Signature:** `Integer setQualityConfiguration(String qualityId)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Validates Identifier, kills voices, runs on the sample-loading thread, allocates compiled model clones, resets them, and swaps model arrays under ScopedMultiWriteLock.
+**Call Scope:** unsafe.allocation|synchronisation|engineState
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setQualityConfiguration("high");`
 
 **Description:**
@@ -642,8 +642,8 @@ if (info.qualityConfigurations.contains("high"))
 
 **Signature:** `Integer writeCompiledModelJSON(JSON qualityConfigurations)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Backend-only file system access, directory creation, JSON serialization, and file write.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.writeCompiledModelJSON({"high": {"sampleRateCorrection": "none"}});`
 
 **Description:**

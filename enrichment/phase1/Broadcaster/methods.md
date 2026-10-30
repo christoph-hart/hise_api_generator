@@ -4,8 +4,8 @@
 
 **Signature:** `bool addComponentPropertyListener(var object, var propertyList, var metadata, var optionalFunction)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates OwnedArray entries, creates WeakCallbackHolder, resolves component names via string lookup.
+**Call Scope:** unsafe.allocation|ui|callback
+**Call Scope Note:** Allocates memory, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.addComponentPropertyListener("Knob1", "text", "propSync", false);`
 
 **Description:**
@@ -68,8 +68,8 @@ bc.addComponentPropertyListener([Knob1, Knob2], ["enabled"], "syncEnabled", fals
 
 **Signature:** `bool addComponentRefreshListener(var componentIds, String refreshType, var metadata)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates OwnedArray entries, resolves component names via string lookup, creates RefCountedTime slots.
+**Call Scope:** unsafe.allocation|ui
+**Call Scope Note:** Allocates memory, interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.addComponentRefreshListener("Panel1", "repaint", "refresher");`
 
 **Description:**
@@ -143,8 +143,8 @@ bc.sendSyncMessage([42]);
 
 **Signature:** `bool addComponentValueListener(var object, var metadata, var optionalFunction)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates OwnedArray entries, creates WeakCallbackHolder, resolves component names via string lookup.
+**Call Scope:** unsafe.allocation|ui|callback
+**Call Scope Note:** Allocates memory, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.addComponentValueListener("Knob1", "valueSync", false);`
 
 **Description:**
@@ -184,8 +184,8 @@ On registration, the target is immediately initialized with the broadcaster's cu
 
 **Signature:** `bool addDelayedListener(int delayInMilliSeconds, var obj, var metadata, var function)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates OwnedArray entries, creates timer objects for deferred execution.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.addDelayedListener(200, "debouncer", "debounce", onDebounced);`
 
 **Description:**
@@ -223,8 +223,8 @@ Duplicate listeners are rejected with an error `"this object is already register
 
 **Signature:** `void removeAllSources()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** OwnedArray::clear() deallocates all source objects, invokes destructors that unregister from upstream LambdaBroadcasters, Processor::AttributeListeners, etc.
+**Call Scope:** unsafe.allocation|callback|engineState
+**Call Scope Note:** Allocates memory, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.removeAllSources();`
 
 **Description:**
@@ -255,8 +255,8 @@ This is a bulk removal operation. For selective removal by metadata, use `remove
 
 **Signature:** `void sendAsyncMessage(var args)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls sendMessageInternal(args, false) which acquires SimpleReadWriteLock::ScopedWriteLock for lastValues update, posts a HiPriorityCallbackExecution job to JavascriptThreadPool (heap allocation for lambda capture and job queue entry).
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.sendAsyncMessage(["ready", 42]);`
 
 **Description:**
@@ -299,8 +299,8 @@ If `setForceSynchronousExecution(true)` has been called, the `forceSync` flag ov
 
 **Signature:** `void reset()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls sendInternal which acquires SimpleReadWriteLock::ScopedReadLock, iterates targets, copies args per target (non-realtime path), and invokes JavaScript callbacks.
+**Call Scope:** unsafe.synchronisation|callback
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.reset();`
 
 **Description:**
@@ -333,8 +333,8 @@ This method is accessible from the debug popup (the reset button in the Broadcas
 
 **Signature:** `bool removeListener(var idFromMetadata)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** OwnedArray::removeObject deallocates the target, destructor may release WeakCallbackHolder and stop timers. Metadata construction from `var` involves string hashing.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.removeListener("myListener");`
 
 **Description:**
@@ -365,8 +365,8 @@ Only the first matching target is removed. If multiple targets share the same me
 
 **Signature:** `bool removeSource(var metadata)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** OwnedArray::removeObject deallocates the source, destructor unregisters from upstream providers (Processor::AttributeListener, LambdaBroadcaster, etc.). Metadata construction involves string hashing.
+**Call Scope:** unsafe.allocation|callback|engineState
+**Call Scope Note:** Allocates memory, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.removeSource("paramSource");`
 
 **Description:**
@@ -395,8 +395,8 @@ Only the first matching source is removed. The source's destructor automatically
 
 **Signature:** `void resendLastMessage(var isSync)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to sendMessageInternal which acquires SimpleReadWriteLock, posts to JavascriptThreadPool (async path), or iterates targets (sync path). The forceSend bypass adds a ScopedValueSetter allocation.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.resendLastMessage(AsyncNotification);`
 
 **Description:**
@@ -456,8 +456,8 @@ bc.sendSyncMessage([3]);
 
 **Signature:** `bool addListener(var object, var metadata, var function)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates OwnedArray entries, creates WeakCallbackHolder, performs realtime safety check on realtime-safe broadcasters.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.addListener("handler", "myListener", onBroadcast);`
 
 **Description:**
@@ -500,8 +500,8 @@ Listeners are sorted by metadata priority (higher priority values execute first)
 
 **Signature:** `bool addModuleParameterSyncer(String moduleId, var parameterIndex, var metadata)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Looks up processor by name (string construction), allocates OwnedArray entry, forces synchronous execution mode.
+**Call Scope:** unsafe.allocation|synchronisation|engineState
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.addModuleParameterSyncer("SimpleGain1", "Gain", "gainSync");`
 
 **Description:**
@@ -536,8 +536,8 @@ As a side effect, this method forces the broadcaster into synchronous execution 
 
 **Signature:** `void attachToComplexData(String dataTypeAndEvent, var moduleIds, var dataIndexes, var optionalMetadata)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls throwIfAlreadyConnected(), looks up processors by name, creates ComplexDataListener, registers with ExternalDataHolder.
+**Call Scope:** init.callback|engineState
+**Call Scope Note:** Sets up a listener or interface connection. Call it only during onInit.
 **Minimal Example:** `{obj}.attachToComplexData("Table.Content", "LookupTable1", 0, "tableSource");`
 
 **Description:**
@@ -592,8 +592,8 @@ Queue mode is automatically enabled when multiple processors or multiple indices
 
 **Signature:** `void attachToComponentMouseEvents(var componentIds, var callbackLevel, var optionalMetadata)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls throwIfAlreadyConnected(), resolves components by name, creates InternalMouseListener objects that attach to components.
+**Call Scope:** init.ui|callback
+**Call Scope Note:** Sets up a listener or interface connection. Call it only during onInit.
 **Minimal Example:** `{obj}.attachToComponentMouseEvents("Panel1", "Clicks Only", "mouseSource");`
 
 **Description:**
@@ -683,8 +683,8 @@ bc.attachToComponentMouseEvents("ClickPanel", "Clicks Only", "mouseSource");
 
 **Signature:** `void removeAllListeners()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** OwnedArray::clear() deallocates all target objects, invokes destructors that may release WeakCallbackHolder ref-counts and stop timers.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.removeAllListeners();`
 
 **Description:**
@@ -708,8 +708,8 @@ This is a bulk removal operation. For selective removal by metadata ID, use `rem
 
 **Signature:** `void attachToComponentProperties(var componentIds, var propertyIds, var optionalMetadata)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls throwIfAlreadyConnected(), resolves components by name (string lookup), creates ComponentPropertyListener with ValueTree property listeners.
+**Call Scope:** init.ui|callback
+**Call Scope Note:** Sets up a listener or interface connection. Call it only during onInit.
 **Minimal Example:** `{obj}.attachToComponentProperties("Knob1", "text", "propSource");`
 
 **Description:**
@@ -744,8 +744,8 @@ Unlike most other `attachTo*` methods, this method does NOT call `checkMetadataA
 
 **Signature:** `void attachToComponentValue(var componentIds, var optionalMetadata)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls throwIfAlreadyConnected(), resolves components by name, creates ComponentValueListener, attaches value listeners to components.
+**Call Scope:** init.ui|callback
+**Call Scope Note:** Sets up a listener or interface connection. Call it only during onInit.
 **Minimal Example:** `{obj}.attachToComponentValue("Knob1", "valueSource");`
 
 **Description:**
@@ -780,8 +780,8 @@ On attachment, `checkMetadataAndCallWithInitValues()` is called, which dispatche
 
 **Signature:** `void attachToComponentVisibility(var componentIds, var optionalMetadata)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls throwIfAlreadyConnected(), resolves components by name, creates ComponentVisibilityListener with recursive ValueTree property listeners.
+**Call Scope:** init.ui|callback
+**Call Scope Note:** Sets up a listener or interface connection. Call it only during onInit.
 **Minimal Example:** `{obj}.attachToComponentVisibility("Panel1", "visSource");`
 
 **Description:**
@@ -818,8 +818,8 @@ On attachment, `checkMetadataAndCallWithInitValues()` is called. The initial val
 
 **Signature:** `void attachToContextMenu(var componentIds, var stateFunction, var itemList, var optionalMetadata, var useLeftClick)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls throwIfAlreadyConnected(), resolves components by name, creates ContextMenuListener, attaches mouse listeners with PopupMenuOnly level, enables queue mode.
+**Call Scope:** init.ui|callback
+**Call Scope Note:** Sets up a listener or interface connection. Call it only during onInit.
 **Minimal Example:** `{obj}.attachToContextMenu("Panel1", false, ["Item A", "Item B"], "menuSource", false);`
 
 **Description:**
@@ -924,8 +924,8 @@ bc.attachToContextMenu(MenuPanel, menuState, ["Option A", "Option B", "Option C"
 
 **Signature:** `void attachToEqEvents(var moduleIds, var eventTypes, var optionalMetadata)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls throwIfAlreadyConnected(), looks up processors by name, creates EqListener, registers with ProcessorFilterStatistics eventBroadcaster.
+**Call Scope:** init.callback|engineState
+**Call Scope Note:** Sets up a listener or interface connection. Call it only during onInit.
 **Minimal Example:** `{obj}.attachToEqEvents("ParametricEQ1", "BandAdded", "eqSource");`
 
 **Description:**
@@ -1011,8 +1011,8 @@ bc.attachToEqEvents("TestEQ", "", "eqSource");
 
 **Signature:** `void attachToInterfaceSize(var optionalMetadata)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls throwIfAlreadyConnected(), subscribes to ScriptingContent::interfaceSizeBroadcaster (LambdaBroadcaster), creates InterfaceSizeListener.
+**Call Scope:** init.callback
+**Call Scope Note:** Sets up a listener or interface connection. Call it only during onInit.
 **Minimal Example:** `{obj}.attachToInterfaceSize("sizeSource");`
 
 **Description:**
@@ -1044,8 +1044,8 @@ This source is particularly useful for responsive layouts where components need 
 
 **Signature:** `void attachToModuleParameter(var moduleIds, var parameterIds, var optionalMetadata)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls throwIfAlreadyConnected(), looks up processors by name, resolves parameter indices, creates ModuleParameterListener with Processor::AttributeListener or Processor::OtherListener, enables queue mode.
+**Call Scope:** init.callback|engineState
+**Call Scope Note:** Sets up a listener or interface connection. Call it only during onInit.
 **Minimal Example:** `{obj}.attachToModuleParameter("SimpleGain1", "Gain", "paramSource");`
 
 **Description:**
@@ -1107,8 +1107,8 @@ Queue mode is automatically enabled after attachment, ensuring parameter change 
 
 **Signature:** `void attachToNonRealtimeChange(var optionalMetadata)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls throwIfAlreadyConnected(), subscribes to MainController::realtimeBroadcaster (LambdaBroadcaster<bool>), creates NonRealtimeSource, enables realtime mode on the broadcaster.
+**Call Scope:** init.callback
+**Call Scope Note:** Sets up a listener or interface connection. Call it only during onInit.
 **Minimal Example:** `{obj}.attachToNonRealtimeChange("realtimeSource");`
 
 **Description:**
@@ -1395,8 +1395,8 @@ On attachment, initial values are dispatched for each sampler: one call each for
 
 **Signature:** `void callWithDelay(int delayInMilliseconds, var argArray, var function)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new `DelayedFunction` timer object (heap allocation), acquires `delayFunctionLock` (CriticalSection).
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.callWithDelay(500, [1, 2], onDelayedCall);`
 
 **Description:**
@@ -1478,8 +1478,8 @@ This is a simple read of the `bypassed` boolean member with no locks or allocati
 
 **Signature:** `void refreshContextMenuState()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `stateCallback.callSync()` which invokes JavaScript callbacks; string allocations for dynamic text values.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.refreshContextMenuState();`
 
 **Description:**
@@ -1504,8 +1504,8 @@ If no `ContextMenuListener` is attached to this broadcaster, the method iterates
 
 **Signature:** `void sendMessageWithDelay(var args, int delayInMilliseconds)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Starts a JUCE Timer (heap allocation for timer registration). Stores `pendingData` as a `var` member (potential allocation). The deferred send dispatches asynchronously via `sendMessage(pendingData, false)`.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.sendMessageWithDelay(["ready", 1], 500);`
 
 **Description:**
@@ -1538,8 +1538,8 @@ Note that `sendMessageWithDelay` uses the broadcaster's own Timer (inherited via
 
 **Signature:** `void sendSyncMessage(var args)`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** Safe on the scripting thread and UI thread. When called from the audio thread, requires `setRealtimeMode(true)` -- otherwise a backend-only script error is thrown. The method itself performs change detection (value comparison) and may acquire `lastValueLock` (SimpleReadWriteLock write lock) in non-realtime mode.
+**Call Scope:** warning.synchronisation|ui
+**Call Scope Note:** Audio-thread use requires realtime mode to be enabled with `setRealtimeMode(true)`. Otherwise, use it from the scripting or UI thread.
 **Minimal Example:** `{obj}.sendSyncMessage(["ready", 1]);`
 
 **Description:**
@@ -1577,8 +1577,8 @@ For single-argument broadcasters, pass the value directly (not wrapped in an arr
 
 **Signature:** `void setBypassed(bool shouldBeBypassed, bool sendMessageIfEnabled, bool async)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** When `sendMessageIfEnabled` is true and the broadcaster is being unbypassed, `resendLastMessage` is called which may acquire `lastValueLock` (write lock), post async jobs to the JavascriptThreadPool, and invoke listener callbacks with potential string/object allocations.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setBypassed(true, false, false);`
 
 **Description:**

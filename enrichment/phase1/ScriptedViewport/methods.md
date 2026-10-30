@@ -61,8 +61,8 @@ Toggles visibility with a fade animation over the specified duration in millisec
 
 **Signature:** `var get(String propertyName)`
 **Return Type:** `var`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var v = {obj}.get("text");`
 
 **Description:**
@@ -157,8 +157,8 @@ Returns the `height` property as an integer.
 
 **Signature:** `String getId()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var id = {obj}.getId();`
 
 **Description:**
@@ -187,8 +187,8 @@ Returns an array `[x, y, w, h]` representing the local bounds reduced by the giv
 
 **Signature:** `Integer getOriginalRowIndex(Integer rowIndex)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** O(n) indexOf over row data; consider caching for large tables
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var orig = {obj}.getOriginalRowIndex(0);`
 
 **Description:**
@@ -1031,8 +1031,8 @@ Sets the depth level for this component among its siblings. Reports a script err
 
 **Signature:** `undefined setValue(NotUndefined newValue)`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** Safe in list/viewport mode; allocates UndoableTableSelection in table MultiColumnMode
+**Call Scope:** warning.allocation
+**Call Scope Note:** May allocate memory depending on the arguments or current capacity. Use it carefully from the audio thread.
 **Minimal Example:** `{obj}.setValue(0);`
 
 **Description:**

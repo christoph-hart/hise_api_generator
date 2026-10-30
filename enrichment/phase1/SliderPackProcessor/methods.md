@@ -4,8 +4,8 @@
 
 **Signature:** `ScriptObject getSliderPack(int sliderPackIndex)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new ScriptSliderPackData object on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sp = {obj}.getSliderPack(0);`
 
 **Description:**

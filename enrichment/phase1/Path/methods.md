@@ -127,8 +127,8 @@ Adds a quadratic Bezier curve from the current path position to the endpoint `(x
 
 **Signature:** `undefined roundCorners(Number radius)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates an entirely new JUCE Path via `createPathWithRoundedCorners`, which allocates heap memory for the new path data.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.roundCorners(5.0);`
 
 **Description:**
@@ -220,8 +220,8 @@ Begins a new sub-path at the given coordinates without drawing anything. This se
 
 **Signature:** `String toBase64()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates heap memory for the MemoryOutputStream, binary path serialization, and base64 string encoding.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var encoded = {obj}.toBase64();`
 
 **Description:**
@@ -236,8 +236,8 @@ Serializes the path to a compact base64-encoded string representation. The path 
 
 **Signature:** `String toString()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var str = {obj}.toString();`
 
 **Description:**
@@ -329,8 +329,8 @@ Closes the current sub-path by adding a straight line from the current position 
 
 **Signature:** `undefined fromString(String stringPath)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** JUCE's `Path::restoreFromString` performs string parsing with heap allocations.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fromString("m 0 0 l 100 0 l 50 100 z");`
 
 **Description:**
@@ -375,8 +375,8 @@ Returns the bounding rectangle of the path with an optional scale factor applied
 
 **Signature:** `Array getIntersection(Array start, Array end, Integer keepSectionOutsidePath)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a JUCE Array for the return value.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var pt = {obj}.getIntersection([0, 50], [200, 50], false);`
 
 **Description:**
@@ -420,8 +420,8 @@ Returns the total length of the path in pixels. The length is calculated by flat
 
 **Signature:** `Array getPointOnPath(Number distanceFromStart)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a JUCE Array for the return value.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var pt = {obj}.getPointOnPath(50.0);`
 
 **Description:**
@@ -507,8 +507,8 @@ Adds a straight line segment from the current path position to the point `(x, y)
 
 **Signature:** `undefined loadFromData(NotUndefined data)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates heap memory for base64 decoding (MemoryBlock), array conversion (Array<unsigned char>), or path data parsing.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadFromData("base64EncodedPathData...");`
 
 **Description:**
@@ -673,8 +673,8 @@ Tests whether a point lies within the path. The point is specified as a `[x, y]`
 
 **Signature:** `ScriptObject createStrokedPath(NotUndefined strokeData, Array dotData)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PathObject, JUCE Array for dash data, and performs path geometry computation via createStrokedPath/createDashedStroke.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var stroked = {obj}.createStrokedPath(2.0, []);`
 
 **Description:**

@@ -4,8 +4,8 @@
 
 **Signature:** `undefined copyReadBuffer(AudioData targetBuffer)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires SimpleReadWriteLock read lock on data lock, then CriticalSection on read buffer lock for the copy operation.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.copyReadBuffer(myBuffer);`
 
 **Description:**
@@ -26,8 +26,8 @@ Copies the ring buffer's read data into a preallocated target buffer. Accepts tw
 
 **Signature:** `ScriptObject createPath(Array dstArea, Array sourceRange, Number normalisedStartValue)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a PathObject and acquires SimpleReadWriteLock read lock on the buffer data lock.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var p = {obj}.createPath([0, 0, 500, 200], [-1.0, 1.0, 0, -1], 0.0);`
 
 **Description:**
@@ -86,8 +86,8 @@ panel.startTimer(30);
 
 **Signature:** `undefined fromBase64(String b64, Integer useUndoManager)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** String parameter, potential UndoableAction allocation and undo manager transaction when useUndoManager is true.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fromBase64(savedState, false);`
 
 **Description:**
@@ -110,8 +110,8 @@ Restores the display buffer state from a base64-encoded string. The restore oper
 
 **Signature:** `Buffer getReadBuffer()`
 **Return Type:** `Buffer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new VariantBuffer wrapper object on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var buf = {obj}.getReadBuffer();`
 
 **Description:**
@@ -131,8 +131,8 @@ None.
 
 **Signature:** `Buffer getResizedBuffer(Integer numDestSamples, Integer resampleMode)`
 **Return Type:** `Buffer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new VariantBuffer on the heap. When source and destination sizes match, delegates to getReadBuffer() which also allocates.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var buf = {obj}.getResizedBuffer(512, 0);`
 
 **Description:**
@@ -176,8 +176,8 @@ Enables or disables the ring buffer. When disabled, the DSP writer skips writing
 
 **Signature:** `undefined setRingBufferProperties(JSON propertyData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to PropertyObject::setProperty() which may trigger buffer resizing or lock acquisition.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setRingBufferProperties({"BufferLength": 8192});`
 
 **Description:**
@@ -224,8 +224,8 @@ db.setRingBufferProperties({
 
 **Signature:** `String toBase64()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** String construction from PropertyObject::exportAsBase64() involves heap allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var state = {obj}.toBase64();`
 
 **Description:**

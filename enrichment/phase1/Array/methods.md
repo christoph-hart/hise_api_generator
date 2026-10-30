@@ -23,8 +23,8 @@ None.
 
 **Signature:** `Array clone()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new array and recursively clones all elements.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var b = {obj}.clone();`
 
 **Description:**
@@ -43,8 +43,8 @@ None.
 
 **Signature:** `undefined concat(Array arrayToConcat)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates memory for appended elements.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.concat([4, 5, 6]);`
 
 **Description:**
@@ -70,8 +70,8 @@ Appends all elements from one or more arrays to this array. Modifies the array i
 
 **Signature:** `Integer contains(var value)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Performance-sensitive. Linear scan O(n) over the array.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var found = {obj}.contains(42);`
 
 **Description:**
@@ -95,8 +95,8 @@ None.
 
 **Signature:** `Integer every(Function callback)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates scope objects for callback invocation.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var allPositive = {obj}.every(function(x){ return x > 0; });`
 
 **Description:**
@@ -125,8 +125,8 @@ Tests whether all elements pass the provided test function. Returns `true` if th
 
 **Signature:** `Array filter(Function callback)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates scope objects for callback invocation and a new result array.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var big = {obj}.filter(function(x){ return x > 10; });`
 
 **Description:**
@@ -155,8 +155,8 @@ Creates a new array containing only the elements for which the callback returns 
 
 **Signature:** `var find(Function callback)`
 **Return Type:** `NotUndefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates scope objects for callback invocation.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var item = {obj}.find(function(x){ return x > 10; });`
 
 **Description:**
@@ -184,8 +184,8 @@ Returns the first element for which the callback returns a truthy value. Returns
 
 **Signature:** `var findIndex(Function callback)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates scope objects for callback invocation.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var idx = {obj}.findIndex(function(x){ return x > 10; });`
 
 **Description:**
@@ -215,8 +215,8 @@ Returns the index of the first element for which the callback returns a truthy v
 
 **Signature:** `undefined forEach(Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates scope objects for callback invocation.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.forEach(function(x){ Console.print(x); });`
 
 **Description:**
@@ -242,8 +242,8 @@ Executes the callback once for each element. Returns `undefined`. Undefined/void
 
 **Signature:** `Integer includes(var value)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Performance-sensitive. Linear scan O(n) over the array.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var found = {obj}.includes(42);`
 
 **Description:**
@@ -265,8 +265,8 @@ None.
 
 **Signature:** `Integer indexOf(var elementToLookFor, int startOffset, int typeStrictness)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Performance-sensitive. Linear scan O(n) over the array.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var idx = {obj}.indexOf("hello");`
 
 **Description:**
@@ -295,8 +295,8 @@ Returns the index of the first occurrence of the specified value, or `-1` if not
 
 **Signature:** `undefined insert(int index, var value1)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Array insertion allocates and shifts elements.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.insert(2, "new");`
 
 **Description:**
@@ -355,8 +355,8 @@ None.
 
 **Signature:** `String join(String separator)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Always allocates strings. Guarded with WARN_IF_AUDIO_THREAD for string creation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var str = {obj}.join(", ");`
 
 **Description:**
@@ -375,8 +375,8 @@ Converts all elements to strings and concatenates them with the specified separa
 
 **Signature:** `Integer lastIndexOf(var value)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Performance-sensitive. Linear scan O(n) from end of array.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var idx = {obj}.lastIndexOf(42);`
 
 **Description:**
@@ -398,8 +398,8 @@ Returns the index of the last occurrence of the specified value, or `-1` if not 
 
 **Signature:** `Array map(Function callback)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates scope objects for callback invocation and a new result array.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var doubled = {obj}.map(function(x){ return x * 2; });`
 
 **Description:**
@@ -448,8 +448,8 @@ None.
 
 **Signature:** `Integer push(var value1)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Triggers audio thread warning only when the push would exceed allocated capacity. Use `reserve()` in onInit to pre-allocate.
+**Call Scope:** warning.allocation
+**Call Scope Note:** May allocate memory when the current capacity is exceeded. Call `reserve()` during `onInit` when you know the required capacity.
 **Minimal Example:** `{obj}.push(42);`
 
 **Description:**
@@ -474,8 +474,8 @@ Appends one or more values to the end of the array and returns the new length. S
 
 **Signature:** `Integer pushIfNotAlreadyThere(var value1)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Triggers audio thread warning only when the push would exceed allocated capacity. Also performs a linear scan to check for duplicates.
+**Call Scope:** warning.allocation
+**Call Scope Note:** May allocate memory when capacity is exceeded and performs a linear search for duplicates.
 **Minimal Example:** `{obj}.pushIfNotAlreadyThere(42);`
 
 **Description:**
@@ -499,8 +499,8 @@ Appends one or more values to the end of the array only if they are not already 
 
 **Signature:** `undefined remove(var value)`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** Performance-sensitive. Linear scan and element shifting O(n).
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `{obj}.remove(42);`
 
 **Description:**
@@ -522,8 +522,8 @@ Removes all instances of the specified value from the array. Uses loose comparis
 
 **Signature:** `undefined removeElement(int index)`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** Performance-sensitive. Element shifting O(n) after the removed index.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `{obj}.removeElement(0);`
 
 **Description:**
@@ -545,8 +545,8 @@ None.
 
 **Signature:** `undefined reserve(int numElements)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates memory for the specified capacity.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.reserve(128);`
 
 **Description:**
@@ -568,8 +568,8 @@ None.
 
 **Signature:** `undefined reverse()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a temporary array copy internally, allocating memory.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.reverse();`
 
 **Description:**
@@ -585,8 +585,8 @@ None.
 
 **Signature:** `var shift()`
 **Return Type:** `NotUndefined`
-**Call Scope:** warning
-**Call Scope Note:** Performance-sensitive. Shifts all remaining elements left O(n).
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var first = {obj}.shift();`
 
 **Description:**
@@ -605,8 +605,8 @@ None.
 
 **Signature:** `Array slice(int start, int end)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new array with copied elements.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sub = {obj}.slice(1, 3);`
 
 **Description:**
@@ -629,8 +629,8 @@ None.
 
 **Signature:** `Integer some(Function callback)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates scope objects for callback invocation.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var hasNeg = {obj}.some(function(x){ return x < 0; });`
 
 **Description:**
@@ -659,8 +659,8 @@ Tests whether at least one element passes the provided test function. Returns `t
 
 **Signature:** `Array sort(Function comparator)`
 **Return Type:** `Array`
-**Call Scope:** warning
-**Call Scope Note:** Without a comparator, sorts in-place with no allocation (safe for numeric data on audio thread). With a comparator function, allocates scope objects -- not audio-thread safe.
+**Call Scope:** warning.allocation
+**Call Scope Note:** Sorting without a comparator is safe for numeric data on the audio thread. A comparator function may allocate memory and is not audio-thread safe.
 **Minimal Example:** `{obj}.sort();`
 
 **Description:**
@@ -689,8 +689,8 @@ Sorts the array in-place. Without a comparator, uses the built-in VariantCompara
 
 **Signature:** `Array sortNatural()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Converts all elements to strings internally, which involves allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.sortNatural();`
 
 **Description:**

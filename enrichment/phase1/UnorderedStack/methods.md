@@ -82,8 +82,8 @@ Returns true if the stack contains the specified value. In float mode, performs 
 
 **Signature:** `bool copyTo(var target)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** Array target path performs heap allocations (Array::add, and new ScriptingMessageHolder in event mode). Buffer and UnorderedStack target paths are allocation-free.
+**Call Scope:** warning.allocation
+**Call Scope Note:** May allocate memory depending on the arguments or current capacity. Use it carefully from the audio thread.
 **Minimal Example:** `{obj}.copyTo(targetArray);`
 
 **Description:**
@@ -215,8 +215,8 @@ Removes the element at the specified index by swapping it with the last element 
 
 **Signature:** `undefined removeIfEqual(var holder)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Method's own code is lock-free with bounded O(128) iteration. Custom compare callbacks execute synchronously within the search loop but are classified as target behavior.
+**Call Scope:** safe.synchronisation|callback
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.removeIfEqual(messageHolder);`
 
 **Description:**
@@ -242,8 +242,8 @@ Event-mode only. Finds the first event matching the provided MessageHolder using
 
 **Signature:** `undefined setIsEventStack(var isEventStack, var eventCompareFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Custom function path creates a ScriptingMessageHolder (heap allocation) and configures a WeakCallbackHolder. Built-in compare constant path is lightweight but the method is a configuration call.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setIsEventStack(true, {obj}.EventId);`
 
 **Description:**

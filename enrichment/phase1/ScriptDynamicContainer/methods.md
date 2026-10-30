@@ -335,8 +335,8 @@ Assigns a custom inline function as the control callback for the container's own
 
 **Signature:** `ScriptObject setData(var newData)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates dyncomp::Data objects with ValueTree allocation, invalidates previous ChildReferences, sends async UI rebuild notification via dataBroadcaster.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var root = {obj}.setData([{"id": "Knob1", "type": "Slider"}]);`
 
 **Description:**
@@ -636,8 +636,8 @@ Sets the container's own ScriptComponent value. Thread-safe -- can be called fro
 
 **Signature:** `undefined setValueCallback(Function valueFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder and sets up a ValueTree listener on the data model's Values tree.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setValueCallback(onContainerValue);`
 
 **Description:**

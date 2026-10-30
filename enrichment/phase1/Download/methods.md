@@ -4,8 +4,8 @@
 
 **Signature:** `Integer abort()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Sets two atomic boolean flags only. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ok = {obj}.abort();`
 
 **Description:**
@@ -29,8 +29,8 @@ After abort, `getStatusText()` returns `"Aborted"`, `data.aborted` is `true`, `d
 
 **Signature:** `ScriptObject getDownloadedTarget()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new ScriptFile object (heap allocation via `new ScriptFile`).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var target = {obj}.getDownloadedTarget();`
 
 **Description:**
@@ -51,8 +51,8 @@ Returns the target file as a `File` scripting object, regardless of whether the 
 
 **Signature:** `Double getDownloadSize()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Reads two int64 member variables and returns their sum as a double. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var size = {obj}.getDownloadSize();`
 
 **Description:**
@@ -72,8 +72,8 @@ This method reads the internal `totalLength_` member directly (updated by the JU
 
 **Signature:** `Integer getDownloadSpeed()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Reads atomic bool and two int64 members. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var speed = {obj}.getDownloadSpeed();`
 
 **Description:**
@@ -92,8 +92,8 @@ Returns the current download speed in bytes per second. The speed is measured us
 
 **Signature:** `String getFullURL()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var url = {obj}.getFullURL();`
 
 **Description:**
@@ -110,8 +110,8 @@ Returns the full URL string of this download as passed to `Server.downloadFile()
 
 **Signature:** `Double getNumBytesDownloaded()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Reads two int64 member variables and returns their sum as a double. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var bytes = {obj}.getNumBytesDownloaded();`
 
 **Description:**
@@ -131,8 +131,8 @@ This method reads the internal `bytesDownloaded_` member directly (updated by th
 
 **Signature:** `Double getProgress()`
 **Return Type:** `Double`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads from a DynamicObject via `getProperty()` which involves string-based property lookup.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var pct = {obj}.getProgress();`
 
 **Description:**
@@ -153,8 +153,8 @@ Returns the download progress as a ratio from 0.0 to 1.0. Calculated as `numDown
 
 **Signature:** `String getStatusText()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var status = {obj}.getStatusText();`
 
 **Description:**
@@ -186,8 +186,8 @@ Returns a human-readable string describing the current download state. The retur
 
 **Signature:** `Integer isRunning()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Reads a single atomic boolean. No allocations, no locks, no string involvement.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var active = {obj}.isRunning();`
 
 **Description:**
@@ -206,8 +206,8 @@ Returns `true` if the download is currently actively transferring data, `false` 
 
 **Signature:** `Integer resume()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Sets a single atomic boolean flag. No allocations, no locks, no string involvement.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ok = {obj}.resume();`
 
 **Description:**
@@ -234,8 +234,8 @@ The guard condition `!isRunning() && !isFinished && !shouldAbort` means resume i
 
 **Signature:** `Integer stop()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Sets a single atomic boolean flag. No allocations, no locks, no string involvement.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ok = {obj}.stop();`
 
 **Description:**

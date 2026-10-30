@@ -5,8 +5,8 @@
 **Signature:** `String getSystemTimeISO8601(Integer includeDividerCharacters)`
 **Static:** true
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return value involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var now = Date.getSystemTimeISO8601(true);`
 
 **Description:**
@@ -47,8 +47,8 @@ None.
 **Signature:** `Integer ISO8601ToMilliseconds(String iso8601)`
 **Static:** true
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String parameter involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Passing a string parameter adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var ms = Date.ISO8601ToMilliseconds("2026-03-09T14:30:00");`
 
 **Description:**
@@ -73,8 +73,8 @@ Parses an ISO-8601 formatted date string and returns the corresponding time as m
 **Signature:** `String millisecondsToISO8601(Integer miliseconds, Integer includeDividerCharacters)`
 **Static:** true
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return value involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var dateStr = Date.millisecondsToISO8601(Date.getSystemTimeMs(), true);`
 
 **Description:**

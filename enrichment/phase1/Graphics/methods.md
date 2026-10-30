@@ -4,8 +4,8 @@
 
 **Signature:** `undefined addDropShadowFromAlpha(Colour colour, Number radius)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a JUCE DropShadow object and a new heap-allocated draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.addDropShadowFromAlpha(0x88000000, 10);`
 
 **Description:**
@@ -31,8 +31,8 @@ Adds a drop shadow behind the current rendering based on the alpha values of the
 
 **Signature:** `undefined addNoise(NotUndefined noiseAmount)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action and accesses a shared NoiseMapManager.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.addNoise(0.1);`
 
 **Description:**
@@ -92,8 +92,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined applyGamma(Double gamma)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PostActionBase object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.applyGamma(1.5);`
 
 **Description:**
@@ -119,8 +119,8 @@ Applies a gamma correction curve to the current layer's pixel data. This is a po
 
 **Signature:** `undefined applyGradientMap(Colour darkColour, Colour brightColour)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PostActionBase object and converts colour vars.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.applyGradientMap(0xFF001133, 0xFFFFCC00);`
 
 **Description:**
@@ -146,8 +146,8 @@ Maps the brightness values of the current layer's pixels to a two-colour gradien
 
 **Signature:** `undefined applyHSL(Double hue, Double saturation, Double lightness)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PostActionBase object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.applyHSL(0.1, -0.3, 0.05);`
 
 **Description:**
@@ -176,8 +176,8 @@ Applies HSL (Hue, Saturation, Lightness) colour grading adjustments to the curre
 
 **Signature:** `undefined applyMask(ScriptObject path, Array area, Integer invert)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PostActionBase object, copies the Path, and scales it to the area.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.applyMask(myPath, [0, 0, 200, 200], false);`
 
 **Description:**
@@ -229,8 +229,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined applySepia()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PostActionBase object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.applySepia();`
 
 **Description:**
@@ -255,8 +255,8 @@ Applies an old-school sepia tone filter to the current layer's pixel data, conve
 
 **Signature:** `Integer applyShader(ScriptObject shader, Array area)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action and accesses OpenGL context state.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.applyShader(myShader, [0, 0, 200, 200]);`
 
 **Description:**
@@ -282,8 +282,8 @@ Applies an OpenGL shader to the specified rectangular area within the current re
 
 **Signature:** `undefined applySharpness(Number delta)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PostActionBase object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.applySharpness(50);`
 
 **Description:**
@@ -310,8 +310,8 @@ Applies a sharpness or softening filter to the current layer's pixel data. Posit
 
 **Signature:** `undefined applyVignette(Double amount, Double radius, Double falloff)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PostActionBase object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.applyVignette(0.5, 0.8, 0.5);`
 
 **Description:**
@@ -341,8 +341,8 @@ Applies a vignette effect (darkened corners) to the current layer's pixel data. 
 
 **Signature:** `undefined beginBlendLayer(String blendMode, Double alpha)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new BlendingLayer object and pushes it onto the layer stack.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.beginBlendLayer("Multiply", 0.8);`
 
 **Description:**
@@ -420,8 +420,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined beginLayer(Integer drawOnParent)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new ActionLayer object and pushes it onto the layer stack.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.beginLayer(false);`
 
 **Description:**
@@ -478,8 +478,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined boxBlur(Number blurAmount)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PostActionBase object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.boxBlur(5);`
 
 **Description:**
@@ -503,8 +503,8 @@ Applies a box blur (uniform average filter) to the current layer's pixel data. B
 
 **Signature:** `undefined desaturate()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PostActionBase object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.desaturate();`
 
 **Description:**
@@ -528,8 +528,8 @@ Removes all colour saturation from the current layer's pixel data, converting it
 
 **Signature:** `undefined drawAlignedText(String text, Array area, String alignment)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action containing a String copy.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawAlignedText("Hello", [10, 10, 200, 30], "left");`
 
 **Description:**
@@ -578,8 +578,8 @@ The alignment must be one of 11 supported string values (see Value Descriptions)
 
 **Signature:** `undefined drawAlignedTextShadow(String text, Array area, String alignment, JSON shadowData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, constructs a melatonin shadow object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawAlignedTextShadow("Title", [10, 10, 200, 40], "left", {"Colour": 0x88000000, "Radius": 4, "Offset": [2, 2]});`
 
 **Description:**
@@ -647,8 +647,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined drawDropShadow(Array area, Colour colour, Number radius)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, creates a JUCE DropShadow object and a melatonin::DropShadow, copies a Path.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawDropShadow([10, 10, 100, 50], 0x88000000, 10);`
 
 **Description:**
@@ -678,8 +678,8 @@ Internally, the rectangle is converted to a Path and rendered via `melatonin::Dr
 
 **Signature:** `undefined drawDropShadowFromPath(ScriptObject path, Array area, Colour colour, Number radius, Array offset)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, copies the Path, creates a melatonin::DropShadow object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawDropShadowFromPath(myPath, [0, 0, 200, 200], 0x88000000, 8, [2, 3]);`
 
 **Description:**
@@ -737,8 +737,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined drawEllipse(Array area, Double lineThickness)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawEllipse([10, 10, 80, 80], 2.0);`
 
 **Description:**
@@ -764,8 +764,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined drawFFTSpectrum(ScriptObject fftObject, Array area)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, copies a spectrum Image from the FFT object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawFFTSpectrum(myFFT, [0, 0, 200, 100]);`
 
 **Description:**
@@ -802,8 +802,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined drawHorizontalLine(Number y, Double x1, Double x2)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawHorizontalLine(50, 10.0, 190.0);`
 
 **Description:**
@@ -830,8 +830,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined drawImage(String imageName, Array area, Number xOffset, Number yOffset)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new draw actions, resolves image by name from the parent panel or LAF.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawImage("myImage.png", [0, 0, 200, 100], 0, 0);`
 
 **Description:**
@@ -883,8 +883,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined drawInnerShadowFromPath(ScriptObject path, Array area, Colour colour, Number radius, Array offset)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, copies the Path, creates a melatonin::InnerShadow object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawInnerShadowFromPath(myPath, [0, 0, 200, 200], 0x88000000, 6, [2, 2]);`
 
 **Description:**
@@ -942,8 +942,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined drawLine(Double x1, Double x2, Double y1, Double y2, Double lineThickness)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawLine(10.0, 190.0, 20.0, 80.0, 2.0);`
 
 **Description:**
@@ -973,8 +973,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined drawMarkdownText(ScriptObject markdownRenderer)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Accesses the MarkdownRenderer's internal draw action and adds it to the handler.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawMarkdownText(myMarkdown);`
 
 **Description:**
@@ -1004,8 +1004,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined drawMultiLineText(String text, Array xy, Number maxWidth, String alignment, Double leading)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action containing a String copy.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawMultiLineText("Line one and more text", [10, 20], 180, "left", 0.0);`
 
 **Description:**
@@ -1045,8 +1045,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined drawPath(ScriptObject path, Array area, NotUndefined strokeStyle)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, copies the Path, and creates a PathStrokeType.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawPath(myPath, [0, 0, 200, 100], 2.0);`
 
 **Description:**
@@ -1131,8 +1131,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined drawRect(Array area, Double borderSize)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawRect([10, 10, 100, 50], 2.0);`
 
 **Description:**
@@ -1163,8 +1163,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined drawRepaintMarker(String label)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action and a StringBuilder.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawRepaintMarker("MyPanel");`
 
 **Description:**
@@ -1189,8 +1189,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined drawRoundedRectangle(Array area, NotUndefined cornerData, Double borderSize)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawRoundedRectangle([10, 10, 100, 50], 5.0, 2.0);`
 
 **Description:**
@@ -1254,8 +1254,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined drawSVG(ScriptObject svgObject, Array bounds, Double opacity)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, stores a reference to the SVG object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawSVG(mySVG, [10, 10, 100, 100], 1.0);`
 
 **Description:**
@@ -1293,8 +1293,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined drawTriangle(Array area, Double angle, Double lineThickness)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, creates a Path, applies rotation transform, and copies the Path.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawTriangle([10, 10, 50, 50], 0.0, 2.0);`
 
 **Description:**
@@ -1323,8 +1323,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined drawVerticalLine(Number x, Double y1, Double y2)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.drawVerticalLine(50, 10.0, 190.0);`
 
 **Description:**
@@ -1351,8 +1351,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined endLayer()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Pops the current layer from the layer stack (ReferenceCountedArray::removeLast).
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.endLayer();`
 
 **Description:**
@@ -1382,8 +1382,8 @@ Every `beginLayer()` or `beginBlendLayer()` call must be matched with a correspo
 
 **Signature:** `undefined fillAll(Colour colour)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, converts the colour var.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fillAll(0xFF222222);`
 
 **Description:**
@@ -1408,8 +1408,8 @@ This method does NOT require an active layer -- it adds a regular draw action. W
 
 **Signature:** `undefined fillEllipse(Array area)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fillEllipse([10, 10, 80, 80]);`
 
 **Description:**
@@ -1434,8 +1434,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined fillPath(ScriptObject path, Array area)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, copies the Path, and optionally scales it to the area.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fillPath(myPath, [0, 0, 200, 100]);`
 
 **Description:**
@@ -1469,8 +1469,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined fillRect(Array area)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fillRect([10, 10, 100, 50]);`
 
 **Description:**
@@ -1498,8 +1498,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined fillRoundedRectangle(Array area, NotUndefined cornerData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fillRoundedRectangle([10, 10, 100, 50], 5.0);`
 
 **Description:**
@@ -1562,8 +1562,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined fillTriangle(Array area, Double angle)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, creates a Path, applies rotation transform, and copies the Path.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fillTriangle([10, 10, 50, 50], 0.0);`
 
 **Description:**
@@ -1591,8 +1591,8 @@ This method does NOT require an active layer -- it adds a regular draw action.
 
 **Signature:** `undefined flip(Integer horizontally, Array totalArea)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action containing an AffineTransform.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.flip(true, [0, 0, 200, 100]);`
 
 **Description:**
@@ -1624,8 +1624,8 @@ This method does NOT require an active layer -- it adds a regular draw action (a
 
 **Signature:** `undefined gaussianBlur(Number blurAmount)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new PostActionBase object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.gaussianBlur(10);`
 
 **Description:**
@@ -1651,8 +1651,8 @@ Requires an active layer created with `beginLayer()` -- calling without one trig
 
 **Signature:** `Double getStringWidth(String text)`
 **Return Type:** `Double`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var w = {obj}.getStringWidth("Hello World");`
 
 **Description:**
@@ -1677,8 +1677,8 @@ This is the only Graphics method that returns a value instead of being a void dr
 
 **Signature:** `undefined rotate(Double angleInRadian, Array center)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action containing an AffineTransform.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.rotate(0.5, [100, 50]);`
 
 **Description:**
@@ -1702,8 +1702,8 @@ This method does NOT require an active layer -- it adds a regular draw action. T
 
 **Signature:** `undefined setColour(Colour colour)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action and converts the colour var.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setColour(0xFFFF0000);`
 
 **Description:**
@@ -1733,8 +1733,8 @@ The backend diagnostic system (`CHECK_AREA_AND_COLOUR`) warns at parse time when
 
 **Signature:** `undefined setFont(String fontName, Double fontSize)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, resolves font via MainController (may access font cache with string lookups).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setFont("Arial", 16.0);`
 
 **Description:**
@@ -1768,8 +1768,8 @@ The backend diagnostic system (`CHECK_FONT_AND_COLOUR`) warns at parse time when
 
 **Signature:** `undefined setFontWithSpacing(String fontName, Double fontSize, Double spacing)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action, resolves font via MainController (may access font cache with string lookups).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setFontWithSpacing("Arial", 16.0, 0.05);`
 
 **Description:**
@@ -1803,8 +1803,8 @@ The backend diagnostic system (`CHECK_FONT_AND_COLOUR`) warns at parse time when
 
 **Signature:** `undefined setGradientFill(Array gradientData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action and constructs a JUCE ColourGradient object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setGradientFill([0xFFFF0000, 0, 0, 0xFF0000FF, 200, 0, false]);`
 
 **Description:**
@@ -1863,8 +1863,8 @@ Panel1.setPaintRoutine(function(g)
 
 **Signature:** `undefined setOpacity(Double alphaValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new draw action.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setOpacity(0.5);`
 
 **Description:**

@@ -23,8 +23,8 @@ None.
 
 **Signature:** `String getCurrentThreadName()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return value involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = Threads.getCurrentThreadName();`
 
 **Description:**
@@ -147,8 +147,8 @@ Returns `true` if the calling thread currently holds the lock identified by the 
 
 **Signature:** `bool killVoicesAndCall(var functionToExecute)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Suspends audio processing, kills all voices, acquires ScriptLock, and defers execution to the SampleLoadingThread.
+**Call Scope:** unsafe.synchronisation|engineState
+**Call Scope Note:** Uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `Threads.killVoicesAndCall(doHeavyWork);`
 
 **Description:**
@@ -191,8 +191,8 @@ Threads.killVoicesAndCall(onSafeToModify);
 
 **Signature:** `void startProfiling(var options, var finishCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Starts a recording session involving heap allocations and listener registration.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Threads.startProfiling(500, onProfilingDone);`
 
 **Description:**
@@ -261,8 +261,8 @@ Threads.startProfiling({
 
 **Signature:** `String toString(int thread)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return value involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = Threads.toString(Threads.Audio);`
 
 **Description:**

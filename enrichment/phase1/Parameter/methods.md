@@ -25,8 +25,8 @@ None.
 
 **Signature:** `String getId()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var id = {obj}.getId();`
 
 **Description:**
@@ -44,8 +44,8 @@ None.
 
 **Signature:** `var getRangeObject()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new DynamicObject on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var range = {obj}.getRangeObject();`
 
 **Description:**
@@ -67,8 +67,8 @@ None.
 
 **Signature:** `void setRangeFromObject(var propertyObject)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies ValueTree properties with undo support.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setRangeFromObject({"MinValue": 0.0, "MaxValue": 100.0});`
 
 **Description:**
@@ -130,8 +130,8 @@ Console.print(range.Inverted);   // 0
 
 **Signature:** `void setRangeProperty(String id, var newValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies ValueTree property with notification chain.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setRangeProperty({obj}.MinValue, 0.0);`
 
 **Description:**
@@ -196,8 +196,8 @@ Sets the parameter value immediately by calling the DSP callback directly. The v
 
 **Signature:** `void setValueSync(double newValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies ValueTree property with undo manager; triggers synchronous listener chain.
+**Call Scope:** unsafe.synchronisation|callback
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setValueSync(0.75);`
 
 **Deprecated:** Use `setValue()` after configuring the mode with `setUseExternalConnection()`. Marked deprecated via `DIAGNOSTIC_MARK_DEPRECATED`.
@@ -226,8 +226,8 @@ None.
 
 **Signature:** `var addConnectionFrom(var connectionData)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies ValueTree with undo, performs network traversal and node lookups.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var conn = {obj}.addConnectionFrom({"ID": "container1", "ParameterId": "Macro1"});`
 
 **Description:**
@@ -288,8 +288,8 @@ p.addConnectionFrom(0);
 
 **Signature:** `void setValue(double newValue)`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** Context-dependent. When `externalConnection` is true, dispatches to `setValueAsync()` (safe, direct DSP update). When false, dispatches to `setValueSync()` (unsafe, ValueTree with undo). In backend builds, throws a script error if called from the audio thread without external connection enabled.
+**Call Scope:** warning.callback
+**Call Scope Note:** With externalConnection enabled, the value is dispatched through the audio-safe path. Otherwise, it uses the synchronous path and should not be called from the audio thread.
 **Minimal Example:** `{obj}.setValue(0.5);`
 
 **Description:**
@@ -316,8 +316,8 @@ Unified value-setting method that dispatches to the appropriate path based on th
 
 **Signature:** `void setUseExternalConnection(bool usesExternalConnection)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies CachedValue and ValueTree properties with undo manager.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setUseExternalConnection(true);`
 
 **Description:**

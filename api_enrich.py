@@ -1045,9 +1045,16 @@ def parse_single_method(body: str) -> dict:
             else:
                 result["callScope"] = None
     else:
-        val = cs_match.group(1).strip().lower()
+        scope_token = cs_match.group(1).strip()
+        scope_parts = scope_token.split(".", 1)
+        val = scope_parts[0].lower()
         if val in ("safe", "warning", "unsafe", "init"):
             result["callScope"] = val
+            if len(scope_parts) == 2 and scope_parts[1]:
+                result["callscopeType"] = [
+                    category for category in scope_parts[1].split("|")
+                    if category
+                ]
         elif val == "unknown":
             result["callScope"] = None
         else:
@@ -1677,6 +1684,7 @@ def build_method_entry(base_method: dict, enriched: dict, source_tag: str) -> di
         "parameters": [],
         "isStatic": enriched.get("isStatic", base_method.get("isStatic", False)),
         "callScope": enriched.get("callScope"),
+        "callscopeType": enriched.get("callscopeType", []),
         "callScopeNote": enriched.get("callScopeNote"),
         "minimalExample": enriched.get(
             "minimalExample", base_method.get("minimalExample", "")
@@ -1762,6 +1770,8 @@ def merge_method_entries(existing: dict, override: dict, source_tag: str) -> dic
         existing["parameters"] = override["parameters"]
     if "callScope" in override and override["callScope"] is not None:
         existing["callScope"] = override["callScope"]
+    if override.get("callscopeType"):
+        existing["callscopeType"] = override["callscopeType"]
     if override.get("callScopeNote"):
         existing["callScopeNote"] = override["callScopeNote"]
     if override.get("minimalExample"):
@@ -4027,6 +4037,10 @@ def run_filter_binary(output_path=None):
             if call_scope in ("safe", "warning", "unsafe", "init"):
                 entry["callScope"] = call_scope
 
+            callscope_type = method_data.get("callscopeType", [])
+            if callscope_type:
+                entry["callscopeType"] = callscope_type
+
             call_scope_note = method_data.get("callScopeNote")
             if call_scope_note:
                 entry["callScopeNote"] = call_scope_note
@@ -4247,6 +4261,9 @@ def run_filter_mcp(output_path=None, fallback_path=None):
                 cs = method_data.get("callScope")
                 if cs in ("safe", "warning", "unsafe", "init"):
                     method_out["callScope"] = cs
+                cst = method_data.get("callscopeType", [])
+                if cst:
+                    method_out["callscopeType"] = cst
                 csn = method_data.get("callScopeNote")
                 if csn:
                     method_out["callScopeNote"] = csn

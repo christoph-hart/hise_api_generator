@@ -2,8 +2,8 @@
 
 **Signature:** `JSON getSpectrum2DParameters()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new DynamicObject and performs string property operations via saveToJSON.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var params = {obj}.getSpectrum2DParameters();`
 
 **Description:**
@@ -22,8 +22,8 @@ Returns the current Spectrum2D display parameters as a JSON object. The returned
 
 **Signature:** `undefined prepare(Integer powerOfTwoSize, Integer maxNumChannels)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates audio buffers, per-channel work buffers, and creates the JUCE FFT engine instance under a write lock.
+**Call Scope:** unsafe.allocation|synchronisation|engineState
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.prepare(1024, 1);`
 
 **Description:**
@@ -49,8 +49,8 @@ Allocates all internal buffers required for FFT processing. Must be called befor
 
 **Signature:** `AudioData process(AudioData dataToProcess)`
 **Return Type:** `AudioData`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates output buffers, Spectrum2D objects, and spectrum images. Acquires a read lock for the callback processing loop.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var result = {obj}.process(inputBuffer);`
 
 **Description:**
@@ -115,8 +115,8 @@ fft.prepare(1024, 1);
 
 **Signature:** `undefined setEnableInverseFFT(Integer shouldApplyReverseTransformToInput)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Triggers reinitialise() which reallocates all work buffers under a write lock when the state changes.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setEnableInverseFFT(true);`
 
 **Description:**
@@ -160,8 +160,8 @@ Enables or disables 2D spectrogram image generation during `process()`. When ena
 
 **Signature:** `undefined setMagnitudeFunction(Function newMagnitudeFunction, Number convertToDecibels)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires a write lock, creates a new WeakCallbackHolder (heap allocation), and triggers reinitialise() which reallocates work buffers.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setMagnitudeFunction(onMagnitude, false);`
 
 **Description:**
@@ -232,8 +232,8 @@ Sets the overlap ratio for chunk-based FFT processing. The value is clamped to [
 
 **Signature:** `undefined setPhaseFunction(Function newPhaseFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires a write lock, creates a new WeakCallbackHolder (heap allocation), and triggers reinitialise() which reallocates work buffers.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setPhaseFunction(onPhase);`
 
 **Description:**
@@ -280,8 +280,8 @@ fft.setPhaseFunction(onPhase);
 
 **Signature:** `undefined setSpectrum2DParameters(JSON jsonData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls loadFromJSON which performs string property lookups and value assignments on the parameters object.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSpectrum2DParameters({"FFTSize": 10, "ColourScheme": 3});`
 
 **Description:**
@@ -353,8 +353,8 @@ Forces the FFT object to use the JUCE fallback FFT engine instead of platform-op
 
 **Signature:** `undefined setUseSpectrumList(Integer numRows)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new SpectrumList with the specified number of image slots.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setUseSpectrumList(16);`
 
 **Description:**
@@ -375,8 +375,8 @@ Creates an internal image list with the specified number of slots for batch spec
 
 **Signature:** `undefined setWindowType(Integer windowType)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Triggers reinitialise() which reallocates all work buffers and recomputes the window function under a write lock.
+**Call Scope:** unsafe.allocation|synchronisation|ui
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setWindowType({obj}.Hann);`
 
 **Description:**

@@ -4,8 +4,8 @@
 
 **Signature:** `undefined clearMidiLearn()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `MidiControlAutomationHandler::clear()` with `sendNotification`, which triggers listener updates and potential UI repaints.
+**Call Scope:** unsafe.ui|callback
+**Call Scope Note:** Interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.clearMidiLearn();`
 
 **Description:**
@@ -41,8 +41,8 @@ None.
 
 **Signature:** `Array getAvailableBufferSizes()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries the audio device manager and constructs an Array with heap allocations.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sizes = Settings.getAvailableBufferSizes();`
 
 **Description:**
@@ -64,8 +64,8 @@ None.
 
 **Signature:** `Array getAvailableDeviceNames()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries audio device type for device names, constructs String array on heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var names = Settings.getAvailableDeviceNames();`
 
 **Description:**
@@ -88,8 +88,8 @@ None.
 
 **Signature:** `Array getAvailableDeviceTypes()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates device type array and constructs String array on heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var types = Settings.getAvailableDeviceTypes();`
 
 **Description:**
@@ -108,8 +108,8 @@ None.
 
 **Signature:** `Array getAvailableOutputChannels()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries audio device and constructs String array on heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var channels = Settings.getAvailableOutputChannels();`
 
 **Description:**
@@ -128,8 +128,8 @@ None.
 
 **Signature:** `Array getAvailableSampleRates()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries audio device and constructs String array on heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var rates = Settings.getAvailableSampleRates();`
 
 **Description:**
@@ -151,8 +151,8 @@ None.
 
 **Signature:** `String getCurrentAudioDevice()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries audio device manager and constructs a String.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var device = Settings.getCurrentAudioDevice();`
 
 **Description:**
@@ -171,8 +171,8 @@ None.
 
 **Signature:** `String getCurrentAudioDeviceType()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries audio device manager and constructs a String.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var type = Settings.getCurrentAudioDeviceType();`
 
 **Description:**
@@ -191,8 +191,8 @@ None.
 
 **Signature:** `Integer getCurrentBufferSize()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Accesses device manager to query current block size.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var size = Settings.getCurrentBufferSize();`
 
 **Description:**
@@ -214,8 +214,8 @@ None.
 
 **Signature:** `Integer getCurrentOutputChannel()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries audio device for active output channel bits.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var ch = Settings.getCurrentOutputChannel();`
 
 **Description:**
@@ -234,8 +234,8 @@ None.
 
 **Signature:** `Double getCurrentSampleRate()`
 **Return Type:** `Double`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries audio device for current sample rate.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var sr = Settings.getCurrentSampleRate();`
 
 **Description:**
@@ -290,8 +290,8 @@ None.
 
 **Signature:** `Array getMidiInputDevices()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `MidiInput::getDevices()` which queries system MIDI devices and constructs a StringArray.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var devices = Settings.getMidiInputDevices();`
 
 **Description:**
@@ -310,8 +310,8 @@ None.
 
 **Signature:** `Array getUserDesktopSize()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries the Desktop singleton for display information, constructs an Array.
+**Call Scope:** unsafe.allocation|ui
+**Call Scope Note:** Allocates memory, interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `var size = Settings.getUserDesktopSize();`
 
 **Description:**
@@ -372,8 +372,8 @@ Checks whether Intel Performance Primitives (IPP) is available for accelerated F
 
 **Signature:** `Integer isMidiChannelEnabled(Integer index)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Accesses the main synth chain's channel filter data.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var enabled = Settings.isMidiChannelEnabled(1);`
 
 **Description:**
@@ -394,8 +394,8 @@ Returns whether a specific MIDI channel is enabled. Index 0 checks if all channe
 
 **Signature:** `Integer isMidiInputEnabled(String midiInputName)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries the device manager for MIDI input state.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var enabled = Settings.isMidiInputEnabled("My MIDI Device");`
 
 **Description:**
@@ -435,8 +435,8 @@ None.
 
 **Signature:** `undefined setAudioDevice(String name)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to AudioProcessorDriver which reconfigures the audio device, involving I/O and potential lock acquisition.
+**Call Scope:** unsafe.synchronisation|engineState
+**Call Scope Note:** Uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.setAudioDevice("Built-in Output");`
 
 **Description:**
@@ -458,8 +458,8 @@ Sets the active audio output device by name. The name must match one of the stri
 
 **Signature:** `undefined setAudioDeviceType(String deviceName)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Reconfigures the audio driver type, involving device manager state changes.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.setAudioDeviceType("ASIO");`
 
 **Description:**
@@ -481,8 +481,8 @@ Sets the audio device driver type by name (e.g., "ASIO", "Windows Audio", "CoreA
 
 **Signature:** `undefined setBufferSize(Integer newBlockSize)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Reconfigures audio device buffer size through the device manager.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.setBufferSize(512);`
 
 **Description:**
@@ -504,8 +504,8 @@ Sets the audio buffer size in samples. The value should be one of the sizes retu
 
 **Signature:** `undefined setDiskMode(Integer mode)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Sets the disk mode on the sample manager, which may trigger streaming configuration changes.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.setDiskMode(0);`
 
 **Description:**
@@ -529,8 +529,8 @@ Sets the disk streaming mode. 0 = SSD (uses larger preload buffers, optimized fo
 
 **Signature:** `undefined setEnableDebugMode(Integer shouldBeEnabled)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Starts or stops the debug logger, which involves file I/O.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.setEnableDebugMode(true);`
 
 **Description:**
@@ -575,8 +575,8 @@ Enables or disables OpenGL rendering. This sets an internal flag but does not im
 
 **Signature:** `undefined setOutputChannel(Integer index)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `CustomSettingsWindow::flipEnablement()` which modifies device manager channel configuration.
+**Call Scope:** unsafe.ui
+**Call Scope Note:** Interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.setOutputChannel(0);`
 
 **Description:**
@@ -601,8 +601,8 @@ Selects an output channel pair by stereo pair index. The index corresponds to a 
 
 **Signature:** `undefined setSampleFolder(ScriptObject sampleFolder)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates link files or sets frontend sample location, involving file I/O.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.setSampleFolder(FileSystem.getFolder(FileSystem.Samples));`
 
 **Description:**
@@ -626,8 +626,8 @@ Sets the sample folder location. Accepts a `File` object (not a string path). In
 
 **Signature:** `undefined setSampleRate(Double sampleRate)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Reconfigures audio device sample rate through the driver.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.setSampleRate(48000.0);`
 
 **Description:**
@@ -673,8 +673,8 @@ Sets the voice amount multiplier. This value is multiplied with the base voice c
 
 **Signature:** `undefined setZoomLevel(Double newLevel)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `setGlobalScaleFactor()` with `sendNotificationAsync`, which triggers UI listener notifications.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.setZoomLevel(1.5);`
 
 **Description:**
@@ -698,8 +698,8 @@ Sets the global UI scale factor. The value is clamped to the range [0.25, 2.0] (
 
 **Signature:** `undefined startPerfettoTracing()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Begins a Perfetto profiling session, involving system-level tracing infrastructure.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.startPerfettoTracing();`
 
 **Description:**
@@ -717,8 +717,8 @@ None.
 
 **Signature:** `undefined stopPerfettoTracing(ScriptObject traceFileToUse)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Ends the Perfetto session and writes trace data to disk.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.stopPerfettoTracing(FileSystem.getFolder(FileSystem.Desktop).getChildFile("trace.pftrace"));`
 
 **Description:**
@@ -742,8 +742,8 @@ Stops the active Perfetto tracing session and writes the trace data to the speci
 
 **Signature:** `undefined toggleMidiChannel(Integer index, Integer value)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Accesses the main synth chain's channel filter data.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.toggleMidiChannel(1, true);`
 
 **Description:**
@@ -768,8 +768,8 @@ Enables or disables a MIDI channel for the main synth chain. Index 0 toggles all
 
 **Signature:** `undefined toggleMidiInput(String midiInputName, Integer enableInput)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to AudioProcessorDriver which modifies MIDI device configuration.
+**Call Scope:** unsafe.engineState
+**Call Scope Note:** Changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `Settings.toggleMidiInput("My MIDI Keyboard", true);`
 
 **Description:**

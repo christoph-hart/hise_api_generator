@@ -4,8 +4,8 @@
 
 **Signature:** `var get(var id)`
 **Return Type:** `var`
-**Call Scope:** warning
-**Call Scope Note:** String involvement -- id.toString() and Identifier construction involve atomic ref-count operations.
+**Call Scope:** warning.allocation
+**Call Scope Note:** Creating or processing strings adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var mode = {obj}.get("Mode");`
 
 **Description:**
@@ -28,8 +28,8 @@ Returns the value of a node-type-specific property from the node's Properties ch
 
 **Signature:** `void set(var id, var value)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Writes ValueTree properties via undo manager, involving heap allocations and notification chains.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.set("Mode", 1);`
 
 **Description:**
@@ -70,8 +70,8 @@ None.
 
 **Signature:** `void setBypassed(bool shouldBeBypassed)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets a simple boolean member variable with no heap allocation or locking.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.setBypassed(true);`
 
 **Description:**
@@ -91,8 +91,8 @@ Sets the node's bypass state. This is a virtual method -- the actual bypass beha
 
 **Signature:** `void reset()`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Pure virtual method designed for audio-thread invocation. Concrete implementations must be lock-free.
+**Call Scope:** safe.synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.reset();`
 
 **Description:**
@@ -121,8 +121,8 @@ None.
 
 **Signature:** `var getChildNodes(bool recursive)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new Array and iterates children with heap allocations. Recursive mode traverses the full subtree.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var children = {obj}.getChildNodes(false);`
 
 **Description:**
@@ -141,8 +141,8 @@ Returns an array of child Node references. Only container nodes (container.chain
 
 **Signature:** `var getOrCreateParameter(var indexOrId)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** When creating: modifies ValueTree structure with undo manager. When retrieving: performs tree search with string comparison.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var p = {obj}.getOrCreateParameter("Volume");`
 
 **Description:**
@@ -198,8 +198,8 @@ var p = chain.getOrCreateParameter({
 
 **Signature:** `void setParent(var parentNode, int indexInParent)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies ValueTree structure with undo manager. Removes from current parent and adds to new parent.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setParent(chain, 0);`
 
 **Description:**
@@ -225,8 +225,8 @@ The node is removed from its current parent before the target is validated. If t
 
 **Signature:** `var connectTo(var parameterTarget, var sourceInfo)`
 **Return Type:** `var`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to virtual addModulationConnection which modifies ValueTree structure.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.connectTo(targetParam, "MacroParam");`
 
 **Description:**
@@ -255,8 +255,8 @@ Creates a connection from this node to a target parameter. The behavior depends 
 
 **Signature:** `void connectToBypass(var sourceInfo)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies ValueTree connection structure with undo manager.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.connectToBypass(dragDetails);`
 
 **Description:**
@@ -282,8 +282,8 @@ Dynamic bypass connections require the target node to be a SoftBypassNode. The v
 
 **Signature:** `bool setComplexDataIndex(String dataType, int dataSlot, int indexValue)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Sets ValueTree property via undo manager.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setComplexDataIndex("Table", 0, 2);`
 
 **Description:**

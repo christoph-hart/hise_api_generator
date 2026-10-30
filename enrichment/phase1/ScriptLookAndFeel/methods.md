@@ -4,8 +4,8 @@
 
 **Signature:** `Integer isImageLoaded(String prettyName)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String parameter involvement, atomic ref-count operations on var-to-String conversion.
+**Call Scope:** warning.general
+**Call Scope Note:** Passing a string parameter adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var loaded = {obj}.isImageLoaded("background");`
 
 **Description:**

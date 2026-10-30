@@ -2,8 +2,8 @@
 
 **Signature:** `void addModuleStateToUserPreset(var moduleId)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies `ModuleStateManager::modules` (heap-allocated `ReferenceCountedArray` operations, string construction, processor tree traversal).
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.addModuleStateToUserPreset("SimpleGain1");`
 
 **Description:**
@@ -27,8 +27,8 @@ Adds an entire module's state to the user preset system. When user presets are s
 
 **Signature:** `void allNotesOff()`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets an atomic boolean flag (`allNotesOffFlag = true`). No allocations, no locks, no unbounded work.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Engine.allNotesOff();`
 
 **Description:**
@@ -44,8 +44,8 @@ None.
 
 **Signature:** `void clearMidiFilePool()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Clears pool data structures (heap deallocation, string operations). Backend-only; compiled to a no-op in exported plugins.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.clearMidiFilePool();`
 
 **Description:**
@@ -65,8 +65,8 @@ None.
 
 **Signature:** `void clearSampleMapPool()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Clears pool data structures (heap deallocation, string operations). Backend-only; compiled to a no-op in exported plugins.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.clearSampleMapPool();`
 
 **Description:**
@@ -86,8 +86,8 @@ None.
 
 **Signature:** `void clearUndoHistory()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `UndoManager::clearUndoHistory()` which deallocates stored undo actions. Also checks `isPerformingUndoRedo()` state.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.clearUndoHistory();`
 
 **Description:**
@@ -105,8 +105,8 @@ None.
 
 **Signature:** `String compressJSON(var object)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs JSON serialization (string allocation), zstd compression (heap allocation), and Base64 encoding (string construction).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var b64 = Engine.compressJSON({"key": "value"});`
 
 **Description:**
@@ -129,8 +129,8 @@ Converts a JSON object to its string representation, compresses it using zstd co
 
 **Signature:** `void copyToClipboard(String textToCopy)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to `SystemClipboard::copyTextToClipboard()` which involves OS clipboard API calls (message thread interaction, potential locking).
+**Call Scope:** unsafe.fileIO|synchronisation|ui
+**Call Scope Note:** Performs file or external I/O, uses synchronisation and may block, interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.copyToClipboard("Hello");`
 
 **Description:**
@@ -149,8 +149,8 @@ Copies the given text string to the system clipboard. This wraps the JUCE `Syste
 
 **Signature:** `ScriptAudioFile createAndRegisterAudioFile(int index)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptAudioFile` on the heap and registers it in the `ExternalDataHolder` slot system.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var af = Engine.createAndRegisterAudioFile(0);`
 
 **Description:**
@@ -172,8 +172,8 @@ Creates a `ScriptAudioFile` object and registers it at the given slot index so i
 
 **Signature:** `ScriptSliderPackData createAndRegisterSliderPackData(int index)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptSliderPackData` on the heap and registers it in the `ExternalDataHolder` slot system.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sp = Engine.createAndRegisterSliderPackData(0);`
 
 **Description:**
@@ -195,8 +195,8 @@ Creates a `ScriptSliderPackData` object and registers it at the given slot index
 
 **Signature:** `ScriptTableData createAndRegisterTableData(int index)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptTableData` on the heap and registers it in the `ExternalDataHolder` slot system.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var td = Engine.createAndRegisterTableData(0);`
 
 **Description:**
@@ -218,8 +218,8 @@ Creates a `ScriptTableData` object and registers it at the given slot index so i
 
 **Signature:** `ScriptBroadcaster createBroadcaster(var defaultValues)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptBroadcaster` on the heap, registers as a callable object with the `JavascriptProcessor`, and parses the metadata/argument definitions.
+**Call Scope:** unsafe.allocation|callback|engineState
+**Call Scope Note:** Allocates memory, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var bc = Engine.createBroadcaster({"id": "MyBroadcaster", "args": ["value", "source"]});`
 
 **Description:**
@@ -252,8 +252,8 @@ Creates a broadcaster that can send messages to attached listeners. The `default
 
 **Signature:** `DspNetwork createDspNetwork(String id)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `DspNetwork` on the heap (via `Holder::getOrCreate`), parses XML files in backend, sets up ValueTree structures, and modifies the holder's network list.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var network = Engine.createDspNetwork("MyNetwork");`
 
 **Description:**
@@ -276,8 +276,8 @@ Creates or retrieves a scriptnode DSP network with the given ID. The script proc
 
 **Signature:** `BeatportManager createBeatportManager()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `BeatportManager` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var bp = Engine.createBeatportManager();`
 
 **Description:**
@@ -293,8 +293,8 @@ None.
 
 **Signature:** `int getBufferSize()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Returns a cached `int` member variable (`largestBlockSize`) from the Processor. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation|engineState
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var bs = Engine.getBufferSize();`
 
 **Description:**
@@ -311,8 +311,8 @@ None.
 
 **Signature:** `String getClipboardContent()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to `SystemClipboard::getTextFromClipboard()` which involves OS clipboard API calls (message thread interaction, string allocation).
+**Call Scope:** unsafe.fileIO|allocation|ui
+**Call Scope Note:** Performs file or external I/O, allocates memory, interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `var text = Engine.getClipboardContent();`
 
 **Description:**
@@ -328,8 +328,8 @@ None.
 
 **Signature:** `ScriptBackgroundTask createBackgroundTask(String name)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptBackgroundTask` on the heap (which extends `Thread`), sets up `WeakCallbackHolder` objects, and registers a pre-compile listener.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var task = Engine.createBackgroundTask("MyTask");`
 
 **Description:**
@@ -348,8 +348,8 @@ Creates a background task object that can execute heavyweight functions on a sep
 
 **Signature:** `ScriptBXLicenser createBXLicenser()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptBXLicenser` on the heap. Guarded by `HISE_INCLUDE_BX_LICENSER` preprocessor flag.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var bx = Engine.createBXLicenser();`
 
 **Description:**
@@ -369,8 +369,8 @@ None.
 
 **Signature:** `ScriptRingBuffer createAndRegisterRingBuffer(int index)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptRingBuffer` on the heap and registers it in the `ExternalDataHolder` slot system.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var rb = Engine.createAndRegisterRingBuffer(0);`
 
 **Description:**
@@ -392,8 +392,8 @@ Creates a `ScriptRingBuffer` object and registers it at the given slot index so 
 
 **Signature:** `ScriptErrorHandler createErrorHandler()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptErrorHandler` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var eh = Engine.createErrorHandler();`
 
 **Description:**
@@ -409,8 +409,8 @@ None.
 
 **Signature:** `ScriptExpansionHandler createExpansionHandler()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptExpansionHandler` on the heap. The constructor takes a `JavascriptProcessor*`, performing a `dynamic_cast` from the script processor.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var exh = Engine.createExpansionHandler();`
 
 **Description:**
@@ -427,8 +427,8 @@ None.
 
 **Signature:** `ScriptFFT createFFT()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptFFT` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var fft = Engine.createFFT();`
 
 **Description:**
@@ -444,8 +444,8 @@ None.
 
 **Signature:** `fixobj::Factory createFixObjectFactory(var layoutDescription)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `fixobj::Factory` on the heap, creates an `Allocator`, and parses the layout description into `MemoryLayoutItem` objects.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var factory = Engine.createFixObjectFactory({"x": 0, "y": 0, "active": false});`
 
 **Description:**
@@ -472,8 +472,8 @@ Creates a fixed-layout object factory using the given data layout description. T
 
 **Signature:** `ScriptedLookAndFeel createGlobalScriptLookAndFeel()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** May allocate a new `ScriptedLookAndFeel` on the heap, or return a reference to the existing singleton. The singleton check accesses `MainController::getCurrentScriptLookAndFeel()`.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var laf = Engine.createGlobalScriptLookAndFeel();`
 
 **Description:**
@@ -492,8 +492,8 @@ None.
 
 **Signature:** `ScriptUnlocker createLicenseUnlocker()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptUnlocker::RefObject` on the heap.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var unlocker = Engine.createLicenseUnlocker();`
 
 **Description:**
@@ -509,8 +509,8 @@ None.
 
 **Signature:** `ScriptedMacroHandler createMacroHandler()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptedMacroHandler` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var mh = Engine.createMacroHandler();`
 
 **Description:**
@@ -527,8 +527,8 @@ None.
 
 **Signature:** `ScriptingMessageHolder createMessageHolder()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptingMessageHolder` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var msg = Engine.createMessageHolder();`
 
 **Description:**
@@ -545,8 +545,8 @@ None.
 
 **Signature:** `var createMidiAutomationHandler()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptedMidiAutomationHandler` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var mah = Engine.createMidiAutomationHandler();`
 
 **Description:**
@@ -563,8 +563,8 @@ None.
 
 **Signature:** `MidiList createMidiList()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `MidiList` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ml = Engine.createMidiList();`
 
 **Description:**
@@ -580,8 +580,8 @@ None.
 
 **Signature:** `var createModulationMatrix(String containerId)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptModulationMatrix` on the heap; constructor performs processor lookup via string ID.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var mm = Engine.createModulationMatrix("GlobalModulatorContainer1");`
 
 **Description:**
@@ -603,8 +603,8 @@ Creates a modulation matrix object that manages dynamic modulation routing using
 
 **Signature:** `var createNKSManager()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptNKSManager` on the heap (when the SDK is available).
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var nks = Engine.createNKSManager();`
 
 **Description:**
@@ -626,8 +626,8 @@ None.
 
 **Signature:** `ScriptNeuralNetwork createNeuralNetwork(String id)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptNeuralNetwork` on the heap.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var nn = Engine.createNeuralNetwork("MyModel");`
 
 **Description:**
@@ -646,8 +646,8 @@ Creates a neural network object with the given string identifier. The `ScriptNeu
 
 **Signature:** `var createThreadSafeStorage()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptThreadSafeStorage` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var tss = Engine.createThreadSafeStorage();`
 
 **Description:**
@@ -663,8 +663,8 @@ None.
 
 **Signature:** `TimerObject createTimerObject()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `TimerObject` on the heap.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var timer = Engine.createTimerObject();`
 
 **Description:**
@@ -680,8 +680,8 @@ None.
 
 **Signature:** `var createTransportHandler()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `TransportHandler` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var th = Engine.createTransportHandler();`
 
 **Description:**
@@ -699,8 +699,8 @@ None.
 
 **Signature:** `ScriptUnorderedStack createUnorderedStack()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptUnorderedStack` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var stack = Engine.createUnorderedStack();`
 
 **Description:**
@@ -716,8 +716,8 @@ None.
 
 **Signature:** `ScriptUserPresetHandler createUserPresetHandler()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a `ScriptUserPresetHandler` on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var uph = Engine.createUserPresetHandler();`
 
 **Description:**
@@ -736,8 +736,8 @@ None.
 
 **Signature:** `String decodeBase64ValueTree(String b64Data)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs Base64 decoding, zstd decompression attempts, ValueTree parsing, and XML document construction -- all involving heap allocations and string operations.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var xml = Engine.decodeBase64ValueTree(b64String);`
 
 **Description:**
@@ -760,8 +760,8 @@ Decodes a Base64-encoded ValueTree (such as a HISE snippet) and returns its cont
 
 **Signature:** `String doubleToString(double value, int digits)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a new `String` object from a double (heap allocation for the string buffer).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var s = Engine.doubleToString(3.14159, 2);`
 
 **Description:**
@@ -782,8 +782,8 @@ Returns a string representation of the given double value with the specified num
 
 **Signature:** `void dumpAsJSON(var object, String fileName)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs JSON serialization (string allocation), file path resolution, and disk I/O (`File::replaceWithText`).
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.dumpAsJSON({"key": "value"}, "myData.json");`
 
 **Description:**
@@ -810,8 +810,8 @@ Exports a JSON object to a file. If `fileName` is an absolute path, writes to th
 
 **Signature:** `void extendTimeOut(int additionalMilliseconds)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Adds an integer to a `Time` member variable (simple arithmetic on an int64 value type). No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Engine.extendTimeOut(10000);`
 
 **Description:**
@@ -830,8 +830,8 @@ None.
 
 **Signature:** `var getComplexDataReference(String dataType, String moduleId, int index)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new scripting wrapper object on the heap (`new ScriptTableData`, etc.) and performs processor tree lookup via `ProcessorHelpers::getFirstProcessorWithName`.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var table = Engine.getComplexDataReference("Table", "LFO Modulator1", 0);`
 
 **Description:**
@@ -886,8 +886,8 @@ else
 
 **Signature:** `double getControlRateDownsamplingFactor()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Returns a compile-time constant (`HISE_EVENT_RASTER`). No allocations, no locks, no runtime computation.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var factor = Engine.getControlRateDownsamplingFactor();`
 
 **Description:**
@@ -904,8 +904,8 @@ None.
 
 **Signature:** `double getCpuUsage()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Reads a cached numeric value from `MainController::getCpuUsage()`. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var cpu = Engine.getCpuUsage();`
 
 **Description:**
@@ -923,8 +923,8 @@ None.
 
 **Signature:** `String getCurrentUserPresetName()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Returns a `String` constructed from the file system path.
+**Call Scope:** warning.fileIO|allocation
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = Engine.getCurrentUserPresetName();`
 
 **Description:**
@@ -947,8 +947,8 @@ None.
 
 **Signature:** `double getDecibelsForGainFactor(double gainFactor)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Pure math function (`Decibels::gainToDecibels`). No allocations, no locks. Implemented inline in the header.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var db = Engine.getDecibelsForGainFactor(0.5);`
 
 **Description:**
@@ -967,8 +967,8 @@ Converts a linear gain factor to decibels. A gain of 1.0 returns 0.0 dB, a gain 
 
 **Signature:** `var getDeviceResolution()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new `Array<var>` on the heap. Calls `HiseDeviceSimulator::getDisplayResolution()` which may query the OS display API.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var res = Engine.getDeviceResolution();`
 
 **Description:**
@@ -985,8 +985,8 @@ None.
 
 **Signature:** `String getDeviceType()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Returns a `String` from a static lookup.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var device = Engine.getDeviceType();`
 
 **Description:**
@@ -1014,8 +1014,8 @@ None.
 
 **Signature:** `var getDspNetworkReference(String processorId, String id)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates the processor tree, performs string comparisons, and may allocate a `DspNetwork` via `getOrCreate()`.
+**Call Scope:** unsafe.fileIO|allocation|engineState
+**Call Scope Note:** Performs file or external I/O, allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var network = Engine.getDspNetworkReference("ScriptFX1", "MyNetwork");`
 
 **Description:**
@@ -1038,8 +1038,8 @@ Returns a reference to a DSP network owned by another script processor. This all
 
 **Signature:** `var getExpansionList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a temporary `ScriptExpansionHandler` object (heap allocation), iterates the expansion list, and creates `ScriptExpansionReference` objects (heap allocations) for each expansion.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var expansions = Engine.getExpansionList();`
 
 **Description:**
@@ -1057,8 +1057,8 @@ None.
 
 **Signature:** `var getExtraDefinitionsInBackend()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads project settings, tokenizes strings, constructs a `DynamicObject` with property allocations. Backend-only; returns an empty object in compiled plugins.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var defs = Engine.getExtraDefinitionsInBackend();`
 
 **Description:**
@@ -1077,8 +1077,8 @@ None.
 
 **Signature:** `var getFilterModeList()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new `FilterModeObject` on the heap (a `ConstScriptingObject` with 18 integer constants registered via `addConstant()`).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var filters = Engine.getFilterModeList();`
 
 **Description:**
@@ -1129,8 +1129,8 @@ myFilter.setAttribute(myFilter.Mode, filterModes.StateVariableLP);
 
 **Signature:** `double getFrequencyForMidiNoteNumber(int midiNumber)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Pure inline math: delegates to `MidiMessage::getMidiNoteInHertz()` which computes `440 * pow(2, (note - 69) / 12.0)`. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var freq = Engine.getFrequencyForMidiNoteNumber(69);`
 
 **Description:**
@@ -1151,8 +1151,8 @@ Converts a MIDI note number to its corresponding frequency in Hertz using the st
 
 **Signature:** `double getGainFactorForDecibels(double decibels)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Pure inline math: delegates to `Decibels::decibelsToGain<double>()` which computes `pow(10, dB / 20)`. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var gain = Engine.getGainFactorForDecibels(-6.0);`
 
 **Description:**
@@ -1171,8 +1171,8 @@ Converts a decibel value to a linear gain factor. Uses the standard formula `pow
 
 **Signature:** `double getGlobalPitchFactor()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Reads a `double` member variable (`globalPitchFactor`) and computes `log2(x) * 12.0`. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var pitch = Engine.getGlobalPitchFactor();`
 
 **Description:**
@@ -1188,8 +1188,8 @@ None.
 
 **Signature:** `var getGlobalRoutingManager()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new `GlobalRoutingManagerReference` object on the heap, which registers itself as an OSC listener and allocates internal callback storage.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var rm = Engine.getGlobalRoutingManager();`
 
 **Description:**
@@ -1209,8 +1209,8 @@ None.
 
 **Signature:** `double getHostBpm()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Reads an `atomic<double>` (`bpm`) via `MainController::getBpm()`. The load is lock-free and allocation-free. A conditional check returns 120.0 if the stored value is <= 0.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var bpm = Engine.getHostBpm();`
 
 **Description:**
@@ -1228,8 +1228,8 @@ None.
 
 **Signature:** `int getLatencySamples()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Reads the latency value from the underlying `AudioProcessor` via `getLatencySamples()`. This is a simple getter returning a cached integer -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation|engineState
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var latency = Engine.getLatencySamples();`
 
 **Description:**
@@ -1245,8 +1245,8 @@ None.
 
 **Signature:** `var getLorisManager()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new `ScriptLorisManager` object on each call (heap allocation).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var lm = Engine.getLorisManager();`
 
 **Description:**
@@ -1265,8 +1265,8 @@ None.
 
 **Signature:** `String getMacroName(int index)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Returns a `String` from the macro control data, which involves atomic reference counting.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = Engine.getMacroName(1);`
 
 **Description:**
@@ -1289,8 +1289,8 @@ Returns the name of the macro at the given 1-based index (1 through 8). The macr
 
 **Signature:** `double getMasterPeakLevel(int channel)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Reads a cached display value (`outL`/`outR`) from the main synth chain. No allocations, no locks -- just a struct member read.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var peakL = Engine.getMasterPeakLevel(0);`
 
 **Description:**
@@ -1312,8 +1312,8 @@ Returns the current peak volume level (0.0 to 1.0) for the given output channel.
 
 **Signature:** `double getMemoryUsage()`
 **Return Type:** `Double`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates over all expansions calling `getMemoryUsageForAllSamples()` on each pool. The expansion handler access and pool iteration involve potential lock acquisitions and heap-allocated data traversal.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var mem = Engine.getMemoryUsage();`
 
 **Description:**
@@ -1330,8 +1330,8 @@ None.
 
 **Signature:** `int getMidiNoteFromName(String midiNoteName)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Accepts a `String` parameter and performs 128 string comparisons in the worst case.
+**Call Scope:** warning.general
+**Call Scope Note:** May perform up to 128 name comparisons, so avoid repeated calls in time-critical audio processing.
 **Minimal Example:** `var noteNum = Engine.getMidiNoteFromName("C3");`
 
 **Description:**
@@ -1355,8 +1355,8 @@ Converts a MIDI note name string (e.g., `"C3"` for middle C) to its correspondin
 
 **Signature:** `String getMidiNoteName(int midiNumber)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Returns a `String` constructed by JUCE's `MidiMessage::getMidiNoteName()`.
+**Call Scope:** warning.allocation
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = Engine.getMidiNoteName(60);`
 
 **Description:**
@@ -1376,8 +1376,8 @@ Converts a MIDI note number (0-127) to its note name string. Middle C (note 60) 
 
 **Signature:** `double getMilliSecondsForQuarterBeats(double quarterBeats)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Pure math chain: calls `getSamplesForQuarterBeats()` (which calls `getSamplesForQuarterBeatsWithTempo()` with `getHostBpm()`) then `getMilliSecondsForSamples()`. All are inline arithmetic -- no allocations, no locks. `getHostBpm()` reads an atomic.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ms = Engine.getMilliSecondsForQuarterBeats(1.0);`
 
 **Description:**
@@ -1399,8 +1399,8 @@ Converts a duration expressed in quarter beats to milliseconds using the current
 
 **Signature:** `double getMilliSecondsForQuarterBeatsWithTempo(double quarterBeats, double bpm)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Pure math chain: delegates to `getSamplesForQuarterBeatsWithTempo()` (which calls `TempoSyncer::getTempoInSamples()`) then `getMilliSecondsForSamples()`. All inline arithmetic -- no allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ms = Engine.getMilliSecondsForQuarterBeatsWithTempo(1.0, 140.0);`
 
 **Description:**
@@ -1422,8 +1422,8 @@ Converts a duration expressed in quarter beats to milliseconds using an explicit
 
 **Signature:** `double getMilliSecondsForSamples(double samples)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Inline arithmetic: `samples / getSampleRate() * 1000.0`. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ms = Engine.getMilliSecondsForSamples(44100.0);`
 
 **Description:**
@@ -1443,8 +1443,8 @@ Converts a sample count to milliseconds using the current sample rate. The formu
 
 **Signature:** `double getMilliSecondsForTempo(int tempoIndex)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Delegates to `TempoSyncer::getTempoInMilliSeconds()` which is pure arithmetic. `getHostBpm()` reads an atomic.
+**Call Scope:** safe.general
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ms = Engine.getMilliSecondsForTempo(5);`
 
 **Description:**
@@ -1465,8 +1465,8 @@ Returns the duration in milliseconds for the given tempo subdivision index at th
 
 **Signature:** `String getName()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Backend path accesses the settings object; frontend path calls `FrontendHandler::getProjectName()`.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = Engine.getName();`
 
 **Description:**
@@ -1483,8 +1483,8 @@ None.
 
 **Signature:** `int getNumPluginChannels()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Returns the compile-time constant `HISE_NUM_PLUGIN_CHANNELS`. No computation, no allocations.
+**Call Scope:** safe.allocation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ch = Engine.getNumPluginChannels();`
 
 **Description:**
@@ -1501,8 +1501,8 @@ None.
 
 **Signature:** `int getNumVoices()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Reads `activeVoices.size()` from each synth in the chain. No allocations, no locks. Iterates child synths but the count is architecturally fixed, not user-sized.
+**Call Scope:** safe.allocation|synchronisation|engineState
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var voices = Engine.getNumVoices();`
 
 **Description:**
@@ -1519,8 +1519,8 @@ None.
 
 **Signature:** `String getOS()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Returns a String constructed from a compile-time string literal.
+**Call Scope:** warning.allocation
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var os = Engine.getOS();`
 
 **Description:**
@@ -1538,8 +1538,8 @@ None.
 
 **Signature:** `double getPitchRatioFromSemitones(double semiTones)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Pure inline arithmetic: `pow(2.0, semiTones / 12.0)`. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ratio = Engine.getPitchRatioFromSemitones(7.0);`
 
 **Description:**
@@ -1559,8 +1559,8 @@ Converts a semitone offset to a pitch ratio using the formula `2^(semitones/12)`
 
 **Signature:** `DynamicObject * getPlayHead()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Returns a heap-allocated `DynamicObject` pointer. The object itself is persistent (owned by MainController), but accessing it involves pointer dereference through MainController.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ph = Engine.getPlayHead();`
 
 **Description:**
@@ -1580,8 +1580,8 @@ None.
 
 **Signature:** `String getPreloadMessage()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Returns a `String` from `SampleManager::getPreloadMessage()`.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var msg = Engine.getPreloadMessage();`
 
 **Description:**
@@ -1598,8 +1598,8 @@ None.
 
 **Signature:** `double getPreloadProgress()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Reads a numeric value from `SampleManager::getPreloadProgress()`. No allocations, no locks, no string involvement.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var progress = Engine.getPreloadProgress();`
 
 **Description:**
@@ -1616,8 +1616,8 @@ None.
 
 **Signature:** `var getProjectInfo()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new `DynamicObject` on the heap and constructs multiple `String` properties via `GET_HISE_SETTING` (backend) or `FrontendHandler` static methods (frontend).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var info = Engine.getProjectInfo();`
 
 **Description:**
@@ -1665,8 +1665,8 @@ None.
 
 **Signature:** `double getQuarterBeatsForMilliSeconds(double milliSeconds)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Pure arithmetic chain: converts milliseconds to samples via `getSamplesForMilliSeconds()`, then delegates to `getQuarterBeatsForSamples()` which calls `getQuarterBeatsForSamplesWithTempo()`. All operations are inline multiplication/division with no allocations or locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var beats = Engine.getQuarterBeatsForMilliSeconds(500.0);`
 
 **Description:**
@@ -1688,8 +1688,8 @@ Converts a duration in milliseconds to quarter beats using the current host BPM 
 
 **Signature:** `double getQuarterBeatsForMilliSecondsWithTempo(double milliSeconds, double bpm)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Pure arithmetic chain: converts milliseconds to samples, then delegates to `getQuarterBeatsForSamplesWithTempo()`. All inline multiplication/division with no allocations or locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var beats = Engine.getQuarterBeatsForMilliSecondsWithTempo(500.0, 120.0);`
 
 **Description:**
@@ -1711,8 +1711,8 @@ Converts a duration in milliseconds to quarter beats using an explicit BPM value
 
 **Signature:** `double getQuarterBeatsForSamples(double samples)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Pure arithmetic: delegates to `getQuarterBeatsForSamplesWithTempo(samples, getHostBpm())`. All inline multiplication/division via `TempoSyncer::getTempoInSamples()` with no allocations or locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var beats = Engine.getQuarterBeatsForSamples(22050.0);`
 
 **Description:**
@@ -1734,8 +1734,8 @@ Converts a sample count to quarter beats using the current host BPM and sample r
 
 **Signature:** `double getQuarterBeatsForSamplesWithTempo(double samples, double bpm)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Pure arithmetic: `samples / TempoSyncer::getTempoInSamples(bpm, sampleRate, Quarter)`. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var beats = Engine.getQuarterBeatsForSamplesWithTempo(22050.0, 120.0);`
 
 **Description:**
@@ -1757,8 +1757,8 @@ Converts a sample count to quarter beats using an explicit BPM value and the cur
 
 **Signature:** `Array getRegexMatches(String stringToMatch, String regex)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs std::regex and std::string objects on the heap; iterates with std::regex_search which may allocate internally.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var matches = Engine.getRegexMatches("note_C3_vel127", "([A-G]\\d)");`
 
 **Description:**
@@ -1782,8 +1782,8 @@ Returns an array of all regex matches found in the input string. Uses C++ `std::
 
 **Signature:** `Array getSampleFilesFromDirectory(String relativePathFromSampleFolder, Integer recursive)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (directory listing), constructs String and Array objects on the heap.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var files = Engine.getSampleFilesFromDirectory("Kicks", true);`
 
 **Description:**
@@ -1915,8 +1915,8 @@ Converts a pitch ratio to a value using the formula `1200.0 * log2(pitchRatio)`.
 
 **Signature:** `float getStringWidth(String text, String fontName, float fontSize, float fontSpacing)`
 **Return Type:** `Double`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates over custom typeface list (string comparisons, potential font metrics computation involving heap-allocated glyph data).
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var w = Engine.getStringWidth("Hello", "Arial", 16.0, 0.0);`
 
 **Description:**
@@ -1940,8 +1940,8 @@ Returns the pixel width of the given text string when rendered with the specifie
 
 **Signature:** `var getSystemStats()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new `DynamicObject` on the heap and constructs multiple String properties from JUCE `SystemStats` calls.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var stats = Engine.getSystemStats();`
 
 **Description:**
@@ -1982,8 +1982,8 @@ None.
 
 **Signature:** `String getSystemTime(bool includeDividerCharacters)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Returns a newly constructed String via JUCE `Time::toISO8601()`.
+**Call Scope:** warning.allocation
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var t = Engine.getSystemTime(true);`
 
 **Description:**
@@ -2002,8 +2002,8 @@ None.
 
 **Signature:** `String getTempoName(int tempoIndex)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Returns a String from a static array lookup.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = Engine.getTempoName(5);`
 
 **Description:**
@@ -2048,8 +2048,8 @@ With `HISE_USE_EXTENDED_TEMPO_VALUES` enabled, indices 0-4 are EightBar, SixBar,
 
 **Signature:** `String getTextForValue(double value, String converterMode)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Constructs and returns a formatted String.
+**Call Scope:** warning.allocation
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var text = Engine.getTextForValue(440.0, "Frequency");`
 
 **Description:**
@@ -2097,8 +2097,8 @@ Available modes and their formatting behavior:
 
 **Signature:** `double getUptime()`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Reads a double from `MainController::getUptime()` (atomic/lock-free). The MIDI event timestamp path also only reads from the current event (no allocations, no locks).
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var t = Engine.getUptime();`
 
 **Description:**
@@ -2114,8 +2114,8 @@ None.
 
 **Signature:** `var getUserPresetList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs file system I/O (recursive directory scan via `findChildFiles`), allocates String and Array objects on the heap.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var presets = Engine.getUserPresetList();`
 
 **Description:**
@@ -2135,8 +2135,8 @@ None.
 
 **Signature:** `double getValueForText(String text, String convertedMode)`
 **Return Type:** `Double`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Parses a String parameter.
+**Call Scope:** warning.general
+**Call Scope Note:** Passing a string parameter adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var val = Engine.getValueForText("440 Hz", "Frequency");`
 
 **Description:**
@@ -2183,8 +2183,8 @@ Parsing behavior per mode:
 
 **Signature:** `String getVersion()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a `String` from HISE settings (backend) or `FrontendHandler` static method (frontend), involving heap allocation for the String object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var v = Engine.getVersion();`
 
 **Description:**
@@ -2201,8 +2201,8 @@ None.
 
 **Signature:** `Array getWavetableList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new `Array<var>`, iterates wavetable list with String copies, and traverses the processor tree to find the first `WavetableSynth`.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var tables = Engine.getWavetableList();`
 
 **Description:**
@@ -2228,8 +2228,8 @@ None.
 
 **Signature:** `String intToHexString(int value)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String construction via `String::toHexString()`, atomic ref-count operations on the returned String.
+**Call Scope:** warning.allocation
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var hex = Engine.intToHexString(255);`
 
 **Description:**
@@ -2320,8 +2320,8 @@ None.
 
 **Signature:** `bool isUserPresetReadOnly(var optionalFile)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** File system operations in the frontend path (resolving preset paths, checking read-only status). String construction and I/O in the backend path (reading project settings).
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ro = Engine.isUserPresetReadOnly();`
 
 **Description:**
@@ -2349,8 +2349,8 @@ Checks whether a user preset is read-only. Behavior differs by build target:
 
 **Signature:** `var loadAudioFileIntoBufferArray(String audioFileReference)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs file I/O (pool load from disk or cache), heap allocations (VariantBuffer creation, Array construction), and pool cache operations.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var channels = Engine.loadAudioFileIntoBufferArray("{PROJECT_FOLDER}myFile.wav");`
 
 **Description:**
@@ -2392,8 +2392,8 @@ Console.print("Samples per channel: " + channels[0].length);
 
 **Signature:** `var loadAudioFilesIntoPool()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O (loads all audio files from disk in backend), heap allocations (pool loading, Array/String construction), extends compilation timeout.
+**Call Scope:** unsafe.fileIO|allocation|synchronisation
+**Call Scope Note:** Performs file or external I/O, allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var refs = Engine.loadAudioFilesIntoPool();`
 
 **Description:**
@@ -2419,8 +2419,8 @@ None.
 
 **Signature:** `void loadFontAs(String fileName, String fontId)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Performs file I/O (reads font file from disk in backend). In frontend builds this is a no-op since fonts are baked at compile time. Should be called during `onInit` to register fonts before they are used by UI components.
+**Call Scope:** init.fileIO|ui
+**Call Scope Note:** Loads and registers a font for later use. Call it during onInit before using the font in UI components.
 **Minimal Example:** `Engine.loadFontAs("MyFont.ttf", "CustomFont");`
 
 **Description:**
@@ -2449,8 +2449,8 @@ Reports a script error if the font file is not found in the backend.
 
 **Signature:** `var loadFromJSON(String fileName)`
 **Return Type:** `Object`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O (reads file from disk), JSON parsing (heap allocations, string construction).
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var data = Engine.loadFromJSON("settings.json");`
 
 **Description:**
@@ -2477,8 +2477,8 @@ Returns an empty `var` (undefined) if the file does not exist. No error is repor
 
 **Signature:** `void loadImageIntoPool(String id)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O (reads image files from disk), heap allocations (pool loading, image decoding), extends compilation timeout. Backend only -- no-op in compiled plugins.
+**Call Scope:** unsafe.fileIO|allocation|synchronisation
+**Call Scope Note:** Loads and decodes image files from disk. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.loadImageIntoPool("{PROJECT_FOLDER}background.png");`
 
 **Description:**
@@ -2505,8 +2505,8 @@ If the reference matches an expansion wildcard, the expansion's image pool is us
 
 **Signature:** `void loadNextUserPreset(bool stayInDirectory)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to `UserPresetHandler::incPreset()` which involves file system access, preset loading, ValueTree operations, and string construction.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.loadNextUserPreset(true);`
 
 **Description:**
@@ -2528,8 +2528,8 @@ Loads the next user preset in the preset list. Delegates to `UserPresetHandler::
 
 **Signature:** `void loadPreviousUserPreset(bool stayInDirectory)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to `UserPresetHandler::incPreset()` which involves file system access, preset loading, ValueTree operations, and string construction.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.loadPreviousUserPreset(true);`
 
 **Description:**
@@ -2551,8 +2551,8 @@ Loads the previous user preset in the preset list. Delegates to `UserPresetHandl
 
 **Signature:** `void loadUserPreset(var relativePathOrFileObject)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Involves file system access, ValueTree parsing, preset restoration, and string construction. Explicitly rejects calls during initialization.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.loadUserPreset("Pads/Warm Pad");`
 
 **Description:**
@@ -2579,8 +2579,8 @@ Loads a user preset by relative path string or `ScriptFile` object. Relative pat
 
 **Signature:** `void logSettingWarning(String methodName)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a `String` (heap allocation) and writes to the console via `debugToConsole`.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.logSettingWarning("getZoomLevel");`
 
 **Description:**
@@ -2601,8 +2601,8 @@ Internal deprecation helper that emits a console message of the form `"Engine.{m
 
 **Signature:** `bool matchesRegex(String stringToMatch, String regex)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs `std::string` and `std::regex` objects (heap allocation). Regex compilation is an expensive operation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = Engine.matchesRegex("hello123", "[a-z]+\\d+");`
 
 **Description:**
@@ -2625,8 +2625,8 @@ Tests whether the given string matches the provided regular expression pattern. 
 
 **Signature:** `void openWebsite(String url)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a JUCE `URL` object (heap allocation, string parsing), then schedules a `DelayedFunctionCaller` with a 300ms delay that launches the system browser.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.openWebsite("https://hise.dev");`
 
 **Description:**
@@ -2645,8 +2645,8 @@ None.
 
 **Signature:** `bool performUndoAction(JSON thisObject, Function undoAction)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a `ScriptUndoableAction` on the heap (via `new`), registers it with the `UndoManager`, and the callback dispatch involves `WeakCallbackHolder` with `callSync` or `call` depending on the thread.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.performUndoAction({}, onUndoAction);`
 
 **Description:**
@@ -2676,8 +2676,8 @@ Registers and immediately performs a scriptable undo action. The `undoAction` ca
 
 **Signature:** `void playBuffer(var bufferData, var callback, double fileSampleRate)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Lazily creates a `PreviewHandler` on first call (heap allocation, listener registration). Each invocation creates a `Job` object (heap allocation), stops any currently playing preview, and starts a `PooledUIUpdater::SimpleTimer` for progress callbacks.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.playBuffer(myBuffer, onPlaybackState, 44100.0);`
 
 **Description:**
@@ -2726,8 +2726,8 @@ Engine.playBuffer(buffer, onPlaybackState, 44100.0);
 
 **Signature:** `void quit()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `JUCEApplication::quit()` which triggers the application shutdown sequence (message thread operations, resource cleanup).
+**Call Scope:** unsafe.ui
+**Call Scope Note:** Interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.quit();`
 
 **Description:**
@@ -2746,8 +2746,8 @@ None.
 
 **Signature:** `void rebuildCachedPools()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `clearData()` and `loadAllFilesFromProjectFolder()` on the MIDI file and sample map pools, which involve file I/O, heap allocations, and string construction.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.rebuildCachedPools();`
 
 **Description:**
@@ -2767,8 +2767,8 @@ None.
 
 **Signature:** `void redo()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** May dispatch to the message thread via `MessageManager::callAsync`. The synchronous path (script transactions) calls `UndoManager::redo()` which involves heap allocations for the undo action execution.
+**Call Scope:** unsafe.allocation|synchronisation|ui|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.redo();`
 
 **Description:**
@@ -2786,8 +2786,8 @@ None.
 
 **Signature:** `void reloadAllSamples()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs file I/O to verify sample directories, kills all voices, then dispatches sample map reloading to the sample loading thread via `killVoicesAndCall`.
+**Call Scope:** unsafe.fileIO|callback|engineState
+**Call Scope Note:** Performs file or external I/O, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.reloadAllSamples();`
 
 **Description:**
@@ -2806,8 +2806,8 @@ None.
 
 **Signature:** `void renderAudio(var eventList, var finishCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new `AudioRenderer` thread (extends `Thread`) and stores it in a member `ScopedPointer`, involving heap allocation and thread spawning.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.renderAudio(eventList, onRenderUpdate);`
 
 **Description:**
@@ -2876,8 +2876,8 @@ Engine.renderAudio(eventList, onRenderDone);
 
 **Signature:** `void saveUserPreset(var presetName)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs file I/O to save the preset to disk. Involves string construction, ValueTree serialization, and file system operations.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.saveUserPreset("MyPreset");`
 
 **Description:**
@@ -2900,8 +2900,8 @@ Saves the current plugin state as a user preset. Accepts either a string name or
 
 **Signature:** `void setAllowDuplicateSamples(bool shouldAllow)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls through to `ModulatorSamplerSoundPool::setAllowDuplicateSamples`, which modifies a flag accessed during sample loading (a thread-unsafe context). Should be called during `onInit`.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.setAllowDuplicateSamples(false);`
 
 **Description:**
@@ -2920,8 +2920,8 @@ Controls whether the sample pool allows duplicate sample references. When set to
 
 **Signature:** `bool setCurrentExpansion(String expansionName)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to `ExpansionHandler::setCurrentExpansion`, which involves string comparisons, expansion list iteration, and notification dispatch (ValueTree property changes, listener callbacks).
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = Engine.setCurrentExpansion("MyExpansion");`
 
 **Description:**
@@ -2946,8 +2946,8 @@ Sets the active expansion by name and updates the preset browser to reflect the 
 
 **Signature:** `void setFrontendMacros(var nameList)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies macro manager state (`setEnableMacroOnFrontend`, `setMacroName`) which involves string construction and internal data structure updates.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.setFrontendMacros(["Macro 1", "Macro 2", "Macro 3", "Macro 4"]);`
 
 **Description:**
@@ -2970,8 +2970,8 @@ Enables the macro system for the end user and assigns names to each macro slot. 
 
 **Signature:** `void setGlobalFont(String fontName)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `MainController::setGlobalFont()` which constructs Font objects from string lookup (`getFontFromString`), assigns a font to the global LookAndFeel. String construction and font resolution are heap operations.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.setGlobalFont("Oxygen Bold");`
 
 **Description:**
@@ -2994,8 +2994,8 @@ Sets the default font used throughout the plugin for UI elements such as labels,
 
 **Signature:** `void setGlobalPitchFactor(double pitchFactorInSemitones)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Clamps the input with `jlimit`, then writes a single `double` member variable (`globalPitchFactor = pow(2, semitones/12.0)`). No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Engine.setGlobalPitchFactor(-2.0);`
 
 **Description:**
@@ -3014,8 +3014,8 @@ Sets the global pitch factor in semitones, affecting the pitch of all voices in 
 
 **Signature:** `void setHostBpm(Number newTempo)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Writes a single `double` member variable (`globalBPM`). No allocations, no locks, no downstream notifications in this method.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** Triggers a lightweight notification without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Engine.setHostBpm(140.0);`
 
 **Description:**
@@ -3038,8 +3038,8 @@ Overwrites the host BPM with a fixed value. All tempo-based calculations (tempo 
 
 **Signature:** `void setKeyColour(int keyNumber, int colourAsHex)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to `CustomKeyboardState::setColourForSingleKey()` which writes to an internal array and then calls `sendChangeMessage()` (a `ChangeBroadcaster` operation that may acquire a lock and dispatch to listeners).
+**Call Scope:** unsafe.synchronisation|ui|callback
+**Call Scope Note:** Uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.setKeyColour(60, 0xFFFF0000);`
 
 **Description:**
@@ -3059,8 +3059,8 @@ Sets the colour of a single key on the on-screen MIDI keyboard. The key number i
 
 **Signature:** `void setLatencySamples(int latency)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to `AudioProcessor::setLatencySamples()` which notifies the host of the latency change. The JUCE implementation may trigger host callbacks and message thread dispatching.
+**Call Scope:** unsafe.ui|callback|engineState
+**Call Scope Note:** Interacts with the user interface, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.setLatencySamples(512);`
 
 **Description:**
@@ -3079,8 +3079,8 @@ Sets the plugin's reported latency in samples. The host DAW uses this value to c
 
 **Signature:** `void setLowestKeyToDisplay(int keyNumber)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Writes a single integer member variable (`lowestKey`). No allocations, no locks, no change message broadcast.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** Triggers a lightweight notification without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Engine.setLowestKeyToDisplay(36);`
 
 **Description:**
@@ -3099,8 +3099,8 @@ Sets the lowest visible key on the on-screen MIDI keyboard, effectively scrollin
 
 **Signature:** `void setMaximumBlockSize(Number numSamplesPerBlock)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls `MainController::setMaximumBlockSize()` which may call `prepareToPlay()`, re-initializing the entire audio processing chain with new buffer allocations. This is a heavyweight operation that should only be done during initialization.
+**Call Scope:** init.allocation|synchronisation
+**Call Scope Note:** Reinitialises the audio-processing chain and allocates buffers. Call it only during onInit.
 **Minimal Example:** `Engine.setMaximumBlockSize(256);`
 
 **Description:**
@@ -3124,8 +3124,8 @@ Sets the maximum buffer size that HISE uses for its internal processing. If the 
 
 **Signature:** `void setPreloadMessage(String message)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `SampleManager::setPreloadMessage()` which involves string construction and internal state changes on the sample loading system.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.setPreloadMessage("Loading instruments...");`
 
 **Description:**
@@ -3145,8 +3145,8 @@ Sets the preload message that is displayed during sample loading. This allows sc
 
 **Signature:** `bool setMinimumSampleRate(Number minimumSampleRate)`
 **Return Type:** `Integer`
-**Call Scope:** init
-**Call Scope Note:** Calls `MainController::setMinimumSamplerate()` which calls `refreshOversampling()`, re-initializing the entire oversampling chain. This is a heavyweight operation that should only be done during initialization.
+**Call Scope:** init.general
+**Call Scope Note:** Reinitialises the oversampling chain. Call it only during onInit.
 **Minimal Example:** `var changed = Engine.setMinimumSampleRate(96000.0);`
 
 **Description:**
@@ -3166,8 +3166,8 @@ Sets the minimum sample rate for the global audio processing chain. If the curre
 
 **Signature:** `void setUserPresetTagList(Array listOfTags)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies the tag database (`StringArray` construction, heap operations) in the `UserPresetHandler`.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.setUserPresetTagList(["Bass", "Lead", "Pad", "FX"]);`
 
 **Description:**
@@ -3195,8 +3195,8 @@ Sets the list of tags that appear in the user preset browser for filtering prese
 
 **Signature:** `void showErrorMessage(String message, bool isCritical)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `MainController::sendOverlayMessage()` which involves string construction and UI overlay state management.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.showErrorMessage("Sample folder not found", true);`
 
 **Description:**
@@ -3217,8 +3217,8 @@ Shows an error message as an overlay on the compiled plugin interface. When `isC
 
 **Signature:** `void showMessage(String message)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `MainController::sendOverlayMessage()` which involves string construction and UI overlay state management.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.showMessage("Preset loaded successfully.");`
 
 **Description:**
@@ -3239,8 +3239,8 @@ Shows an informational message as an overlay on the compiled plugin interface wi
 
 **Signature:** `void showMessageBox(String title, String markdownMessage, int type)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Dispatches to the message thread via `MessageManager::callAsync` which involves heap allocation for the lambda capture and cross-thread dispatch.
+**Call Scope:** unsafe.allocation|ui|callback
+**Call Scope Note:** Allocates memory, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.showMessageBox("Info", "Operation completed.", 0);`
 
 **Description:**
@@ -3272,8 +3272,8 @@ Shows a modal message box with a title, a markdown-formatted message body, and a
 
 **Signature:** `void showYesNoWindow(String title, String markdownMessage, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Dispatches to the message thread via `MessageManager::callAsync` which involves heap allocation for the lambda capture, `WeakCallbackHolder` construction, and cross-thread dispatch.
+**Call Scope:** unsafe.allocation|ui|callback
+**Call Scope Note:** Allocates memory, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.showYesNoWindow("Confirm", "Are you sure?", ok => Console.print(ok));`
 
 **Description:**
@@ -3316,8 +3316,8 @@ Engine.showYesNoWindow("Delete Preset", "Are you sure you want to delete this pr
 
 **Signature:** `bool sortWithFunction(var arrayToSort, var sortFunction)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls `callExternalFunctionRaw` repeatedly during the sort, which executes script function calls. The sort itself operates on the array in-place and involves heap-level JUCE array manipulation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.sortWithFunction(myArray, onCompare);`
 
 **Description:**
@@ -3345,8 +3345,8 @@ Sorts an array in-place using a custom comparison function. The comparator recei
 
 **Signature:** `var uncompressJSON(String b64)`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs Base64 decoding, zstd decompression, and JSON parsing -- all of which involve heap allocations.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var obj = Engine.uncompressJSON(b64String);`
 
 **Description:**
@@ -3371,8 +3371,8 @@ Decompresses a Base64-encoded, zstd-compressed string back into a JSON object. T
 
 **Signature:** `void undo()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Dispatches to the message thread via `MessageManager::callAsync` for non-script-transaction undo operations. For script transactions (marked with `%SCRIPT_TRANSACTION%`), executes synchronously but still uses the `UndoManager` which involves heap operations.
+**Call Scope:** unsafe.allocation|synchronisation|ui|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Engine.undo();`
 
 **Description:**

@@ -223,8 +223,8 @@ None.
 
 **Signature:** `var getValue()`
 **Return Type:** `NotUndefined`
-**Call Scope:** warning
-**Call Scope Note:** String involvement: constructs component ID string for Values tree lookup.
+**Call Scope:** warning.allocation|ui
+**Call Scope Note:** Creating or processing strings adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var val = {obj}.getValue();`
 
 **Description:**
@@ -245,8 +245,8 @@ None.
 
 **Signature:** `bool isEqual(NotUndefined other)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement when comparing by ID.
+**Call Scope:** warning.general
+**Call Scope Note:** Comparing string IDs adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var same = {obj}.isEqual("Knob1");`
 
 **Description:**
@@ -262,8 +262,8 @@ Checks whether this component matches the given argument. Accepts either a strin
 
 **Signature:** `bool isValid()`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** May modify internal invalidation state as a side effect.
+**Call Scope:** warning.general
+**Call Scope Note:** Has thread-safety or performance caveats. Use it carefully from the audio thread.
 **Minimal Example:** `var ok = {obj}.isValid();`
 
 **Description:**

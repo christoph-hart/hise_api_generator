@@ -4,8 +4,8 @@
 
 **Signature:** `JSON getStyleData()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires a CriticalSection lock on the internal renderer, then constructs a DynamicObject with string and int64 properties (heap allocation).
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var style = {obj}.getStyleData();`
 
 **Description:**
@@ -44,8 +44,8 @@ Returns the current style configuration as a JSON object. The returned object co
 
 **Signature:** `undefined setImageProvider(Array data)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates new image provider objects (heap allocation), acquires CriticalSection lock, clears all existing resolvers, and sets the new provider.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setImageProvider(imageProviderData);`
 
 **Description:**
@@ -113,8 +113,8 @@ md.setTextBounds([0, 0, 400, 300]);
 
 **Signature:** `undefined setStyleData(JSON styleData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a StyleData object from the JSON (font lookups, string operations), then acquires CriticalSection lock to apply it to the internal renderer.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setStyleData({"FontSize": 24.0, "textColour": 0xFFCCCCCC});`
 
 **Description:**
@@ -155,8 +155,8 @@ Sets the visual style configuration for the markdown renderer. Accepts a JSON ob
 
 **Signature:** `undefined setText(String markdownText)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires CriticalSection lock, then calls `setNewText()` which parses the markdown string into element objects (heap allocations for each parsed element, string construction).
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setText("## Heading\nSome **bold** text.");`
 
 **Description:**
@@ -180,8 +180,8 @@ Sets the markdown text to be parsed and rendered. The text is immediately parsed
 
 **Signature:** `Double setTextBounds(Array area)`
 **Return Type:** `Double`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires CriticalSection lock, then calls `getHeightForWidth()` which iterates all parsed elements to compute layout heights (may trigger font metric calculations and heap allocations for cached layout data).
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var height = {obj}.setTextBounds([0, 0, 400, 300]);`
 
 **Description:**

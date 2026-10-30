@@ -4,8 +4,8 @@
 
 **Signature:** `JSON getResynthesisOptions()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a DynamicObject with string property names via toVar().
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var opts = {obj}.getResynthesisOptions();`
 
 **Description:**
@@ -22,8 +22,8 @@ Returns the current resynthesis options as a JSON object. The returned object co
 
 **Signature:** `undefined loadData(var bufferOrFile, var sampleRate, var loopRange)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Buffer operations, potential file I/O when loading from ScriptFile.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadData(audioBuffer, 44100.0, [0, 44100]);`
 
 **Description:**
@@ -50,8 +50,8 @@ Loads audio data into the wavetable synth for resynthesis. Accepts three input t
 
 **Signature:** `undefined resynthesise()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Triggers heavy FFT-based resynthesis and SiTraNo decomposition on the sample loading thread.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.resynthesise();`
 
 **Description:**
@@ -72,8 +72,8 @@ Triggers resynthesis of the currently loaded audio data using the current resynt
 
 **Signature:** `undefined saveAsAudioFile(var outputFile)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O operations (delete, create, write WAV).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.saveAsAudioFile(myFile);`
 
 **Description:**
@@ -96,8 +96,8 @@ Saves the currently loaded wavetable as a WAV audio file at 48000 Hz, 24-bit. Th
 
 **Signature:** `undefined saveAsHwt(var outputFile)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O operations (delete, create, write binary stream).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.saveAsHwt(myFile);`
 
 **Description:**
@@ -121,8 +121,8 @@ Saves the currently loaded wavetable data as an HWT file (HISE Wavetable binary 
 
 **Signature:** `undefined setEnableResynthesisCache(var cacheDirectory, var clearCache)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** File system operations (directory access, optional deletion of .tmp files).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setEnableResynthesisCache(cacheFolder, false);`
 
 **Description:**
@@ -143,8 +143,8 @@ Enables caching of resynthesis results in the specified directory. Cached result
 
 **Signature:** `undefined setErrorHandler(var errorCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a WeakCallbackHolder object with heap allocation.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setErrorHandler(onResynthesisError);`
 
 **Description:**
@@ -187,8 +187,8 @@ wtc.setErrorHandler(onResynthesisError);
 
 **Signature:** `undefined setPostFXProcessors(var postFXData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires CriticalSection (postFXLock), triggers killVoicesAndCall for safe re-rendering on the sample loading thread.
+**Call Scope:** unsafe.synchronisation|engineState
+**Call Scope Note:** Uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setPostFXProcessors([{"Type": "Tanh"}, {"Type": "Normalise"}]);`
 
 **Description:**
@@ -260,8 +260,8 @@ wtc.setPostFXProcessors([
 
 **Signature:** `undefined setResynthesisOptions(var optionData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Parses JSON object, constructs ResynthesisOptions struct with string operations and heap allocations.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setResynthesisOptions({"PhaseMode": "DynamicPhase", "NumCycles": 64});`
 
 **Description:**

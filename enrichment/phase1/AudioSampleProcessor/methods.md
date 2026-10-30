@@ -76,8 +76,8 @@ None.
 
 **Signature:** `var getSampleRange()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates an Array for the return value.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var range = {obj}.getSampleRange();`
 
 **Description:**
@@ -132,8 +132,8 @@ None.
 
 **Signature:** `String getAttributeId(int parameterIndex)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return value involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = {obj}.getAttributeId(0);`
 
 **Description:**
@@ -154,8 +154,8 @@ Returns the name of the module parameter at the given index as a string. Use thi
 
 **Signature:** `int getAttributeIndex(String parameterId)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String parameter involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Passing a string parameter adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var idx = {obj}.getAttributeIndex("Gain");`
 
 **Description:**
@@ -176,8 +176,8 @@ Returns the parameter index for the given parameter name string. This is the rev
 
 **Signature:** `ScriptAudioFile getAudioFile(int slotIndex)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new ScriptAudioFile object on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var af = {obj}.getAudioFile(0);`
 
 **Description:**
@@ -200,8 +200,8 @@ Returns an `AudioFile` scripting object for the audio file data at the given slo
 
 **Signature:** `String getFilename()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String return value involves atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = {obj}.getFilename();`
 
 **Description:**
@@ -219,8 +219,8 @@ None.
 
 **Signature:** `var getLoopRange(bool subtractStart)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates an Array for the return value.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var loop = {obj}.getLoopRange(false);`
 
 **Description:**
@@ -258,8 +258,8 @@ None.
 
 **Signature:** `void setAttribute(int parameterIndex, float newValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Sends an asynchronous notification that triggers ValueTree property changes and listener callbacks.
+**Call Scope:** unsafe.synchronisation|callback
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setAttribute({obj}.Gain, 0.5);`
 
 **Description:**
@@ -280,8 +280,8 @@ Sets the value of the module parameter at the given index. Uses the dynamic cons
 
 **Signature:** `void setBypassed(bool shouldBeBypassed)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Sends a synchronous notification and dispatches a ProcessorChangeEvent.
+**Call Scope:** unsafe.synchronisation|callback|engineState
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setBypassed(true);`
 
 **Description:**
@@ -300,8 +300,8 @@ Sets the bypass state of the wrapped processor module. When bypassed, the module
 
 **Signature:** `void setFile(String fileName)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Loads audio data from the pool, involves I/O and complex processing.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setFile("{PROJECT_FOLDER}my_loop.wav");`
 
 **Description:**
@@ -340,8 +340,8 @@ asp.setSampleRange(0, asp.getTotalLengthInSamples());
 
 **Signature:** `void setSampleRange(int start, int end)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Sends a range change notification to the audio file buffer.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSampleRange(0, 44100);`
 
 **Description:**

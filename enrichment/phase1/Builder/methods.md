@@ -4,8 +4,8 @@
 
 **Signature:** `void clear()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires MessageManagerLock, performs heap deallocation via raw::Builder::remove, suspends global dispatch. In backend IDE, blocks for 500ms for UI coordination.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.clear();`
 
 **Description:**
@@ -25,8 +25,8 @@ None.
 
 **Signature:** `undefined clearChildren(int buildIndex, int chainIndex)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires MessageManagerLock for each processor removal. Performs heap deallocation via Chain handler remove.
+**Call Scope:** unsafe.allocation|synchronisation|engineState
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.clearChildren(0, {obj}.ChainIndexes.FX);`
 
 **Description:**
@@ -51,8 +51,8 @@ Removes all child processors from a specific chain of the module at `buildIndex`
 
 **Signature:** `undefined connectToScript(int buildIndex, String relativePath)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Involves file I/O via JavascriptProcessor::setConnectedFile.
+**Call Scope:** unsafe.fileIO|engineState
+**Call Scope Note:** Performs file or external I/O, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.connectToScript(midiIdx, "midiProcessor.js");`
 
 **Description:**
@@ -76,8 +76,8 @@ Links the module at `buildIndex` to an external script file. Only works if the t
 
 **Signature:** `int create(String type, String id, int rootBuildIndex, int chainIndex)`
 **Return Type:** `Integer`
-**Call Scope:** init
-**Call Scope Note:** Enforced by interfaceCreationAllowed() check -- throws script error if called after onInit.
+**Call Scope:** init.general
+**Call Scope Note:** Can only be called during onInit; calling it later raises a script error.
 **Minimal Example:** `var idx = {obj}.create({obj}.Effects.SimpleGain, "MyGain", 0, {obj}.ChainIndexes.FX);`
 
 **Description:**
@@ -108,8 +108,8 @@ Creates a new module of the specified type and adds it to the chain at `chainInd
 
 **Signature:** `void flush()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls MessageManager::callAsync which involves heap allocation for the lambda capture.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.flush();`
 
 **Description:**
@@ -130,8 +130,8 @@ None.
 
 **Signature:** `var get(int buildIndex, String interfaceType)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new scripting wrapper object on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var fx = {obj}.get(fxIdx, {obj}.InterfaceTypes.Effect);`
 
 **Description:**
@@ -175,8 +175,8 @@ Returns a typed scripting wrapper for the module at the given build index. The `
 
 **Signature:** `int getExisting(String processorId)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Traverses the processor tree with string comparisons. May grow the internal array (heap allocation).
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var idx = {obj}.getExisting("MySynth");`
 
 **Description:**
@@ -199,8 +199,8 @@ None.
 
 **Signature:** `void setAttributes(int buildIndex, var attributeValues)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls setAttribute on the processor and sends async change notification via sendOtherChangeMessage.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setAttributes(synthIdx, {"OctaveTranspose": 5, "Detune": 0.1});`
 
 **Description:**

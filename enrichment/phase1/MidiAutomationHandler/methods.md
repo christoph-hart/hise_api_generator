@@ -4,8 +4,8 @@
 
 **Signature:** `Array getAutomationDataObject()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates DynamicObjects and Array elements when converting the internal ValueTree to JSON.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var data = {obj}.getAutomationDataObject();`
 
 **Description:**
@@ -44,8 +44,8 @@ None.
 
 **Signature:** `undefined setAutomationDataFromObject(Array automationData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Rebuilds all automation entries from ValueTree. Involves heap allocation, String construction, and change notification dispatch.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setAutomationDataFromObject(data);`
 
 **Description:**
@@ -93,8 +93,8 @@ Controls whether MIDI CC messages that match an automation entry are removed fro
 
 **Signature:** `undefined setControllerNumberNames(String ccName, Array nameArray)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a StringArray from the input, involving String allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setControllerNumberNames("Controls", ["Mod Wheel", "Expression"]);`
 
 **Description:**
@@ -119,8 +119,8 @@ This method is typically used together with `setControllerNumbersInPopup()` to s
 
 **Signature:** `undefined setControllerNumbersInPopup(Array numberArray)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a BigInteger bitmask from the array, which may involve heap allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setControllerNumbersInPopup([1, 7, 10, 11]);`
 
 **Description:**
@@ -164,8 +164,8 @@ When disabled (the default), multiple parameters can share the same CC number, a
 
 **Signature:** `undefined setUpdateCallback(Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder and invokes the callback synchronously once during registration.
+**Call Scope:** unsafe.synchronisation|callback
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setUpdateCallback(onAutomationChanged);`
 
 **Description:**

@@ -219,8 +219,8 @@ Returns an array `[x, y, w, h]` representing the local bounds reduced by the giv
 
 **Signature:** `String getValue()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var text = {obj}.getValue();`
 
 **Description:**

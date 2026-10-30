@@ -2,8 +2,8 @@
 
 **Signature:** `ScriptObject getCable(String cableId)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new GlobalCableReference wrapper object on each call.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var cable = {obj}.getCable("/volume");`
 
 **Description:**
@@ -23,8 +23,8 @@ Returns a GlobalCable reference for the given cable ID. If no cable with that ID
 
 **Signature:** `Integer connectToOSC(JSON connectionData, Function errorFunction)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates OSC sender/receiver objects, performs network bind/connect operations, allocates callback holders.
+**Call Scope:** unsafe.fileIO|allocation|callback
+**Call Scope Note:** Performs file or external I/O, allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.connectToOSC({"SourcePort": 9000, "TargetPort": 9001}, onOscError);`
 
 **Description:**
@@ -93,8 +93,8 @@ const var cable = rm.getCable("/volume");
 
 **Signature:** `undefined addOSCCallback(String oscSubAddress, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates an OSCCallback object and modifies the callback list.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.addOSCCallback("/fader", onOscMessage);`
 
 **Description:**
@@ -147,8 +147,8 @@ rm.connectToOSC({
 
 **Signature:** `Integer removeOSCCallback(String oscSubAddress)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies the callback list (array removal).
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.removeOSCCallback("/fader1");`
 
 **Description:**
@@ -171,8 +171,8 @@ Removes the first OSC callback registered for the given sub-address. Returns tru
 
 **Signature:** `Integer sendOSCMessage(String oscSubAddress, NotUndefined data)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs OSC message objects and performs network I/O via the JUCE OSCSender.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.sendOSCMessage("/volume", 0.75);`
 
 **Description:**
@@ -196,8 +196,8 @@ Sends an OSC message to the configured target. The sub-address is appended to th
 
 **Signature:** `undefined setEventData(Integer eventId, Integer dataSlot, Double value)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Direct write to a fixed-size array with lock-free broadcaster notification. No allocations or locks.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** Triggers a lightweight notification without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.setEventData(Message.getEventId(), 0, velocity);`
 
 **Description:**
@@ -224,8 +224,8 @@ Stores a double value in the per-event data storage, keyed by MIDI event ID and 
 
 **Signature:** `Double getEventData(Integer eventId, Integer dataSlot)`
 **Return Type:** `Double`
-**Call Scope:** safe
-**Call Scope Note:** Direct read from a fixed-size array. No allocations or locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var vel = {obj}.getEventData(Message.getEventId(), 0);`
 
 **Description:**

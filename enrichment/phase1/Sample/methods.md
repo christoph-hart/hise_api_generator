@@ -4,8 +4,8 @@
 
 **Signature:** `undefined deleteSample()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Schedules async voice-killing via killAllVoicesAndCall, involves lambda allocation and audio thread coordination.
+**Call Scope:** unsafe.allocation|callback|engineState
+**Call Scope Note:** Allocates memory, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.deleteSample();`
 
 **Description:**
@@ -28,8 +28,8 @@ The entire method body is guarded by the `HI_ENABLE_EXPANSION_EDITING` preproces
 
 **Signature:** `Sample duplicateSample()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Kills voices, acquires sample lock, suspends audio processing, allocates new sample data, refreshes preload sizes.
+**Call Scope:** unsafe.allocation|synchronisation|engineState
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var copy = {obj}.duplicateSample();`
 
 **Description:**
@@ -48,8 +48,8 @@ Creates a deep copy of this sample within the same sampler. The method performs 
 
 **Signature:** `var get(int propertyIndex)`
 **Return Type:** `var`
-**Call Scope:** warning
-**Call Scope Note:** String involvement when accessing FileName property -- atomic ref-count operations on String copy. Integer properties are safe.
+**Call Scope:** warning.general
+**Call Scope Note:** String properties add processing overhead. Integer properties are safe for the audio thread.
 **Minimal Example:** `var root = {obj}.get(Sample.Root);`
 
 **Description:**
@@ -73,8 +73,8 @@ Returns the value of the specified sample property. For the FileName property (i
 
 **Signature:** `JSON getCustomProperties()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a DynamicObject on first call (heap allocation). Subsequent calls return the cached object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var props = {obj}.getCustomProperties();`
 
 **Description:**
@@ -116,8 +116,8 @@ Console.print(firstProps.category);
 
 **Signature:** `Array loadIntoBufferArray()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates VariantBuffer objects and AudioFormatReaders for each mic position. Loads entire sample data into memory.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var buffers = {obj}.loadIntoBufferArray();`
 
 **Description:**
@@ -159,8 +159,8 @@ Returns true if both Sample objects refer to the same underlying ModulatorSample
 
 **Signature:** `bool replaceAudioFile(var audioData)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Writes to audio files on disk (I/O operations). No explicit thread safety guards -- caller must ensure no voices are playing.
+**Call Scope:** unsafe.fileIO|synchronisation|engineState
+**Call Scope Note:** Writes to an audio file on disk. Make sure no voices are playing before calling it. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.replaceAudioFile(bufferArray);`
 
 **Description:**
@@ -186,8 +186,8 @@ Validation order: checks sound exists, validates audioData is array, checks no m
 
 **Signature:** `undefined set(int propertyIndex, var newValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Delegates to setSampleProperty which operates on ValueTree data with notifications, string lookups, and potential cascading property adjustments.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.set(Sample.Root, 60);`
 
 **Description:**
@@ -209,8 +209,8 @@ Sets the specified sample property to the given value. The value is automaticall
 
 **Signature:** `undefined setFromJSON(var object)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates properties calling setSampleProperty -- same ValueTree operations as set().
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setFromJSON({"Root": 60, "HiKey": 72, "LoKey": 48});`
 
 **Description:**
@@ -257,8 +257,8 @@ for (s in allSamples)
 
 **Signature:** `String getId(int id)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement -- returns a String from Identifier::toString(), which involves atomic ref-count operations on the StringHolder.
+**Call Scope:** warning.general
+**Call Scope Note:** Returning a string adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = {obj}.getId(Sample.Root);`
 
 **Description:**
@@ -285,8 +285,8 @@ Note: This method is declared in the class header and present in the base JSON, 
 
 **Signature:** `var getRange(int propertyIndex)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates an Array with two elements on each call. Also delegates to ModulatorSamplerSound::getPropertyRange() which accesses ValueTree properties.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var range = {obj}.getRange(Sample.Root);`
 
 **Description:**

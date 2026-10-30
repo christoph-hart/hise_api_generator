@@ -4,8 +4,8 @@
 
 **Signature:** `Integer clearSampleMap()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Kills all voices via killAllVoicesAndCall, lambda allocation.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.clearSampleMap();`
 
 **Description:**
@@ -28,8 +28,8 @@ Clears the current sample map by removing all samples. Kills all active voices b
 
 **Signature:** `Array createListFromGUISelection()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** USE_BACKEND only. Acquires MessageManagerLock for GUI thread safety.
+**Call Scope:** unsafe.synchronisation|ui
+**Call Scope Note:** Uses synchronisation and may block, interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `var selection = {obj}.createListFromGUISelection();`
 
 **Description:**
@@ -56,8 +56,8 @@ USE_BACKEND
 
 **Signature:** `Array createListFromScriptSelection()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates ScriptingSamplerSound objects on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var list = {obj}.createListFromScriptSelection();`
 
 **Description:**
@@ -77,8 +77,8 @@ Converts the legacy script selection (populated by `selectSounds()`) into an arr
 
 **Signature:** `Array createSelection(String regex)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. Allocates ScriptingSamplerSound objects.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sel = {obj}.createSelection(".*kick.*");`
 
 **Description:**
@@ -101,8 +101,8 @@ Creates an array of Sample objects matching the given regex pattern against samp
 
 **Signature:** `Array createSelectionFromIndexes(Array indexData)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. Allocates ScriptingSamplerSound objects.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sel = {obj}.createSelectionFromIndexes([0, 1, 2]);`
 
 **Description:**
@@ -124,8 +124,8 @@ Creates an array of Sample objects from sample indices. Accepts an array of inte
 
 **Signature:** `Array createSelectionWithFilter(Function filterFunction)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates all samples and calls the filter function for each. Allocates.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var sel = {obj}.createSelectionWithFilter(myFilter);`
 
 **Description:**
@@ -168,8 +168,8 @@ Console.print("Found " + loudSamples.length + " loud samples");
 
 **Signature:** `undefined enableRoundRobin(Integer shouldUseRoundRobin)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.enableRoundRobin(false);`
 
 **Description:**
@@ -258,8 +258,8 @@ Returns the value of a sampler module attribute (processor parameter) by index. 
 
 **Signature:** `String getAttributeId(Number parameterIndex)`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var name = {obj}.getAttributeId(0);`
 
 **Description:**
@@ -281,8 +281,8 @@ Returns the string identifier of a sampler parameter by its index.
 
 **Signature:** `Integer getAttributeIndex(String parameterId)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var idx = {obj}.getAttributeIndex("PreloadSize");`
 
 **Description:**
@@ -304,8 +304,8 @@ Returns the parameter index for a given parameter identifier string. Returns -1 
 
 **Signature:** `String getAudioWaveformContentAsBase64(JSON presetObj)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Parses audio file, allocates, compresses to base64.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var b64 = {obj}.getAudioWaveformContentAsBase64(presetData);`
 
 **Description:**
@@ -335,8 +335,8 @@ Converts an AudioWaveform user preset object into a base64-encoded sample map. R
 
 **Signature:** `ScriptObject getComplexGroupManager()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a new ScriptingComplexGroupManager object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var cgm = {obj}.getComplexGroupManager();`
 
 **Description:**
@@ -357,8 +357,8 @@ Returns a ComplexGroupManager object for advanced group management on this sampl
 
 **Signature:** `String getCurrentSampleMapId()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. Returns String.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var id = {obj}.getCurrentSampleMapId();`
 
 **Description:**
@@ -378,8 +378,8 @@ Returns the ID string of the currently loaded sample map. Returns an empty strin
 
 **Signature:** `String getMicPositionName(Integer channelIndex)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. Returns String.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var name = {obj}.getMicPositionName(0);`
 
 **Description:**
@@ -466,8 +466,8 @@ Returns the number of mic positions (channels) configured on this sampler.
 
 **Signature:** `Integer getNumSelectedSounds()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var count = {obj}.getNumSelectedSounds();`
 
 **Description:**
@@ -514,8 +514,8 @@ Returns the number of round robin groups that have samples mapped for the given 
 
 **Signature:** `JSON getReleaseStartOptions()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates JSON object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var opts = {obj}.getReleaseStartOptions();`
 
 **Description:**
@@ -548,8 +548,8 @@ HISE_SAMPLER_ALLOW_RELEASE_START
 
 **Signature:** `String getSampleMapAsBase64()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Compresses ValueTree to zstd, base64 encodes. Allocates.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var b64 = {obj}.getSampleMapAsBase64();`
 
 **Description:**
@@ -569,8 +569,8 @@ Returns the current sample map as a zstd-compressed, base64-encoded string. This
 
 **Signature:** `Array getSampleMapList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. Allocates array and strings.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var maps = {obj}.getSampleMapList();`
 
 **Description:**
@@ -590,8 +590,8 @@ Returns a sorted array of reference strings for all available sample maps in the
 
 **Signature:** `var getSoundProperty(Integer propertyIndex, Integer soundIndex)`
 **Return Type:** `NotUndefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `var val = {obj}.getSoundProperty(Sampler.Root, 0);`
 
 **Description:**
@@ -615,8 +615,8 @@ Returns the value of a sound property for a specific sound in the legacy script 
 
 **Signature:** `JSON getTimestretchOptions()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates JSON object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var opts = {obj}.getTimestretchOptions();`
 
 **Description:**
@@ -646,8 +646,8 @@ Returns the current timestretch configuration as a JSON object.
 
 **Signature:** `Array importSamples(Array fileNameList, Integer skipExistingSamples)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. Kills voices, acquires SampleLock, file I/O.
+**Call Scope:** unsafe.fileIO|synchronisation|engineState
+**Call Scope Note:** Performs file or external I/O, uses synchronisation and may block, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var newSamples = {obj}.importSamples(fileList, true);`
 
 **Description:**
@@ -723,8 +723,8 @@ Returns whether any samples are mapped to the given MIDI note number.
 
 **Signature:** `var loadSampleForAnalysis(Integer soundIndex)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. Loads audio data into memory.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var buffers = {obj}.loadSampleForAnalysis(0);`
 
 **Description:**
@@ -747,8 +747,8 @@ Loads a sample from the legacy script selection into a buffer array for analysis
 
 **Signature:** `undefined loadSampleMap(String fileName)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. killAllVoicesAndCall.
+**Call Scope:** unsafe.engineState
+**Call Scope Note:** Changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadSampleMap("{PROJECT_FOLDER}MySampleMap");`
 
 **Description:**
@@ -776,8 +776,8 @@ Loads a sample map by its pool reference string. Kills all active voices before 
 
 **Signature:** `undefined loadSampleMapFromBase64(String b64)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** killAllVoicesAndCall, decompression, allocation.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadSampleMapFromBase64(savedBase64);`
 
 **Description:**
@@ -800,8 +800,8 @@ Loads a sample map from a zstd-compressed, base64-encoded string (as produced by
 
 **Signature:** `undefined loadSampleMapFromJSON(Array jsonSampleList)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** killAllVoicesAndCall, ValueTree construction, allocation.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.loadSampleMapFromJSON(sampleArray);`
 
 **Description:**
@@ -842,8 +842,8 @@ Sampler.loadSampleMapFromJSON(samples);
 
 **Signature:** `var loadSfzFile(var sfzFile)`
 **Return Type:** `var`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. File I/O, parsing, killAllVoicesAndCall.
+**Call Scope:** unsafe.fileIO|engineState
+**Call Scope Note:** Performs file or external I/O, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var error = {obj}.loadSfzFile(myFile);`
 
 **Description:**
@@ -868,8 +868,8 @@ Loads a sample map from an SFZ file. Accepts a ScriptFile object or an absolute 
 
 **Signature:** `JSON parseSampleFile(var sampleFile)`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O, allocates DynamicObject.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var meta = {obj}.parseSampleFile(myFile);`
 
 **Description:**
@@ -891,8 +891,8 @@ Parses an audio file and returns its metadata as a JSON object. The returned obj
 
 **Signature:** `undefined purgeMicPosition(String micName, Integer shouldBePurged)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. callAsyncIfJobsPending.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.purgeMicPosition("Close", true);`
 
 **Description:**
@@ -920,8 +920,8 @@ Purges or unpurges a mic position channel by name. The name must match the chann
 
 **Signature:** `undefined purgeSampleSelection(Array selection)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** killAllVoicesAndCall, allocates arrays.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.purgeSampleSelection(mySamples);`
 
 **Description:**
@@ -948,8 +948,8 @@ Purges the specified Sample objects and unpurges all other samples. The selectio
 
 **Signature:** `undefined refreshInterface()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. Sends async change messages.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.refreshInterface();`
 
 **Description:**
@@ -969,8 +969,8 @@ Sends change notifications to update the sampler interface and sound pool displa
 
 **Signature:** `undefined refreshRRMap()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.refreshRRMap();`
 
 **Description:**
@@ -993,8 +993,8 @@ Rebuilds the internal round robin group map. Must be called after loading a samp
 
 **Signature:** `Integer saveCurrentSampleMap(String relativePathWithoutXml)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O operations.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.saveCurrentSampleMap("MySaved/Map");`
 
 **Description:**
@@ -1017,8 +1017,8 @@ Saves the current sample map to an XML file in the SampleMaps directory. The pat
 
 **Signature:** `undefined selectSounds(String regexWildcard)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.selectSounds(".*");`
 
 **Description:**
@@ -1069,8 +1069,8 @@ Sets a single active round robin group. Delegates to `setActiveGroupForEventId(-
 
 **Signature:** `undefined setActiveGroupForEventId(Integer eventId, Integer activeGroupIndex)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** When eventId != -1, must be called from audio thread (onNoteOn callback).
+**Call Scope:** safe.callback
+**Call Scope Note:** Call it from the onNoteOn callback when eventId is not -1. It is safe for the audio thread.
 **Minimal Example:** `{obj}.setActiveGroupForEventId(Message.getEventId(), 2);`
 
 **Description:**
@@ -1148,8 +1148,8 @@ Sets a sampler module attribute (processor parameter) by index. Uses the standar
 
 **Signature:** `undefined setGUISelection(Array sampleList, Integer addToSelection)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. USE_BACKEND only. MessageManagerLock.
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setGUISelection(mySamples, false);`
 
 **Description:**
@@ -1254,8 +1254,8 @@ Sets the volume for a round robin group in decibels. Pass -1 as group index to s
 
 **Signature:** `undefined setReleaseStartOptions(JSON data)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates ReleaseStartOptions object.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setReleaseStartOptions({"ReleaseFadeTime": 2048, "GainMatchingMode": "Volume"});`
 
 **Description:**
@@ -1290,8 +1290,8 @@ HISE_SAMPLER_ALLOW_RELEASE_START
 
 **Signature:** `undefined setSortByRRGroup(Integer shouldSort)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSortByRRGroup(true);`
 
 **Description:**
@@ -1313,8 +1313,8 @@ Enables or disables sorting samples by round robin group for optimized voice sta
 
 **Signature:** `undefined setSoundProperty(Integer soundIndex, Integer propertyIndex, var newValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSoundProperty(0, Sampler.Volume, -3);`
 
 **Description:**
@@ -1343,8 +1343,8 @@ Sets a sound property for a specific sound in the legacy script selection. Note 
 
 **Signature:** `undefined setSoundPropertyForAllSamples(Integer propertyIndex, var newValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. callAsyncIfJobsPending.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSoundPropertyForAllSamples(Sampler.Volume, 0);`
 
 **Description:**
@@ -1367,8 +1367,8 @@ Sets a sound property to the same value for ALL samples in the sampler (not just
 
 **Signature:** `undefined setSoundPropertyForSelection(Integer propertyId, var newValue)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD. callAsyncIfJobsPending.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setSoundPropertyForSelection(Sampler.Volume, -6);`
 
 **Description:**
@@ -1392,8 +1392,8 @@ Sets a sound property to the same value for all sounds in the legacy script sele
 
 **Signature:** `undefined setTimestretchOptions(JSON newOptions)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates TimestretchOptions, modifies sampler state.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setTimestretchOptions({"Mode": "VoiceStart", "Tonality": 0.5});`
 
 **Description:**
@@ -1424,8 +1424,8 @@ Sets the timestretch configuration from a JSON object.
 
 **Signature:** `undefined setTimestretchRatio(Double newRatio)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies sampler timestretch state.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setTimestretchRatio(1.5);`
 
 **Description:**
@@ -1447,8 +1447,8 @@ Sets the timestretch ratio. A value of 1.0 means original speed, 2.0 means doubl
 
 **Signature:** `undefined setUseStaticMatrix(Integer shouldUseStaticMatrix)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** WARN_IF_AUDIO_THREAD.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setUseStaticMatrix(true);`
 
 **Description:**

@@ -4,8 +4,8 @@
 
 **Signature:** `bool encodeWithCredentials(var hxiFile)`
 **Return Type:** `bool`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O and BlowFish encryption operations.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.encodeWithCredentials(myHxiFile);`
 
 **Description:**
@@ -27,8 +27,8 @@ Encrypts an intermediate `.hxi` file into a credential-encrypted `.hxp` file usi
 
 **Signature:** `var getCurrentExpansion()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptExpansionReference wrapper on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var e = {obj}.getCurrentExpansion();`
 
 **Description:**
@@ -46,8 +46,8 @@ Returns a reference to the currently active expansion pack, or `undefined` if no
 
 **Signature:** `var getExpansion(var name)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptExpansionReference wrapper on the heap.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var e = {obj}.getExpansion("MyExpansion");`
 
 **Description:**
@@ -67,8 +67,8 @@ Returns a reference to the expansion with the given name, or `undefined` if no e
 
 **Signature:** `var getExpansionForInstallPackage(var packageFile)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O to read archive metadata, heap allocation for wrapper.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var e = {obj}.getExpansionForInstallPackage(myPackageFile);`
 
 **Description:**
@@ -93,8 +93,8 @@ Checks whether an expansion from the given `.hr` package file is already install
 
 **Signature:** `var getExpansionList()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates ScriptExpansionReference wrappers for each expansion.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var list = {obj}.getExpansionList();`
 
 **Description:**
@@ -113,8 +113,8 @@ Returns an array of Expansion references for all successfully initialized expans
 
 **Signature:** `var getMetaDataFromPackage(var packageFile)`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** File I/O to read HLAC archive metadata.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var meta = {obj}.getMetaDataFromPackage(myPackageFile);`
 
 **Description:**
@@ -142,8 +142,8 @@ Reads metadata directly from an `.hr` archive package file without installing it
 
 **Signature:** `bool installExpansionFromPackage(var packageFile, var sampleDirectory)`
 **Return Type:** `bool`
-**Call Scope:** unsafe
-**Call Scope Note:** Kills voices via killVoicesAndCall, runs on SampleLoadingThread, performs file I/O and HLAC decompression.
+**Call Scope:** unsafe.fileIO|engineState
+**Call Scope Note:** Performs file or external I/O, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.installExpansionFromPackage(myPackageFile, FileSystem.Samples);`
 
 **Description:**
@@ -199,8 +199,8 @@ eh.installExpansionFromPackage(myPackageFile, FileSystem.Samples);
 
 **Signature:** `bool refreshExpansions()`
 **Return Type:** `bool`
-**Call Scope:** unsafe
-**Call Scope Note:** Filesystem scan, heap allocations for new expansion objects.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.refreshExpansions();`
 
 **Description:**
@@ -218,8 +218,8 @@ Rescans the expansion folder for new or changed expansions. Discovers any new ex
 
 **Signature:** `void setAllowedExpansionTypes(var typeList)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies expansion handler state, may trigger reinitialization of disallowed expansions.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setAllowedExpansionTypes([{obj}.Intermediate, {obj}.Encrypted]);`
 
 **Description:**
@@ -239,8 +239,8 @@ Restricts which expansion types can be loaded. Takes an array of expansion type 
 
 **Signature:** `void setCredentials(var newCredentials)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Stores a var (ref-counted copy) in the core ExpansionHandler.
+**Call Scope:** unsafe.general
+**Call Scope Note:** Performs work that is not suitable during audio processing. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setCredentials({"key": "myLicenseKey"});`
 
 **Description:**
@@ -264,8 +264,8 @@ Sets credentials for decrypting `.hxp` encrypted expansion packs. The argument m
 
 **Signature:** `bool setCurrentExpansion(var expansionName)`
 **Return Type:** `bool`
-**Call Scope:** unsafe
-**Call Scope Note:** State change with async notifications, potential preset save/restore via FullInstrumentExpansion.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.setCurrentExpansion("MyExpansion");`
 
 **Description:**
@@ -294,8 +294,8 @@ Sets the currently active expansion by name or by Expansion object reference. Tr
 
 **Signature:** `void setErrorFunction(var newErrorFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder on the heap.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setErrorFunction(onExpansionError);`
 
 **Description:**
@@ -322,8 +322,8 @@ Sets a callback function that receives expansion-related error and log messages.
 
 **Signature:** `void setErrorMessage(var errorMessage)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Dispatches the error callback via WeakCallbackHolder.
+**Call Scope:** unsafe.callback
+**Call Scope Note:** Registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setErrorMessage("Custom warning message");`
 
 **Description:**
@@ -345,8 +345,8 @@ Manually triggers the error function callback with the given message and `isCrit
 
 **Signature:** `void setExpansionCallback(var expansionLoadedCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder on the heap, increments ref count, registers as source.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setExpansionCallback(onExpansionLoaded);`
 
 **Description:**
@@ -395,8 +395,8 @@ eh.setCurrentExpansion("");
 
 **Signature:** `void setInstallCallback(var installationCallback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder on the heap, increments ref count, registers as source.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setInstallCallback(onInstallProgress);`
 
 **Description:**
@@ -430,8 +430,8 @@ Sets a callback for tracking expansion installation progress. The callback recei
 
 **Signature:** `void setInstallFullDynamics(var shouldInstallFullDynamics)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Simple boolean assignment on the core ExpansionHandler.
+**Call Scope:** safe.general
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.setInstallFullDynamics(true);`
 
 **Description:**

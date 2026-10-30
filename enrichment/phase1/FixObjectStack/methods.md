@@ -46,8 +46,8 @@ Resets the position pointer to zero without modifying element data. Elements rem
 
 **Signature:** `Integer contains(ScriptObject obj)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** O(n) linear scan over used elements via the compare function.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var found = {obj}.contains(myObj);`
 
 **Description:**
@@ -71,8 +71,8 @@ Returns true (1) if the stack contains an element matching `obj` according to th
 
 **Signature:** `undefined copy(String propertyName, AudioData target)`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. Iterates full capacity (O(length)).
+**Call Scope:** warning.general
+**Call Scope Note:** May allocate memory depending on the arguments or current capacity. Use it carefully from the audio thread.
 **Minimal Example:** `{obj}.copy("velocity", targetBuffer);`
 
 **Description:**
@@ -127,8 +127,8 @@ Copies the data from `obj` into ALL allocated slots (the full `length` capacity)
 
 **Signature:** `undefined fromBase64(String b64)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Base64 decoding involves String parsing and memory block allocation.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.fromBase64(savedState);`
 
 **Description:**
@@ -152,8 +152,8 @@ Restores the raw memory block from a Base64-encoded string produced by `toBase64
 
 **Signature:** `Integer indexOf(ScriptObject obj)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** O(n) linear scan over used elements via the compare function.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var idx = {obj}.indexOf(myObj);`
 
 **Description:**
@@ -178,8 +178,8 @@ Returns the index of the first element matching `obj` according to the factory's
 
 **Signature:** `Integer insert(ScriptObject obj)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** O(n) linear scan for duplicate detection via indexOf.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var ok = {obj}.insert(myObj);`
 
 **Description:**
@@ -228,8 +228,8 @@ Returns true (1) if the stack has no used elements (position is 0), false (0) ot
 
 **Signature:** `Integer remove(ScriptObject obj)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** O(n) linear scan for element lookup via indexOf.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var ok = {obj}.remove(myObj);`
 
 **Description:**
@@ -279,8 +279,8 @@ Removes the element at the given index using swap-and-pop: the last used element
 
 **Signature:** `undefined set(ScriptObject obj)`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** O(n) linear scan for existence check via indexOf.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `{obj}.set(myObj);`
 
 **Description:**
@@ -327,8 +327,8 @@ Returns the number of used elements in the stack (the current position pointer v
 
 **Signature:** `undefined sort()`
 **Return Type:** `undefined`
-**Call Scope:** warning
-**Call Scope Note:** O(n log n) comparison sort over used elements.
+**Call Scope:** warning.general
+**Call Scope Note:** Sorting takes O(n log n) time based on the number of elements.
 **Minimal Example:** `{obj}.sort();`
 
 **Description:**
@@ -347,8 +347,8 @@ Sorts the used portion of the stack (indices 0 to `size() - 1`) using the factor
 
 **Signature:** `String toBase64()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Base64 encoding creates a new String with heap allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var state = {obj}.toBase64();`
 
 **Description:**

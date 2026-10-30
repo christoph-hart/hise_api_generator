@@ -71,8 +71,8 @@ Removes all automation callbacks that were previously attached via `attachAutoma
 
 **Signature:** `Array createObjectForAutomationValues()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs new DynamicObject and Array on the heap for each automation slot.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var values = {obj}.createObjectForAutomationValues();`
 
 **Description:**
@@ -118,8 +118,8 @@ uph.updateAutomationValues(snapshot, SyncNotification, false);
 
 **Signature:** `JSON createObjectForSaveInPresetComponents()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Exports a ValueTree and converts it to a DynamicObject, involving heap allocations and string operations.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var componentData = {obj}.createObjectForSaveInPresetComponents();`
 
 **Description:**
@@ -176,8 +176,8 @@ Returns the number of seconds elapsed since the last user preset was loaded. The
 
 **Signature:** `Array getStateManagersForTarget(String targetId)`
 **Return Type:** `Array`
-**Call Scope:** init
-**Call Scope Note:** Allocates and returns a new array by iterating the registered state managers. Intended for development-time configuration checks.
+**Call Scope:** init.allocation|engineState
+**Call Scope Note:** Sets up resources or connections. Call it only during onInit.
 **Minimal Example:** `Console.print(trace({obj}.getStateManagersForTarget("External")));`
 
 **Description:**
@@ -267,8 +267,8 @@ Returns true if the preset currently being loaded originates from a DAW state re
 
 **Signature:** `Integer isOldVersion(String version)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Accesses project settings in backend (GlobalSettingManager lookup) and FrontendHandler::getVersionString() in frontend; both involve String construction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var isOld = {obj}.isOldVersion("1.0.0");`
 
 **Description:**
@@ -312,8 +312,8 @@ uph.setPreCallback(function(presetData)
 
 **Signature:** `undefined resetToDefaultUserPreset()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Triggers a full preset load cycle (loadUserPresetFromValueTree) which involves voice killing, thread dispatch, and ValueTree operations.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.resetToDefaultUserPreset();`
 
 **Description:**
@@ -336,8 +336,8 @@ Loads the default user preset as defined in the project settings. The default pr
 
 **Signature:** `undefined runTest()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs extensive String construction, ValueTree export, XML generation, and JSON serialization. Outputs to console via debugToConsole.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.runTest();`
 
 **Description:**
@@ -363,8 +363,8 @@ This is a development-time diagnostic tool. All output goes to the console via `
 
 **Signature:** `Integer sendParameterGesture(Integer automationType, Integer indexWithinType, Integer gestureActive)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls JUCE AudioProcessorParameter::beginChangeGesture/endChangeGesture which notify the DAW host; involves listener dispatch and potential string operations in the host layer.
+**Call Scope:** unsafe.callback|engineState
+**Call Scope Note:** Registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.sendParameterGesture(1, 0, true);`
 
 **Description:**
@@ -397,8 +397,8 @@ Sends a parameter gesture begin/end message to the DAW host for a specific plugi
 
 **Signature:** `Integer setAutomationValue(Integer automationIndex, Double newValue)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** The call path through CustomAutomationData::call is lock-free: sanitizes value, clamps to range, snaps to step, dispatches through connections. No allocations or locks in the core path.
+**Call Scope:** safe.allocation|synchronisation|callback
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `{obj}.setAutomationValue(0, 0.75);`
 
 **Description:**
@@ -849,8 +849,8 @@ uph.setPreCallback(function(presetData)
 
 **Signature:** `undefined setStateManagerProperties(var obj)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Performs file I/O, restores state managers, and may dispatch MIDI, MPE, or macro updates. Call once from initialisation with a static object.
+**Call Scope:** init.fileIO|callback|engineState
+**Call Scope Note:** Restores state-manager properties and may update MIDI, MPE, or macro state. Call it once during onInit with a static object.
 **Minimal Example:** `{obj}.setStateManagerProperties({"SubStates": {"MidiAutomation": "PluginState"}});`
 
 **Description:**
@@ -1051,8 +1051,8 @@ Enables or disables undo support for user preset loading. When enabled, each pre
 
 **Signature:** `undefined updateAutomationValues(var data, var sendMessage, Integer useUndoManager)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap-allocates DynamicObjects for the IndexSorter, Array::sort, and undo action path; calls CustomAutomationData::call which dispatches through connections.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.updateAutomationValues([{"id": "Volume", "value": 0.5}], SyncNotification, false);`
 
 **Description:**
@@ -1116,8 +1116,8 @@ uph.updateAutomationValues(0, SyncNotification, false);
 
 **Signature:** `undefined updateConnectedComponentsFromModuleState()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates all UI components, calls `updateValueFromProcessorConnection()` on each which reads processor attributes and calls `setValue()` -- involves floating-point sanitization and value change notifications.
+**Call Scope:** unsafe.ui|callback|engineState
+**Call Scope Note:** Interacts with the user interface, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.updateConnectedComponentsFromModuleState();`
 
 **Description:**
@@ -1147,8 +1147,8 @@ The processor connection types that are refreshed:
 
 **Signature:** `undefined updateSaveInPresetComponents(JSON obj)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Converts a DynamicObject to a ValueTree, iterates components for type lookup, and calls restoreAllControlsFromPreset which triggers value change notifications and potential UI repaints.
+**Call Scope:** unsafe.ui|callback
+**Call Scope Note:** Interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.updateSaveInPresetComponents(componentData);`
 
 **Description:**

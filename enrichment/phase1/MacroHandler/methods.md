@@ -4,8 +4,8 @@
 
 **Signature:** `Array getMacroDataObject()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates Array and DynamicObject per connection; constructs Strings for processor IDs and parameter names.
+**Call Scope:** unsafe.allocation|engineState
+**Call Scope Note:** Allocates memory, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `var data = {obj}.getMacroDataObject();`
 
 **Description:**
@@ -66,8 +66,8 @@ Enables or disables exclusive mode for macro connections. When exclusive mode is
 
 **Signature:** `undefined setMacroDataFromObject(Array jsonData)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Clears and rebuilds all macro connections. Allocates Strings, modifies processor state, sends connection change notifications.
+**Call Scope:** unsafe.allocation|callback|engineState
+**Call Scope Note:** Allocates memory, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setMacroDataFromObject(macroData);`
 
 **Description:**
@@ -112,8 +112,8 @@ Clears all existing macro connections and rebuilds them from the provided JSON a
 
 **Signature:** `undefined setUpdateCallback(Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates WeakCallbackHolder, increments reference count, and immediately fires the callback synchronously with the full macro data object (which allocates).
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setUpdateCallback(onMacroUpdate);`
 
 **Description:**

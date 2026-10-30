@@ -204,8 +204,8 @@ Sets a contiguous range of slots to the same value. The start index is clamped t
 
 **Signature:** `String getBase64String()`
 **Return Type:** `String`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 
 **Description:**
 Serializes all 128 integer values into a Base64-encoded string. The encoding covers the raw `int[128]` memory (512 bytes), producing a deterministic string that can be stored in user presets, XML, or any text-based storage. Use `restoreFromBase64String()` to decode.
@@ -224,8 +224,8 @@ None.
 
 **Signature:** `void restoreFromBase64String(String base64encodedValues)`
 **Return Type:** `void`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 
 **Description:**
 Restores all 128 values from a Base64-encoded string previously created by `getBase64String()`. The raw `int[128]` memory is overwritten directly. Note: the internal `numValues` counter is **not** recalculated after restoration, so `getNumSetValues()` and `isEmpty()` may return stale values.

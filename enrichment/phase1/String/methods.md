@@ -4,8 +4,8 @@
 
 **Signature:** `String capitalize()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new string content.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var result = {obj}.capitalize();`
 
 **Description:**
@@ -24,8 +24,8 @@ Converts the first letter of each word to uppercase (title case). Splits the str
 
 **Signature:** `String charAt(int position)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new string content via substring extraction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ch = {obj}.charAt(0);`
 
 **Description:**
@@ -46,8 +46,8 @@ Returns the character at the specified position as a single-character string. Re
 
 **Signature:** `int charCodeAt(int position)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var code = {obj}.charCodeAt(0);`
 
 **Description:**
@@ -68,8 +68,8 @@ Returns the Unicode code point (integer) of the character at the specified posit
 
 **Signature:** `String concat(String arg1, ...)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new string content.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var result = {obj}.concat(" world", "!");`
 
 **Description:**
@@ -88,8 +88,8 @@ Appends one or more string arguments to the string and returns the combined resu
 
 **Signature:** `bool contains(String searchString)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var found = {obj}.contains("hello");`
 
 **Description:**
@@ -110,8 +110,8 @@ Returns true if the string contains the specified substring. Case-sensitive.
 
 **Signature:** `String decrypt(String key)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** BlowFish decryption, base64 decoding, and string construction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var plain = {obj}.decrypt("myKey");`
 
 **Description:**
@@ -135,8 +135,8 @@ Decrypts the string using BlowFish with the provided key. Expects the string to 
 
 **Signature:** `String encrypt(String key)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** BlowFish encryption, memory allocation, and base64 encoding.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var encrypted = {obj}.encrypt("myKey");`
 
 **Description:**
@@ -163,8 +163,8 @@ Encrypts the string using BlowFish with the provided key and returns a base64-en
 
 **Signature:** `bool endsWith(String suffix)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var result = {obj}.endsWith(".wav");`
 
 **Description:**
@@ -185,8 +185,8 @@ Returns true if the string ends with the specified suffix. Case-sensitive.
 
 **Signature:** `int getIntValue()`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var num = {obj}.getIntValue();`
 
 **Description:**
@@ -205,8 +205,8 @@ Parses the string as a 64-bit integer from the beginning. Returns 0 if the strin
 
 **Signature:** `int getTrailingIntValue()`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var num = {obj}.getTrailingIntValue();`
 
 **Description:**
@@ -225,8 +225,8 @@ Extracts and returns the integer at the end of the string. Returns 0 if the stri
 
 **Signature:** `int hash()`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var h = {obj}.hash();`
 
 **Description:**
@@ -242,8 +242,8 @@ Returns a 64-bit hash code for the string. Uses juce::String::hashCode64() inter
 
 **Signature:** `bool includes(String searchString)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var found = {obj}.includes("hello");`
 
 **Description:**
@@ -264,8 +264,8 @@ Returns true if the string contains the specified substring. Alias for `contains
 
 **Signature:** `int indexOf(String searchString)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. O(n) search.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var pos = {obj}.indexOf("needle");`
 
 **Description:**
@@ -286,8 +286,8 @@ Returns the zero-based index of the first occurrence of the search string, or -1
 
 **Signature:** `int lastIndexOf(String searchString)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations. O(n) search.
+**Call Scope:** warning.general
+**Call Scope Note:** Performance depends on the amount of data processed. Use it carefully in time-critical code.
 **Minimal Example:** `var pos = {obj}.lastIndexOf("/");`
 
 **Description:**
@@ -308,8 +308,8 @@ Returns the zero-based index of the last occurrence of the search string, or -1 
 
 **Signature:** `var match(String regex)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** std::regex compilation, array allocation, and string construction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var matches = {obj}.match("[0-9]+");`
 
 **Description:**
@@ -333,8 +333,8 @@ Matches the string against a regular expression (std::regex syntax) and returns 
 
 **Signature:** `String replace(String search, String replacement)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new string content.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var result = {obj}.replace("old", "new");`
 
 **Description:**
@@ -359,8 +359,8 @@ Replaces all occurrences of the search string with the replacement string and re
 
 **Signature:** `String replaceAll(String search, String replacement)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new string content.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var result = {obj}.replaceAll("old", "new");`
 
 **Description:**
@@ -382,8 +382,8 @@ Replaces all occurrences of the search string with the replacement string. Alias
 
 **Signature:** `String slice(int start, int end)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new string content via substring extraction.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var part = {obj}.slice(0, 5);`
 
 **Description:**
@@ -405,8 +405,8 @@ Returns a section of the string from start index to end index (exclusive). If en
 
 **Signature:** `Array split(String separator)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Array and string allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var parts = {obj}.split(",");`
 
 **Description:**
@@ -433,8 +433,8 @@ Splits the string by a separator and returns an array of substrings. If the sepa
 
 **Signature:** `Array splitCamelCase()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Array and string allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var parts = {obj}.splitCamelCase();`
 
 **Description:**
@@ -456,8 +456,8 @@ Splits a camelCase or PascalCase string into an array of word tokens at uppercas
 
 **Signature:** `bool startsWith(String prefix)`
 **Return Type:** `Integer`
-**Call Scope:** warning
-**Call Scope Note:** String involvement, atomic ref-count operations.
+**Call Scope:** warning.general
+**Call Scope Note:** String handling adds processing overhead. Use it carefully from the audio thread.
 **Minimal Example:** `var result = {obj}.startsWith("http");`
 
 **Description:**
@@ -478,8 +478,8 @@ Returns true if the string starts with the specified prefix. Case-sensitive.
 
 **Signature:** `String substring(int start, int end)`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new string content.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var part = {obj}.substring(0, 5);`
 
 **Description:**
@@ -501,8 +501,8 @@ Returns a section of the string from start index to end index (exclusive). If en
 
 **Signature:** `String toLowerCase()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new string content.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var lower = {obj}.toLowerCase();`
 
 **Description:**
@@ -521,8 +521,8 @@ Returns the string with all characters converted to lowercase.
 
 **Signature:** `String toUpperCase()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new string content.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var upper = {obj}.toUpperCase();`
 
 **Description:**
@@ -541,8 +541,8 @@ Returns the string with all characters converted to uppercase.
 
 **Signature:** `String trim()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates new string content.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var trimmed = {obj}.trim();`
 
 **Description:**

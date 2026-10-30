@@ -2,8 +2,8 @@
 
 **Signature:** `undefined callWithGET(String subURL, ComplexType parameters, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a PendingCallback object and adds it to the WebThread queue. String construction and reference-counted object management are involved.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Server.callWithGET("users", {"id": 42}, onServerResponse);`
 
 **Description:**
@@ -67,8 +67,8 @@ Server.callWithGET("users", {"id": 42}, onServerResponse);
 
 **Signature:** `undefined callWithPOST(String subURL, ComplexType parameters, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a PendingCallback object and adds it to the WebThread queue. String construction and reference-counted object management are involved.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Server.callWithPOST("login", {"user": "admin", "pass": "1234"}, onLoginResponse);`
 
 **Description:**
@@ -130,8 +130,8 @@ Server.callWithPOST("auth/login", {"username": "admin", "password": "secret"}, o
 
 **Signature:** `undefined cleanFinishedDownloads()`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets an atomic boolean flag only. The actual removal happens asynchronously on the Server Thread.
+**Call Scope:** safe.synchronisation|callback
+**Call Scope Note:** Triggers a lightweight notification without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Server.cleanFinishedDownloads();`
 
 **Description:**
@@ -149,8 +149,8 @@ Signals the Server Thread to remove all finished downloads from the pending down
 
 **Signature:** `ScriptObject downloadFile(String subURL, JSON parameters, ScriptObject targetFile, Function callback)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Allocates a ScriptDownloadObject, acquires a lock on the download queue, and modifies reference-counted arrays.
+**Call Scope:** unsafe.allocation|synchronisation
+**Call Scope Note:** Allocates memory, uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var dl = Server.downloadFile("files/patch.zip", {}, targetFile, onDownloadUpdate);`
 
 **Description:**
@@ -213,8 +213,8 @@ var dl = Server.downloadFile("releases/patch.zip", {}, targetFile, onDownloadPro
 
 **Signature:** `Array getPendingCalls()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates the pending callbacks list and constructs a new Array with heap allocation.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var calls = Server.getPendingCalls();`
 
 **Description:**
@@ -233,8 +233,8 @@ Returns an array of all pending GET and POST request objects currently queued on
 
 **Signature:** `Array getPendingDownloads()`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates the pending downloads list and constructs a new Array with heap allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var downloads = Server.getPendingDownloads();`
 
 **Description:**
@@ -253,8 +253,8 @@ Returns an array of all Download objects currently tracked by the server, includ
 
 **Signature:** `Integer isEmailAddress(String email)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Delegates to JUCE's URL::isProbablyAnEmailAddress, which performs a simple pattern check with no allocations or I/O.
+**Call Scope:** safe.allocation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var valid = Server.isEmailAddress("user@example.com");`
 
 **Description:**
@@ -273,8 +273,8 @@ None.
 
 **Signature:** `Integer isOnline()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Blocks the scripting thread synchronously while attempting HTTP connections. Can block for up to 20 seconds (10s per URL, two URLs tried).
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var online = Server.isOnline();`
 
 **Description:**
@@ -294,8 +294,8 @@ Checks whether the system has internet connectivity by attempting to connect to 
 
 **Signature:** `Integer resendLastCall()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Calls isOnline() internally, which blocks the scripting thread synchronously for up to 20 seconds. Also adds to the pending callbacks array and constructs String objects.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var success = Server.resendLastCall();`
 
 **Description:**
@@ -319,8 +319,8 @@ Re-queues the most recent GET or POST request for processing. First checks inter
 
 **Signature:** `undefined setBaseURL(String url)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Constructs a URL object, stores the start time, and starts the WebThread if not already running. Thread creation involves OS-level allocation.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Server.setBaseURL("https://api.example.com");`
 
 **Description:**
@@ -346,8 +346,8 @@ Sets the base URL for all subsequent server requests (GET, POST, and downloads).
 
 **Signature:** `undefined setEnforceTrailingSlash(Integer shouldAddSlash)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets a plain boolean field on the GlobalServer. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Server.setEnforceTrailingSlash(false);`
 
 **Description:**
@@ -366,8 +366,8 @@ Controls whether POST requests automatically append a trailing slash to the sub-
 
 **Signature:** `undefined setHttpHeader(String additionalHeader)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Assigns a String to the GlobalServer's extraHeader field. String assignment involves atomic ref-count operations and potential memory management.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Server.setHttpHeader("Authorization: Bearer mytoken123");`
 
 **Description:**
@@ -392,8 +392,8 @@ Sets the HTTP header string applied to all subsequent GET, POST, and download re
 
 **Signature:** `undefined setNumAllowedDownloads(Integer maxNumberOfParallelDownloads)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Sets a plain integer field on the WebThread. No allocations, no locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Server.setNumAllowedDownloads(3);`
 
 **Description:**
@@ -413,8 +413,8 @@ Sets the maximum number of downloads that can run in parallel. The default is 1 
 
 **Signature:** `undefined setServerCallback(Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a new WeakCallbackHolder object, which involves heap allocation and reference counting.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Server.setServerCallback(onServerActivity);`
 
 **Description:**
@@ -462,8 +462,8 @@ Server.setServerCallback(onServerActivity);
 
 **Signature:** `undefined setTimeoutMessageString(String timeoutMessage)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Wraps the string in a var and assigns it to an atomic-safe field on the WebThread. The var construction is trivially cheap for strings.
+**Call Scope:** safe.allocation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Server.setTimeoutMessageString("timeout");`
 
 **Description:**

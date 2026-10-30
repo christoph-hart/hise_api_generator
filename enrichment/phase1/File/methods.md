@@ -4,8 +4,8 @@
 
 **Signature:** `bool copy(ScriptObject target)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (file copy operation).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.copy(targetFile);`
 
 **Description:**
@@ -30,8 +30,8 @@ Copies this file to the location specified by the target File object. The target
 
 **Signature:** `bool copyDirectory(ScriptObject target)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs recursive filesystem I/O (directory copy).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.copyDirectory(targetDir);`
 
 **Description:**
@@ -55,8 +55,8 @@ Recursively copies this directory to the target location. The target parameter i
 
 **Signature:** `ScriptObject createDirectory(String directoryName)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (directory creation).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var dir = {obj}.createDirectory("subFolder");`
 
 **Description:**
@@ -81,8 +81,8 @@ Creates a child directory with the given name inside this directory. If the dire
 
 **Signature:** `bool deleteFileOrDirectory()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (deletion).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.deleteFileOrDirectory();`
 
 **Description:**
@@ -105,8 +105,8 @@ Deletes the file or directory at this path WITHOUT any confirmation dialog. For 
 
 **Signature:** `undefined extractZipFile(var targetDirectory, Integer overwriteFiles, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Dispatches to the Sample Loading Thread via killVoicesAndCall. Kills voices and blocks audio while extraction runs.
+**Call Scope:** unsafe.synchronisation|callback|engineState
+**Call Scope Note:** Uses synchronisation and may block, registers or triggers callbacks, changes audio-engine state. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.extractZipFile(targetDir, true, onExtractProgress);`
 
 **Description:**
@@ -176,8 +176,8 @@ zipFile.extractZipFile(targetDir, true, onExtract);
 
 **Signature:** `Integer getBytesFreeOnVolume()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries filesystem volume information (OS I/O call).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var freeBytes = {obj}.getBytesFreeOnVolume();`
 
 **Description:**
@@ -195,8 +195,8 @@ Returns the number of bytes of free disk space on the volume that this file resi
 
 **Signature:** `ScriptObject getChildFile(String childFileName)`
 **Return Type:** `ScriptObject`
-**Call Scope:** safe
-**Call Scope Note:** No I/O -- constructs a path object only. Does not check if the file exists.
+**Call Scope:** safe.allocation
+**Call Scope Note:** Constructs a path in memory without performing file I/O. It does not check whether the file exists.
 **Minimal Example:** `var child = {obj}.getChildFile("data.json");`
 
 **Description:**
@@ -216,8 +216,8 @@ Returns a new File object representing a child path relative to this directory. 
 
 **Signature:** `String getHash()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads entire file contents from disk for hashing (I/O plus CPU-intensive SHA-256 computation).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var hash = {obj}.getHash();`
 
 **Description:**
@@ -238,8 +238,8 @@ Reads the file and computes its SHA-256 hash, returning the result as a lowercas
 
 **Signature:** `ScriptObject getNonExistentSibling()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries the filesystem to check file existence (I/O).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var unique = {obj}.getNonExistentSibling();`
 
 **Description:**
@@ -260,8 +260,8 @@ Returns a new File object representing a sibling path that does not currently ex
 
 **Signature:** `Integer getNumZippedItems()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads the ZIP file from disk to parse its central directory (I/O).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var count = {obj}.getNumZippedItems();`
 
 **Description:**
@@ -281,8 +281,8 @@ Returns the number of entries in this ZIP archive. Creates a new `juce::ZipFile`
 
 **Signature:** `ScriptObject getParentDirectory()`
 **Return Type:** `ScriptObject`
-**Call Scope:** safe
-**Call Scope Note:** No I/O -- constructs a path object only. Does not check if the directory exists.
+**Call Scope:** safe.fileIO|allocation
+**Call Scope Note:** Constructs a parent path in memory without performing file I/O. It does not check whether the directory exists.
 **Minimal Example:** `var parent = {obj}.getParentDirectory();`
 
 **Description:**
@@ -300,8 +300,8 @@ Returns a new File object representing the parent directory of this file or dire
 
 **Signature:** `ScriptObject getRedirectedFolder()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads a link file from disk to resolve the redirect target (I/O).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var resolved = {obj}.getRedirectedFolder();`
 
 **Description:**
@@ -322,8 +322,8 @@ Checks this directory for a HISE link file and returns the redirect target if on
 
 **Signature:** `String getRelativePathFrom(ScriptObject otherFile)`
 **Return Type:** `String`
-**Call Scope:** safe
-**Call Scope Note:** No I/O -- computes relative path from two in-memory path strings.
+**Call Scope:** safe.allocation
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var rel = {obj}.getRelativePathFrom(baseDir);`
 
 **Description:**
@@ -348,8 +348,8 @@ Returns the relative path from the given base directory to this file or director
 
 **Signature:** `Integer getSize()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries filesystem metadata (OS I/O call).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var bytes = {obj}.getSize();`
 
 **Description:**
@@ -367,8 +367,8 @@ Returns the size of the file in bytes. Delegates directly to `juce::File::getSiz
 
 **Signature:** `Integer hasWriteAccess()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries filesystem permissions (OS I/O call).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var writable = {obj}.hasWriteAccess();`
 
 **Description:**
@@ -386,8 +386,8 @@ Returns `true` if the file or directory has write permissions for the current us
 
 **Signature:** `Integer isChildOf(ScriptObject otherFile, Integer checkSubdirectories)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** No I/O -- compares in-memory path strings only.
+**Call Scope:** safe.allocation
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var inside = {obj}.isChildOf(parentDir, true);`
 
 **Description:**
@@ -412,8 +412,8 @@ Checks whether this file is a child of the given directory. When `checkSubdirect
 
 **Signature:** `bool isDirectory()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries the filesystem to check directory status (OS stat call).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var isDir = {obj}.isDirectory();`
 
 **Description:**
@@ -432,8 +432,8 @@ Returns `true` if this path exists on disk and is a directory, `false` otherwise
 
 **Signature:** `bool isFile()`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Queries the filesystem to check file existence (OS stat call).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var exists = {obj}.isFile();`
 
 **Description:**
@@ -452,8 +452,8 @@ Returns `true` if this path exists on disk as a regular file (not a directory), 
 
 **Signature:** `bool isSameFileAs(ScriptObject otherFile)`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** No I/O -- compares in-memory path strings only.
+**Call Scope:** safe.allocation
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var same = {obj}.isSameFileAs(otherFile);`
 
 **Description:**
@@ -478,8 +478,8 @@ Returns `true` if this file and the given File object reference the same path. C
 
 **Signature:** `var loadAsAudioFile()`
 **Return Type:** `NotUndefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads the entire audio file from disk into memory (I/O plus format decoding).
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var audio = {obj}.loadAsAudioFile();`
 
 **Description:**
@@ -522,8 +522,8 @@ Console.print("Samples per channel: " + audio[0].length);
 
 **Signature:** `String loadAsBase64String()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads the entire file from disk into memory (I/O).
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var b64 = {obj}.loadAsBase64String();`
 
 **Description:**
@@ -545,8 +545,8 @@ Reads the file as raw binary data and returns a Base64-encoded string representa
 
 **Signature:** `JSON loadAsMidiFile(int trackIndex)`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads the MIDI file from disk and parses its content (I/O plus MIDI parsing).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var midiData = {obj}.loadAsMidiFile(0);`
 
 **Description:**
@@ -607,8 +607,8 @@ if (isDefined(midiData.TimeSignature))
 
 **Signature:** `var loadAsObject()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads the file from disk and parses JSON (I/O).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var data = {obj}.loadAsObject();`
 
 **Description:**
@@ -631,8 +631,8 @@ Reads the file as a text string and parses it as JSON, returning the resulting o
 
 **Signature:** `String loadAsString()`
 **Return Type:** `String`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads the file from disk (I/O).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var text = {obj}.loadAsString();`
 
 **Description:**
@@ -651,8 +651,8 @@ Reads the entire file content as a text string and returns it. Delegates directl
 
 **Signature:** `JSON loadAudioMetadata()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads the file from disk and creates an AudioFormatReader to extract metadata (I/O).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var meta = {obj}.loadAudioMetadata();`
 
 **Description:**
@@ -708,8 +708,8 @@ if (isDefined(meta))
 
 **Signature:** `var loadEncryptedObject(String key)`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads the file from disk and performs BlowFish decryption plus JSON parsing (I/O).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var data = {obj}.loadEncryptedObject("mySecretKey");`
 
 **Description:**
@@ -738,8 +738,8 @@ If parsing fails after decryption (e.g., wrong key producing garbled output), th
 
 **Signature:** `JSON loadFromXmlFile()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads the file from disk and performs XML parsing plus ValueTree conversion (I/O).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var data = {obj}.loadFromXmlFile();`
 
 **Description:**
@@ -764,8 +764,8 @@ The XML-to-JSON conversion preserves the hierarchical structure of the XML docum
 
 **Signature:** `JSON loadMidiMetadata()`
 **Return Type:** `JSON`
-**Call Scope:** unsafe
-**Call Scope Note:** Reads the MIDI file from disk and parses its header (I/O plus MIDI parsing).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var timeSig = {obj}.loadMidiMetadata();`
 
 **Description:**
@@ -799,8 +799,8 @@ The returned object contains these properties:
 
 **Signature:** `bool move(ScriptObject target)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (file move/rename operation).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.move(targetFile);`
 
 **Description:**
@@ -824,8 +824,8 @@ Moves this file to the location specified by the target File object. The target 
 
 **Signature:** `bool rename(String newName)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (file rename operation).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.rename("newFileName");`
 
 **Description:**
@@ -851,8 +851,8 @@ Renames this file to the given name within the same directory. The original file
 
 **Signature:** `bool setExecutePermission(Integer shouldBeExecutable)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies filesystem permissions (OS I/O call).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.setExecutePermission(true);`
 
 **Description:**
@@ -872,8 +872,8 @@ Sets or clears the execute permission on this file. Delegates directly to `juce:
 
 **Signature:** `undefined setReadOnly(Integer shouldBeReadOnly, Integer applyRecursively)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Modifies filesystem permissions (OS I/O call). May recurse into subdirectories.
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.setReadOnly(true, false);`
 
 **Description:**
@@ -898,8 +898,8 @@ Sets or clears the read-only (write-protected) attribute on this file or directo
 
 **Signature:** `undefined show()`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Dispatches to the message thread via MessageManager::callAsync. Performs OS file-reveal I/O.
+**Call Scope:** unsafe.ui|callback
+**Call Scope Note:** Interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `{obj}.show();`
 
 **Description:**
@@ -918,8 +918,8 @@ Opens a native file explorer window (Explorer on Windows, Finder on macOS) with 
 
 **Signature:** `bool startAsProcess(String parameters)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Launches an external OS process (I/O, potential blocking).
+**Call Scope:** unsafe.synchronisation
+**Call Scope Note:** Uses synchronisation and may block. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.startAsProcess("");`
 
 **Description:**
@@ -944,8 +944,8 @@ Launches this file as an external process with the given command-line parameters
 
 **Signature:** `String toReferenceString(String folderType)`
 **Return Type:** `String`
-**Call Scope:** safe
-**Call Scope Note:** No I/O -- constructs a pool reference string from in-memory path data.
+**Call Scope:** safe.allocation
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ref = {obj}.toReferenceString("AudioFiles");`
 
 **Description:**
@@ -987,8 +987,8 @@ Converts this file's absolute path to a HISE pool reference string relative to t
 
 **Signature:** `String toString(Integer formatType)`
 **Return Type:** `String`
-**Call Scope:** safe
-**Call Scope Note:** No I/O -- extracts path components from the in-memory file path string.
+**Call Scope:** safe.fileIO|allocation|ui
+**Call Scope Note:** Reads interface state without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var name = {obj}.toString(f.Filename);`
 
 **Description:**
@@ -1029,8 +1029,8 @@ Reports a script error for invalid format values with message "Illegal formatTyp
 
 **Signature:** `bool writeAsXmlFile(var jsonData, String tagName)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (file write operation).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.writeAsXmlFile({"key": "value"}, "Settings");`
 
 **Description:**
@@ -1056,8 +1056,8 @@ Converts a JSON object to XML format and writes it to this file. The `tagName` p
 
 **Signature:** `bool writeAudioFile(var audioData, Double sampleRate, Integer bitDepth)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (audio file encoding and writing). May allocate significant memory for buffered paths.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.writeAudioFile(buffer, 44100.0, 24);`
 
 **Description:**
@@ -1125,8 +1125,8 @@ Console.print("Write success: " + ok);
 
 **Signature:** `bool writeEncryptedObject(var jsonData, String key)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (encryption and file write operation).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.writeEncryptedObject({"secret": 42}, "myKey123");`
 
 **Description:**
@@ -1155,8 +1155,8 @@ This uses JUCE's `BlowFish` cipher -- a symmetric block cipher. This is NOT the 
 
 **Signature:** `bool writeMidiFile(var eventList, var metadataObject)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (MIDI file encoding and writing). Also allocates HiseMidiSequence and performs event conversion.
+**Call Scope:** unsafe.fileIO|allocation
+**Call Scope Note:** Performs file or external I/O, allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.writeMidiFile(events, {"Tempo": 120.0, "Nominator": 4, "Denominator": 4});`
 
 **Description:**
@@ -1240,8 +1240,8 @@ Console.print("MIDI write success: " + ok);
 
 **Signature:** `bool writeObject(JSON jsonData)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (JSON serialization and file write operation).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.writeObject({"name": "preset", "value": 42});`
 
 **Description:**
@@ -1263,8 +1263,8 @@ Serializes a JSON value to a formatted text string and writes it to this file. I
 
 **Signature:** `bool writeString(String text)`
 **Return Type:** `Integer`
-**Call Scope:** unsafe
-**Call Scope Note:** Performs filesystem I/O (file write operation).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `var ok = {obj}.writeString("Hello World");`
 
 **Description:**

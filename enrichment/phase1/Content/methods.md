@@ -4,8 +4,8 @@
 
 **Signature:** `undefined addVisualGuide(var guideData, var colour)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates screenshotListeners and may trigger repaint operations.
+**Call Scope:** unsafe.ui|callback
+**Call Scope Note:** Interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Content.addVisualGuide([100, 0], Colours.red);`
 
 **Description:**
@@ -50,8 +50,8 @@ Content.addVisualGuide(0, 0);
 
 **Signature:** `undefined callAfterDelay(int milliSeconds, Function function, var thisObject)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder (heap allocation) and schedules a JUCE Timer callback on the message thread.
+**Call Scope:** unsafe.allocation|ui|callback
+**Call Scope Note:** Allocates memory, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Content.callAfterDelay(500, onDelayedAction);`
 
 **Description:**
@@ -98,8 +98,8 @@ Content.callAfterDelay(200, onDelayedAction);
 
 **Signature:** `ScriptLookAndFeel createLocalLookAndFeel()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap-allocates a ScriptedLookAndFeel object and registers debug info listeners in backend builds.
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var laf = Content.createLocalLookAndFeel();`
 
 **Description:**
@@ -144,8 +144,8 @@ btn.setLocalLookAndFeel(laf);
 
 **Signature:** `MarkdownRenderer createMarkdownRenderer()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap-allocates a MarkdownObject.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var md = Content.createMarkdownRenderer();`
 
 **Description:**
@@ -165,8 +165,8 @@ Creates a MarkdownRenderer object for rendering markdown text in ScriptPanel pai
 
 **Signature:** `Path createPath()`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap-allocates a PathObject.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `var p = Content.createPath();`
 
 **Description:**
@@ -188,8 +188,8 @@ Creates a new Path object for vector drawing. Use Path methods like `startNewSub
 
 **Signature:** `undefined createScreenshot(var area, ScriptObject directory, String name)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Blocking operation -- waits for all screenshot listeners (shaders, etc.) to be ready, involves file I/O.
+**Call Scope:** unsafe.fileIO|synchronisation|ui|callback
+**Call Scope Note:** Performs file or external I/O, uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Content.createScreenshot(myPanel, myDir, "screenshot");`
 
 **Description:**
@@ -214,8 +214,8 @@ Creates a PNG screenshot of a specified area and saves it to a directory. The `a
 
 **Signature:** `ScriptShader createShader(String fileName)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap-allocates a ScriptShader object and registers it as a screenshot listener.
+**Call Scope:** unsafe.allocation|ui|callback
+**Call Scope Note:** Allocates memory, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var shader = Content.createShader("myShader");`
 
 **Description:**
@@ -237,8 +237,8 @@ Creates a ScriptShader object for GLSL-based rendering in ScriptPanels. If `file
 
 **Signature:** `ScriptObject createSVG(String base64Data)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Heap-allocates an SVGObject, decompresses base64/zstd data, and parses XML asynchronously.
+**Call Scope:** unsafe.allocation|synchronisation|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `var svg = Content.createSVG(svgData);`
 
 **Description:**
@@ -262,8 +262,8 @@ Creates an SVG object from base64-encoded, zstd-compressed SVG data. The encoded
 
 **Signature:** `Array getAllComponents(String regex)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Iterates all components and performs regex matching (String operations).
+**Call Scope:** unsafe.ui
+**Call Scope Note:** Interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `var comps = Content.getAllComponents("Knob.*");`
 
 **Description:**
@@ -691,8 +691,8 @@ In exported plugins (USE_FRONTEND), the filename is matched against the embedded
 
 **Signature:** `ScriptComponent getComponent(var componentName)`
 **Return Type:** `ScriptObject`
-**Call Scope:** unsafe
-**Call Scope Note:** Linear search through components array (String comparison per element).
+**Call Scope:** unsafe.ui
+**Call Scope Note:** Interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `var knob = Content.getComponent("MyKnob");`
 
 **Description:**
@@ -718,8 +718,8 @@ Returns a reference to the component with the given name. Performs a linear sear
 
 **Signature:** `String getComponentUnderDrag()`
 **Return Type:** `String`
-**Call Scope:** safe
-**Call Scope Note:** Iterates RebuildListeners (lock-free observer list) and returns a string.
+**Call Scope:** safe.synchronisation|callback
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var id = Content.getComponentUnderDrag();`
 
 **Description:**
@@ -733,8 +733,8 @@ Returns the component ID of the component currently being dragged, by querying r
 
 **Signature:** `String getComponentUnderMouse()`
 **Return Type:** `String`
-**Call Scope:** safe
-**Call Scope Note:** Queries JUCE Desktop for the component under the mouse cursor -- no allocations or locks.
+**Call Scope:** safe.allocation|synchronisation|ui
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var id = Content.getComponentUnderMouse();`
 
 **Description:**
@@ -751,8 +751,8 @@ Returns the JUCE component ID of whatever JUCE Component is currently under the 
 
 **Signature:** `String getCurrentTooltip()`
 **Return Type:** `String`
-**Call Scope:** safe
-**Call Scope Note:** Queries JUCE Desktop for mouse source and TooltipClient interface -- no allocations.
+**Call Scope:** safe.allocation|ui
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var tip = Content.getCurrentTooltip();`
 
 **Description:**
@@ -809,8 +809,8 @@ t.startTimer(100);
 
 **Signature:** `Array getInterfaceSize()`
 **Return Type:** `Array`
-**Call Scope:** safe
-**Call Scope Note:** Returns two integer values from member variables -- no allocations beyond the array construction.
+**Call Scope:** safe.allocation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var size = Content.getInterfaceSize();`
 
 **Description:**
@@ -828,8 +828,8 @@ Returns the current interface dimensions as a `[width, height]` array.
 
 **Signature:** `Array getScreenBounds(Integer getTotalArea)`
 **Return Type:** `Array`
-**Call Scope:** unsafe
-**Call Scope Note:** Acquires MessageManagerLock -- blocks if not on the message thread.
+**Call Scope:** unsafe.synchronisation|ui
+**Call Scope Note:** Uses synchronisation and may block, interacts with the user interface. Avoid calling it from the audio thread.
 **Minimal Example:** `var bounds = Content.getScreenBounds(true);`
 
 **Description:**
@@ -908,8 +908,8 @@ namespace ZoomHandler
 
 **Signature:** `Integer isCtrlDown()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Reads static JUCE ModifierKeys state -- no allocations or locks.
+**Call Scope:** safe.allocation|synchronisation
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var ctrl = Content.isCtrlDown();`
 
 **Description:**
@@ -922,8 +922,8 @@ Returns true (1) if either the Ctrl key (Windows/Linux) or Command key (macOS) i
 
 **Signature:** `Integer isMouseDown()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Reads JUCE Desktop mouse source modifiers -- no allocations or locks.
+**Call Scope:** safe.allocation|synchronisation|ui
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var mouseState = Content.isMouseDown();`
 
 **Description:**
@@ -937,8 +937,8 @@ Returns the current mouse button state: 0 if no button is pressed, 1 if the left
 
 **Signature:** `undefined makeFrontInterface(int width, int height)`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls addToFront(true) which registers this script as the front interface -- must be called during onInit.
+**Call Scope:** init.general
+**Call Scope Note:** Sets up resources or connections. Call it only during onInit.
 **Minimal Example:** `Content.makeFrontInterface(900, 600);`
 
 **Description:**
@@ -964,8 +964,8 @@ Sets the interface dimensions and registers this script processor as the front i
 
 **Signature:** `undefined makeFullScreenInterface()`
 **Return Type:** `undefined`
-**Call Scope:** init
-**Call Scope Note:** Calls addToFront(true) -- must be called during onInit.
+**Call Scope:** init.general
+**Call Scope Note:** Sets up resources or connections. Call it only during onInit.
 **Minimal Example:** `Content.makeFullScreenInterface();`
 
 **Description:**
@@ -978,8 +978,8 @@ Sets the interface dimensions to the device simulator's display resolution and r
 
 **Signature:** `Integer refreshDragImage()`
 **Return Type:** `Integer`
-**Call Scope:** safe
-**Call Scope Note:** Iterates RebuildListeners (lock-free) and triggers repaint via DragAction::Repaint.
+**Call Scope:** safe.synchronisation|ui|callback
+**Call Scope Note:** Uses lightweight state access without blocking. Safe to call from the audio thread.
 **Minimal Example:** `var refreshed = Content.refreshDragImage();`
 
 **Description:**
@@ -992,8 +992,8 @@ Triggers a repaint of the current drag image by notifying RebuildListeners via t
 
 **Signature:** `undefined restoreAllControlsFromPreset(String fileName)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Involves file I/O (reading XML from disk in backend) or ValueTree lookup (in frontend).
+**Call Scope:** unsafe.fileIO
+**Call Scope Note:** Performs file or external I/O. Avoid calling it from the audio thread.
 **Minimal Example:** `Content.restoreAllControlsFromPreset("MyPreset.preset");`
 
 **Description:**
@@ -1016,8 +1016,8 @@ Restores all component values from a saved preset file. Accepts either an absolu
 
 **Signature:** `undefined setContentTooltip(String tooltipText)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Simple string assignment to a member variable.
+**Call Scope:** safe.general
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Content.setContentTooltip("My Plugin v1.0");`
 
 **Description:**
@@ -1036,8 +1036,8 @@ Sets the tooltip text for the entire content area. This tooltip appears when hov
 
 **Signature:** `undefined setHeight(int newHeight)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Simple integer comparison and assignment. The async broadcast is dispatched but does not block.
+**Call Scope:** safe.synchronisation|callback
+**Call Scope Note:** Triggers a lightweight notification without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Content.setHeight(600);`
 
 **Description:**
@@ -1061,8 +1061,8 @@ Sets the interface height in pixels. Only broadcasts a size change if the new va
 
 **Signature:** `undefined setKeyPressCallback(var keyPress, var callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Parses key press description (String operations, KeyPress construction) and modifies the registeredKeyPresses array.
+**Call Scope:** unsafe.allocation
+**Call Scope Note:** Allocates memory. Avoid calling it from the audio thread.
 **Minimal Example:** `Content.setKeyPressCallback("ctrl + s", onSaveKeyPress);`
 
 **Description:**
@@ -1130,8 +1130,8 @@ Content.setKeyPressCallback("shift + f", function()
 
 **Signature:** `undefined setName(String newName)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Simple string assignment to a member variable.
+**Call Scope:** safe.general
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Content.setName("My Plugin");`
 
 **Description:**
@@ -1147,8 +1147,8 @@ Sets the internal name of this Content instance.
 
 **Signature:** `undefined setSuspendTimerCallback(Function suspendFunction)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a WeakCallbackHolder (heap allocation).
+**Call Scope:** unsafe.allocation|callback
+**Call Scope Note:** Allocates memory, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Content.setSuspendTimerCallback(onSuspend);`
 
 **Description:**
@@ -1190,8 +1190,8 @@ Content.setSuspendTimerCallback(onSuspendChanged);
 
 **Signature:** `undefined setUseHighResolutionForPanels(Integer shouldUseDoubleResolution)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Simple boolean assignment to a member variable.
+**Call Scope:** safe.general
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Content.setUseHighResolutionForPanels(true);`
 
 **Description:**
@@ -1239,8 +1239,8 @@ panel.setPaintRoutine(function(g)
 
 **Signature:** `undefined setValuePopupData(JSON jsonData)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Simple var assignment to a member variable.
+**Call Scope:** safe.general
+**Call Scope Note:** Performs lightweight work without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Content.setValuePopupData({"fontName": "Arial", "fontSize": 16.0});`
 
 **Description:**
@@ -1289,8 +1289,8 @@ Content.setValuePopupData({
 
 **Signature:** `undefined setWidth(int newWidth)`
 **Return Type:** `undefined`
-**Call Scope:** safe
-**Call Scope Note:** Simple integer comparison and assignment. The async broadcast is dispatched but does not block.
+**Call Scope:** safe.synchronisation|callback
+**Call Scope Note:** Triggers a lightweight notification without blocking. Safe to call from the audio thread.
 **Minimal Example:** `Content.setWidth(900);`
 
 **Description:**
@@ -1314,8 +1314,8 @@ Sets the interface width in pixels. Only broadcasts a size change if the new val
 
 **Signature:** `undefined showModalTextInput(JSON properties, Function callback)`
 **Return Type:** `undefined`
-**Call Scope:** unsafe
-**Call Scope Note:** Creates a TextInputData object (heap allocation) and broadcasts asynchronously to the message thread.
+**Call Scope:** unsafe.allocation|synchronisation|ui|callback
+**Call Scope Note:** Allocates memory, uses synchronisation and may block, interacts with the user interface, registers or triggers callbacks. Avoid calling it from the audio thread.
 **Minimal Example:** `Content.showModalTextInput({"text": "Enter name"}, onTextInput);`
 
 **Description:**
