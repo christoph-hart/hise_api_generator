@@ -7,7 +7,7 @@
     },
     "setDisplayCallback": {
       "displayFunction": [
-        "CallbackArgCheck.Function(double)"
+        "CallbackArgCheck.Function(displayIndex:double)"
       ]
     },
     "setRange": {
@@ -41,7 +41,7 @@
   "BackgroundTask": {
     "callOnBackgroundThread": {
       "backgroundTaskFunction": [
-        "CallbackArgCheck.Function(BackgroundTask)"
+        "CallbackArgCheck.Function(task:BackgroundTask)"
       ]
     },
     "killVoicesAndCall": {
@@ -51,12 +51,12 @@
     },
     "runProcess": {
       "logFunction": [
-        "CallbackArgCheck.Function(BackgroundTask, bool, var)"
+        "CallbackArgCheck.Function(task:BackgroundTask, isFinished:bool, data:var)"
       ]
     },
     "setFinishCallback": {
       "newFinishCallback": [
-        "CallbackArgCheck.Function(bool, bool)"
+        "CallbackArgCheck.Function(isFinished:bool, wasCancelled:bool)"
       ]
     },
     "setProgress": {
@@ -122,7 +122,7 @@
         "RuntimeIdCheck.ScriptComponent"
       ],
       "stateFunction": [
-        "CallbackArgCheck.Function(String, int)"
+        "CallbackArgCheck.Function(type:String, index:int)"
       ]
     },
     "attachToEqEvents": {
@@ -330,12 +330,12 @@
     },
     "setChildCallback": {
       "newChildCallback": [
-        "CallbackArgCheck.Function(String, bool)"
+        "CallbackArgCheck.Function(childId:String, wasAdded:bool)"
       ]
     },
     "setControlCallback": {
       "controlCallback": [
-        "CallbackArgCheck.Function(var)"
+        "CallbackArgCheck.Function(value:var)"
       ]
     },
     "getChildComponentIndex": {
@@ -547,12 +547,12 @@
     },
     "showModalTextInput": {
       "callback": [
-        "CallbackArgCheck.Function(bool, String)"
+        "CallbackArgCheck.Function(ok:bool, text:String)"
       ]
     },
     "setKeyPressCallback": {
       "callback": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(event:JSON{\"isFocusChange\":\"bool\",\"hasFocus\":\"bool\",\"character\":\"String\",\"specialKey\":\"bool\",\"isWhitespace\":\"bool\",\"isLetter\":\"bool\",\"isDigit\":\"bool\",\"keyCode\":\"int\",\"description\":\"String\",\"shift\":\"bool\",\"cmd\":\"bool\",\"alt\":\"bool\"})"
       ]
     },
     "setSuspendTimerCallback": {
@@ -589,7 +589,7 @@
     },
     "injectAndProbe": {
       "reportCallback": [
-        "CallbackArgCheck.Function(report:object)"
+        "CallbackArgCheck.Function(report:JSON{\"ok\":\"bool\",\"error\":\"String\",\"parent\":\"String\",\"factoryPath\":\"String\",\"delayMs\":\"double\",\"injectIndex\":\"int\",\"probeIndex\":\"int\",\"signalType\":\"String\",\"gain\":\"double\",\"seed\":\"int\",\"recursive\":\"bool\",\"specs\":\"Object\",\"signal\":\"Array\",\"containers\":\"Object\",\"tree\":\"Object\"})"
       ]
     }
   },
@@ -745,7 +745,7 @@
     },
     "playBuffer": {
       "callback": [
-        "CallbackArgCheck.Function(bool, double)"
+        "CallbackArgCheck.Function(isPlaying:bool, position:double)"
       ]
     },
     "renderAudio": {
@@ -753,7 +753,7 @@
         "ObjectType.Array"
       ],
       "finishCallback": [
-        "CallbackArgCheck.Function(status:object)"
+        "CallbackArgCheck.Function(status:JSON{\"channels\":\"Array\",\"finished\":\"bool\",\"progress\":\"double\"})"
       ]
     },
     "setCurrentExpansion": {
@@ -803,7 +803,7 @@
     },
     "showYesNoWindow": {
       "callback": [
-        "CallbackArgCheck.Function(bool)"
+        "CallbackArgCheck.Function(ok:bool)"
       ]
     },
     "sortWithFunction": {
@@ -900,7 +900,7 @@
     },
     "setInstallCallback": {
       "installationCallback": [
-        "CallbackArgCheck.Function(state:object)"
+        "CallbackArgCheck.Function(state:JSON{\"Status\":\"int\",\"Progress\":\"double\",\"TotalProgress\":\"double\",\"SourceFile\":\"File\",\"TargetFolder\":\"File\",\"SampleFolder\":\"File\",\"Expansion\":\"Expansion\"})"
       ]
     }
   },
@@ -912,7 +912,7 @@
     },
     "setMagnitudeFunction": {
       "newMagnitudeFunction": [
-        "CallbackArgCheck.Inline(Buffer, int)"
+        "CallbackArgCheck.Inline(magnitudes:Buffer, offset:int)"
       ]
     },
     "setOverlap": {
@@ -922,7 +922,7 @@
     },
     "setPhaseFunction": {
       "newPhaseFunction": [
-        "CallbackArgCheck.Inline(Buffer, int)"
+        "CallbackArgCheck.Inline(phases:Buffer, offset:int)"
       ]
     },
     "setWindowType": {
@@ -947,7 +947,7 @@
         "ObjectType.File"
       ],
       "callback": [
-        "CallbackArgCheck.Function(object)"
+        "CallbackArgCheck.Function(data:JSON{\"Status\":\"int\",\"Progress\":\"double\",\"TotalBytesWritten\":\"int\",\"Cancel\":\"int\",\"Target\":\"String\",\"CurrentFile\":\"String\",\"Error\":\"String\"})"
       ]
     },
     "getRelativePathFrom": {
@@ -992,22 +992,22 @@
   "FileSystem": {
     "browse": {
       "callback": [
-        "CallbackArgCheck.Function(File)"
+        "CallbackArgCheck.Function(file:File)"
       ]
     },
     "browseForDirectory": {
       "callback": [
-        "CallbackArgCheck.Function(File)"
+        "CallbackArgCheck.Function(directory:File)"
       ]
     },
     "browseForMultipleDirectories": {
       "callback": [
-        "CallbackArgCheck.Function(Array)"
+        "CallbackArgCheck.Function(directories:Array)"
       ]
     },
     "browseForMultipleFiles": {
       "callback": [
-        "CallbackArgCheck.Function(Array)"
+        "CallbackArgCheck.Function(files:Array)"
       ]
     },
     "getFolder": {
@@ -1046,12 +1046,12 @@
     },
     "registerCallback": {
       "callbackFunction": [
-        "CallbackArgCheck.Realtime?synchronous(double)"
+        "CallbackArgCheck.Realtime?synchronous(value:double)"
       ]
     },
     "registerDataCallback": {
       "dataCallbackFunction": [
-        "CallbackArgCheck.Function(var)"
+        "CallbackArgCheck.Function(data:var)"
       ]
     },
     "setValueNormalised": {
@@ -1063,12 +1063,12 @@
   "GlobalRoutingManager": {
     "addOSCCallback": {
       "callback": [
-        "CallbackArgCheck.Function(String, var)"
+        "CallbackArgCheck.Function(subAddress:String, value:var)"
       ]
     },
     "connectToOSC": {
       "errorFunction": [
-        "CallbackArgCheck.Function(String)"
+        "CallbackArgCheck.Function(errorMessage:String)"
       ]
     },
     "getEventData": {
@@ -1228,7 +1228,7 @@
     },
     "processCustom": {
       "processCallback": [
-        "CallbackArgCheck.Function(object)"
+        "CallbackArgCheck.Function(data:JSON{\"channelIndex\":\"int\",\"partialIndex\":\"int\",\"sampleRate\":\"double\",\"rootFrequency\":\"double\",\"time\":\"double\",\"frequency\":\"double\",\"phase\":\"double\",\"gain\":\"double\",\"bandwidth\":\"double\"})"
       ]
     }
   },
@@ -1512,12 +1512,12 @@
     },
     "setPlaybackCallback": {
       "playbackCallback": [
-        "CallbackArgCheck.Realtime?synchronous(int, int)"
+        "CallbackArgCheck.Realtime?synchronous(timestamp:int, playState:int)"
       ]
     },
     "setRecordEventCallback": {
       "recordEventCallback": [
-        "CallbackArgCheck.Realtime(MessageHolder)"
+        "CallbackArgCheck.Realtime(event:MessageHolder)"
       ]
     },
     "setTimeSignature": {
@@ -1910,7 +1910,7 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptAudioWaveform, var)"
+        "CallbackArgCheck.Inline(component:ScriptAudioWaveform, value:var)"
       ]
     },
     "setDefaultFolder": {
@@ -1930,7 +1930,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -1965,7 +1965,7 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptButton, var)"
+        "CallbackArgCheck.InlineWarn(component:ScriptButton, value:var)"
       ]
     },
     "setPosition": {
@@ -2004,7 +2004,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2039,7 +2039,7 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptComboBox, var)"
+        "CallbackArgCheck.Inline(component:ScriptComboBox, value:var)"
       ]
     },
     "setPosition": {
@@ -2078,7 +2078,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2100,7 +2100,7 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptDynamicContainer, var)"
+        "CallbackArgCheck.Inline(component:ScriptDynamicContainer, value:var)"
       ]
     },
     "setPosition": {
@@ -2134,7 +2134,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2164,7 +2164,7 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptedViewport, var)"
+        "CallbackArgCheck.Inline(component:ScriptedViewport, value:var)"
       ]
     },
     "setEventTypesForValueCallback": {
@@ -2203,7 +2203,7 @@
     },
     "setTableSortFunction": {
       "sortFunction": [
-        "CallbackArgCheck.Function(var, var)"
+        "CallbackArgCheck.Function(a:var, b:var)"
       ]
     },
     "setTableCallback": {
@@ -2213,7 +2213,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2277,7 +2277,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2307,7 +2307,7 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptImage, var)"
+        "CallbackArgCheck.Inline(component:ScriptImage, value:var)"
       ]
     },
     "setPosition": {
@@ -2341,7 +2341,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2376,7 +2376,7 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptLabel, var)"
+        "CallbackArgCheck.Inline(component:ScriptLabel, value:var)"
       ]
     },
     "setPosition": {
@@ -2410,7 +2410,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2422,7 +2422,7 @@
     },
     "setConnectionCallback": {
       "updateFunction": [
-        "CallbackArgCheck.Function(String, String, bool)"
+        "CallbackArgCheck.Function(sourceId:String, targetId:String, wasAdded:bool)"
       ]
     },
     "setConnectionProperty": {
@@ -2432,17 +2432,17 @@
     },
     "setDragCallback": {
       "newDragCallback": [
-        "CallbackArgCheck.Function(String, String, String)"
+        "CallbackArgCheck.Function(sourceId:String, targetId:String, action:String)"
       ]
     },
     "setEditCallback": {
       "editFunction": [
-        "CallbackArgCheck.Function(int, String)"
+        "CallbackArgCheck.Function(menuIndex:int, targetId:String)"
       ]
     },
     "setSourceSelectionCallback": {
       "newCallback": [
-        "CallbackArgCheck.Function(String)"
+        "CallbackArgCheck.Function(sourceName:String)"
       ]
     }
   },
@@ -2477,12 +2477,12 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptPanel, var)"
+        "CallbackArgCheck.Inline(component:ScriptPanel, value:var)"
       ]
     },
     "setFileDropCallback": {
       "dropFunction": [
-        "CallbackArgCheck.Inline(object)"
+        "CallbackArgCheck.Inline(dropInfo:JSON{\"x\":\"double\",\"y\":\"double\",\"hover\":\"bool\",\"drop\":\"bool\",\"fileName\":\"var\"})"
       ]
     },
     "setImage": {
@@ -2495,12 +2495,12 @@
     },
     "setLoadingCallback": {
       "loadingFunction": [
-        "CallbackArgCheck.Inline(bool)"
+        "CallbackArgCheck.Inline(isPreloading:bool)"
       ]
     },
     "setMouseCallback": {
       "mouseFunction": [
-        "CallbackArgCheck.Function(MetaObjects::event)"
+        "CallbackArgCheck.Function(event:MetaObjects::event)"
       ]
     },
     "setMouseCursor": {
@@ -2554,7 +2554,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2583,7 +2583,7 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptSlider, double)"
+        "CallbackArgCheck.Inline(component:ScriptSlider, value:double)"
       ]
     },
     "setMode": {
@@ -2612,7 +2612,7 @@
     },
     "setValuePopupFunction": {
       "newFunction": [
-        "CallbackArgCheck.Function(double)"
+        "CallbackArgCheck.Function(value:double)"
       ]
     },
     "setLocalLookAndFeel": {
@@ -2627,7 +2627,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2654,7 +2654,7 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptSliderPack, var)"
+        "CallbackArgCheck.Inline(component:ScriptSliderPack, value:var)"
       ]
     },
     "setPosition": {
@@ -2683,7 +2683,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2721,7 +2721,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2736,7 +2736,7 @@
     },
     "bindCallback": {
       "functionToCall": [
-        "CallbackArgCheck.Function(var)"
+        "CallbackArgCheck.Function(args:var)"
       ]
     },
     "fadeComponent": {
@@ -2761,7 +2761,7 @@
     },
     "setControlCallback": {
       "controlFunction": [
-        "CallbackArgCheck.Inline(ScriptWebView, var)"
+        "CallbackArgCheck.Inline(component:ScriptWebView, value:var)"
       ]
     },
     "setIndexFile": {
@@ -2790,7 +2790,7 @@
     },
     "setWebSocketCallback": {
       "callbackFunction": [
-        "CallbackArgCheck.Function(var)"
+        "CallbackArgCheck.Function(message:var)"
       ]
     },
     "setZLevel": {
@@ -2805,7 +2805,7 @@
     },
     "setKeyPressCallback": {
       "keyboardFunction": [
-        "CallbackArgCheck.Function(event:object)"
+        "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
     }
   },
@@ -2818,7 +2818,7 @@
         "ObjectType.JSON"
       ],
       "callback": [
-        "CallbackArgCheck.Function(int, var)",
+        "CallbackArgCheck.Function(status:int, response:var)",
         "MethodTouched.setBaseURL"
       ]
     },
@@ -2830,7 +2830,7 @@
         "ObjectType.JSON"
       ],
       "callback": [
-        "CallbackArgCheck.Function(int, var)",
+        "CallbackArgCheck.Function(status:int, response:var)",
         "MethodTouched.setBaseURL"
       ]
     },
@@ -2853,7 +2853,7 @@
     },
     "setServerCallback": {
       "callback": [
-        "CallbackArgCheck.Function(bool)"
+        "CallbackArgCheck.Function(isActive:bool)"
       ]
     }
   },
@@ -2887,12 +2887,12 @@
   "SliderPackData": {
     "setContentCallback": {
       "contentFunction": [
-        "CallbackArgCheck.Function(int)"
+        "CallbackArgCheck.Function(sliderIndex:int)"
       ]
     },
     "setDisplayCallback": {
       "displayFunction": [
-        "CallbackArgCheck.Function(float)"
+        "CallbackArgCheck.Function(displayIndex:float)"
       ]
     },
     "setNumSliders": {
@@ -3121,12 +3121,12 @@
     },
     "setContentCallback": {
       "contentFunction": [
-        "CallbackArgCheck.Function(int)"
+        "CallbackArgCheck.Function(pointIndex:int)"
       ]
     },
     "setDisplayCallback": {
       "displayFunction": [
-        "CallbackArgCheck.Function(double)"
+        "CallbackArgCheck.Function(position:double)"
       ]
     },
     "setTablePoint": {
@@ -3198,7 +3198,7 @@
         "RangeCheck.{\"min\":10,\"max\":10000,\"inclusive\":true}"
       ],
       "finishCallback": [
-        "CallbackArgCheck.Function(String)"
+        "CallbackArgCheck.Function(base64Data:String)"
       ]
     }
   },
@@ -3232,32 +3232,32 @@
     },
     "setOnBeatChange": {
       "f": [
-        "CallbackArgCheck.Realtime?sync(int, bool)"
+        "CallbackArgCheck.Realtime?sync(beatIndex:int, isNewBar:bool)"
       ]
     },
     "setOnBypass": {
       "f": [
-        "CallbackArgCheck.Function(bool)"
+        "CallbackArgCheck.Function(isBypassed:bool)"
       ]
     },
     "setOnGridChange": {
       "f": [
-        "CallbackArgCheck.Realtime?sync(int, int, bool)"
+        "CallbackArgCheck.Realtime?sync(gridIndex:int, timestamp:int, firstGridInPlayback:bool)"
       ]
     },
     "setOnSignatureChange": {
       "f": [
-        "CallbackArgCheck.Realtime?sync(int, int)"
+        "CallbackArgCheck.Realtime?sync(nominator:int, denominator:int)"
       ]
     },
     "setOnTempoChange": {
       "f": [
-        "CallbackArgCheck.Realtime?sync(double)"
+        "CallbackArgCheck.Realtime?sync(newTempo:double)"
       ]
     },
     "setOnTransportChange": {
       "f": [
-        "CallbackArgCheck.Realtime?sync(bool)"
+        "CallbackArgCheck.Realtime?sync(isPlaying:bool)"
       ]
     },
     "setSyncMode": {
@@ -3279,19 +3279,19 @@
   "Unlocker": {
     "checkMuseHub": {
       "resultCallback": [
-        "CallbackArgCheck.Function(bool)"
+        "CallbackArgCheck.Function(ok:bool)"
       ]
     },
     "setProductCheckFunction": {
       "checkFunction": [
-        "CallbackArgCheck.Function(String)"
+        "CallbackArgCheck.Function(returnedIDFromServer:String)"
       ]
     }
   },
   "UserPresetHandler": {
     "attachAutomationCallback": {
       "updateCallback": [
-        "CallbackArgCheck.Function(int, double)"
+        "CallbackArgCheck.Function(automationIndex:int, newValue:double)"
       ]
     },
     "setCustomAutomation": {
@@ -3301,7 +3301,7 @@
     },
     "setParameterGestureCallback": {
       "callbackFunction": [
-        "CallbackArgCheck.Function(int, int, bool)"
+        "CallbackArgCheck.Function(automationType:int, slotIndex:int, startGesture:bool)"
       ]
     },
     "setPluginParameterGroupNames": {
@@ -3311,30 +3311,30 @@
     },
     "setPluginParameterSortFunction": {
       "customSortFunction": [
-        "CallbackArgCheck.Function(object, object)"
+        "CallbackArgCheck.Function(a:object, b:object)"
       ]
     },
     "setPostCallback": {
       "presetPostCallback": [
-        "CallbackArgCheck.Function(File)"
+        "CallbackArgCheck.Function(presetFile:File)"
       ]
     },
     "setPostSaveCallback": {
       "presetPostSaveCallback": [
-        "CallbackArgCheck.Function(File)"
+        "CallbackArgCheck.Function(presetFile:File)"
       ]
     },
     "setPreCallback": {
       "presetPreCallback": [
-        "CallbackArgCheck.Function(var)"
+        "CallbackArgCheck.Function(presetData:var)"
       ]
     },
     "setUseCustomUserPresetModel": {
       "loadCallback": [
-        "CallbackArgCheck.Function(var)"
+        "CallbackArgCheck.Function(data:var)"
       ],
       "saveCallback": [
-        "CallbackArgCheck.Function(String)"
+        "CallbackArgCheck.Function(data:String)"
       ]
     },
     "updateAutomationValues": {
@@ -3387,7 +3387,7 @@
   "Array": {
     "map": {
       "callback": [
-        "CallbackArgCheck.Function(var, int?, Array?)"
+        "CallbackArgCheck.Function(element:var, index:int?, array:Array?)"
       ]
     },
     "every": {
@@ -3433,7 +3433,7 @@
         "Conditional.functionName"
       ],
       "paintFunction": [
-        "CallbackArgCheck.Function(Graphics, obj)"
+        "CallbackArgCheck.Function(g:Graphics, obj:obj)"
       ]
     }
   },

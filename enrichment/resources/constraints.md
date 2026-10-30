@@ -130,6 +130,7 @@ The available realtime modes are:
 - `Function`: callback/function required; use only when the arity is known.
 - `Inline`: callback must be an inline function.
 - `Realtime`: callback must be realtime-capable.
+- `InlineWarn`: callback must be an inline function but unsafe function calls are demoted to warnings. This is used by control callbacks
 
 #### Conditional realtime restrictions
 
