@@ -886,7 +886,7 @@
         "ObjectType.File"
       ],
       "callback": [
-        "CallbackArgCheck.Function(Object)"
+        "CallbackArgCheck.Function(object)"
       ]
     },
     "getRelativePathFrom": {
@@ -1045,6 +1045,16 @@
     "drawAlignedTextShadow": {
       "shadowData": [
         "ObjectType.JSON"
+      ],
+      "alignment": [
+        "GraphicsCheck.ValidJustification"
+      ],
+      "text": [
+        "GraphicsCheck.FontSet",
+        "GraphicsCheck.ColourSet"
+      ],
+      "area": [
+        "GraphicsCheck.Area"
       ]
     },
     "drawDropShadow": {
@@ -1125,6 +1135,18 @@
       "path": [
         "ObjectType.Path"
       ]
+    },
+    "drawAlignedText": {
+      "area": [
+        "GraphicsCheck.Area"
+      ],
+      "text": [
+        "GraphicsCheck.ColourSet",
+        "GraphicsCheck.FontSet"
+      ],
+      "alignment": [
+        "GraphicsCheck.ValidJustification"
+      ]
     }
   },
   "LorisManager": {
@@ -1145,7 +1167,7 @@
     },
     "processCustom": {
       "processCallback": [
-        "CallbackArgCheck.Function(Object)"
+        "CallbackArgCheck.Function(object)"
       ]
     }
   },
@@ -2078,8 +2100,7 @@
         "ObjectType.ScriptLookAndFeel"
       ]
     },
-    "setTableSortFunction":
-    {
+    "setTableSortFunction": {
       "sortFunction": [
         "CallbackArgCheck.Function(var, var)"
       ]
@@ -2335,7 +2356,7 @@
     },
     "setFileDropCallback": {
       "dropFunction": [
-        "CallbackArgCheck.Inline(Object)"
+        "CallbackArgCheck.Inline(object)"
       ]
     },
     "setImage": {
@@ -2363,7 +2384,7 @@
     },
     "setPaintRoutine": {
       "paintFunction": [
-        "CallbackArgCheck.Function(Graphics)"
+        "CallbackArgCheck.Function(g:Graphics)"
       ]
     },
     "setPosition": {
@@ -3023,7 +3044,7 @@
     },
     "setTimerCallback": {
       "callbackFunction": [
-        "CallbackArgCheck.Function()" 
+        "CallbackArgCheck.Function()"
       ]
     }
   },
@@ -3124,7 +3145,7 @@
     },
     "setPluginParameterSortFunction": {
       "customSortFunction": [
-        "CallbackArgCheck.Function(Object, Object)"
+        "CallbackArgCheck.Function(object, object)"
       ]
     },
     "setPostCallback": {
@@ -3189,6 +3210,24 @@
     "storeEvent": {
       "holder": [
         "ObjectType.MessageHolder"
+      ]
+    }
+  },
+  "Array": {
+    "map": {
+      "callback": [
+        "CallbackArgCheck.Function(var, int?, Array?)"
+      ]
+    }
+  },
+  "ScriptLookAndFeel": {
+    "registerFunction": {
+      "functionName": [
+        "ObjectType.String",
+        "Conditional.functionName"
+      ],
+      "paintFunction": [
+        "CallbackArgCheck.Function(Graphics, obj)"
       ]
     }
   }
