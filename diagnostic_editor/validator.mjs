@@ -1,28 +1,89 @@
 const severityPattern = '(error|warning|info|hint)';
 const primitiveCallbackTypes = new Set([
   'Integer', 'Double', 'undefined', 'void', 'var', 'JSON', 'ScriptObject',
-  'NotUndefined', 'bool', 'Object', 'Number', 'AudioData', 'int', 'double', 'float', 'obj', 'event'
+  'NotUndefined', 'bool', 'Object', 'object', 'Number', 'AudioData', 'int', 'double', 'float', 'obj', 'event'
 ]);
 
 function issue(path, message, severity = 'error') {
   return { path, message, severity };
 }
 
+function splitCallbackArguments(signature) {
+  const argumentsList = [];
+  let start = 0;
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+
+  for (let index = 0; index < signature.length; index += 1) {
+    const character = signature[index];
+
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === quote) quote = null;
+      continue;
+    }
+
+    if (character === '"' || character === "'") {
+      quote = character;
+      continue;
+    }
+
+    if (character === '{' || character === '[' || character === '(') depth += 1;
+    else if (character === '}' || character === ']' || character === ')') depth -= 1;
+    else if (character === ',' && depth === 0) {
+      argumentsList.push(signature.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+
+  argumentsList.push(signature.slice(start).trim());
+  return argumentsList;
+}
+
+function parseCallbackArgument(argument) {
+  let separator = -1;
+  for (let index = 0; index < argument.length; index += 1) {
+    if (argument[index] !== ':' || argument[index - 1] === ':' || argument[index + 1] === ':') continue;
+    separator = index;
+    break;
+  }
+
+  if (separator < 0) return { name: null, type: argument.trim() };
+
+  return {
+    name: argument.slice(0, separator).trim(),
+    type: argument.slice(separator + 1).trim()
+  };
+}
+
 function validateCallbackTypes(signature, path, apiReference) {
-  if (!signature || signature.startsWith('JSON{')) return [];
+  if (!signature) return [];
 
   const allowedTypes = new Set([
     ...Object.keys(apiReference.classes || {}),
     ...primitiveCallbackTypes
   ]);
-  const types = signature.split(',').map((type) => type.trim()).filter(Boolean);
   const issues = [];
 
-  for (const type of types) {
-    const baseType = type.endsWith('?') ? type.slice(0, -1) : type;
-    if (baseType.startsWith('MetaObjects::')) continue;
-    if (!allowedTypes.has(baseType)) {
-      issues.push(issue(path, `Unknown callback type: ${baseType}.`));
+  for (const argument of splitCallbackArguments(signature)) {
+    const { name, type } = parseCallbackArgument(argument);
+    if (name !== null && !name) {
+      issues.push(issue(path, 'A callback parameter ID must not be empty.'));
+      continue;
+    }
+
+    if (!type) {
+      issues.push(issue(path, 'A callback parameter type must not be empty.'));
+      continue;
+    }
+
+    const typeWithoutOptional = type.endsWith('?') ? type.slice(0, -1) : type;
+    const schemaType = typeWithoutOptional.startsWith('JSON{') ? 'JSON' : typeWithoutOptional;
+    if (schemaType.startsWith('MetaObjects::')) continue;
+    if (!allowedTypes.has(schemaType)) {
+      issues.push(issue(path, `Unknown callback type: ${schemaType}.`));
     }
   }
 
@@ -95,9 +156,10 @@ function validateCheck(check, path, apiReference) {
     if (signatureStart >= 0 && signatureEnd > signatureStart) {
       const signature = base.slice(signatureStart + 1, signatureEnd).trim();
       issues.push(...validateCallbackTypes(signature, path, apiReference));
-      const types = signature ? signature.split(',').map((type) => type.trim()) : [];
+      const argumentsList = signature ? splitCallbackArguments(signature) : [];
       let optionalSeen = false;
-      for (const type of types) {
+      for (const argument of argumentsList) {
+        const { type } = parseCallbackArgument(argument);
         const isOptional = type.endsWith('?');
         if (isOptional) optionalSeen = true;
         else if (optionalSeen) {

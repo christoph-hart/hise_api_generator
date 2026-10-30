@@ -93,24 +93,14 @@ RangeCheck.{"min":0,"max":"$CUSTOM.getNumAttributes() - 1$","inclusive":true}
 
 ### Callback checks
 
-Use `CallbackArgCheck` when a parameter receives a callback. The basic form records arity and callback requirements:
+Use `CallbackArgCheck` when a parameter receives a callback. The callback's argument types need to be specified exactly, use the `name:Type` syntax to specify the parameter Id (used by the autocomplete system) and type (used by the parser to specify the type for the parameter to enable parsing without a function call site):
 
 ```text
-CallbackArgCheck.2.Inline
-CallbackArgCheck.3.Realtime
-CallbackArgCheck.1.Function
+CallbackArgCheck.Function(g:Graphics)
+CallbackArgCheck.Inline(component:ScriptSlider, value:double)
 ```
 
-When the callback's argument types are known, use the typed form:
-
-```text
-CallbackArgCheck.Function(Graphics)
-CallbackArgCheck.Inline(ScriptSlider, double)
-```
-
-The typed form contains the callback mode followed by the callback argument types in order. Separate multiple callback argument types with commas. It is preferred when the C++ source or established API semantics provide the types. `ScriptPanel.setPaintRoutine` always receives a `Graphics` object, while `ScriptSlider.setControlCallback` receives `(ScriptSlider, double)` even though the original constraint only states the callback arity.
-
-Callback argument types may be scripting object names from the API reference or one of these built-in values:
+The type ID must be a valid type ID that can be resolved by `hise::VarTypeChecker::getTypeFromString()`: this can be scripting object names from the API reference or one of these built-in values:
 
 ```text
 Integer, Double, undefined, void, var, JSON, ScriptObject,
@@ -120,12 +110,12 @@ NotUndefined, bool, Object, Number, AudioData, int, double, float, obj, event
 A callback argument type may have a trailing `?` to mark it as optional:
 
 ```text
-CallbackArgCheck.Function(String, int?)
-CallbackArgCheck.Inline(ScriptPanel, var?)
-CallbackArgCheck.Realtime?sync(int, int?)
+CallbackArgCheck.Function(searchString:String, stopIndex:int?)
+CallbackArgCheck.Inline(component:ScriptPanel, value:var?)
+CallbackArgCheck.Realtime?sync(isSynchronous:int, beatIndex:int?)
 ```
 
-Optional callback arguments must come after all required arguments. The example with `String, int?` accepts callbacks with either one or two declared parameters. The `?` in `int?` is distinct from the conditional realtime `?argumentId` modifier, which appears before the argument list.
+Optional callback arguments must come after all required arguments. The example with `searchString:String, stopIndex:int?` accepts callbacks with either one or two declared parameters. The `?` in `stopIndex:int?` is distinct from the conditional realtime `?argumentId` modifier, which appears before the argument list.
 
 If a callback argument has the generic `Object` type, you can override it with a custom diagnostic type using this syntax:
 
@@ -171,18 +161,18 @@ th.setOnTempoChange(AsyncNotification, function(isPlaying)
 
 #### Predefined JSON arguments
 
-If a callback expects a JSON object with a predefined structure, you can give the check argument a type hint. This creates a diagnostic object that verifies `Object.property` accesses against the given structure. Use this syntax:
+If a callback expects a JSON object with a predefined structure, you can give the check argument a type hint by appending a valid JSON property schema after the parameter definition. This creates a diagnostic object that verifies `Object.property` accesses against the given structure. The supplied JSON scheme should define existing properties as well as their Type ID:
 
 ```text
-CallbackArgCheck.Function(JSON{"Type":"String","rowIndex":"int","columnId":"String","value":"var"})
+CallbackArgCheck.Function(callbackObj:JSON{"Type":"String","rowIndex":"int","columnId":"String","value":"var"})    
 ```
 
 With this information, the shadow parser can detect errors like this:
 
 ```javascript
-x.setCallback(function(obj)
+x.setCallback(function(callbackObj)
 {
-	Console.print(obj.columnID); // wrong: parameter object has `columnId` property
+	Console.print(callbackObj.columnID); // wrong: parameter object has `columnId` property
 });
 ```
 
@@ -211,8 +201,6 @@ ObjectType.File
 ObjectType.JSON
 ObjectType.Array
 ```
-
-Do not attempt to validate the types of dynamically resolved array elements at parser stage. A constraint that requires an array may still produce `ObjectType.Array` even when its element-level requirements are skipped.
 
 ### String validators
 

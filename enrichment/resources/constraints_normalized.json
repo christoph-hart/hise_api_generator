@@ -2107,7 +2107,7 @@
     },
     "setTableCallback": {
       "callbackFunction": [
-        "CallbackArgCheck.Function(JSON{\"Type\":\"String\",\"rowIndex\":\"int\",\"columnId\":\"String\",\"value\":\"var\"})"
+        "CallbackArgCheck.Function(obj:JSON{\"Type\":\"String\",\"rowIndex\":\"int\",\"columnId\":\"String\",\"value\":\"var\"})"
       ]
     }
   },
