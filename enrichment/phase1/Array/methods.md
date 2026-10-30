@@ -315,6 +315,7 @@ None.
 ## isArray
 
 **Signature:** `Integer isArray(var value)`
+**Static:** true
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `Array.isArray(someVar);`

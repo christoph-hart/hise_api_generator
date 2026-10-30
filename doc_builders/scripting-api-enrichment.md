@@ -217,6 +217,7 @@ tools/api generator/
           "signature": "returnType methodName(Type1 param1, Type2 param2)",
           "returnType": "Integer|Double|Number|String|bool|Array|JSON|ScriptObject|Object|undefined",
           "description": "What this method does",
+          "isStatic": false,
           "parameters": [
             {
               "name": "param1",
@@ -292,6 +293,7 @@ The class `description` object provides three tiers of detail, allowing the MCP 
 | `signature` | String | **Required** | Full signature with types: `returnType methodName(Type1 param1, Type2 param2)` |
 | `returnType` | String | **Required** | Return type using the VarTypes vocabulary. `undefined` for methods that return nothing. |
 | `description` | String | **Required** | What this method does. |
+| `isStatic` | Boolean | **Required** | `true` when the method is called on the API class/namespace, not on an instance. |
 | `parameters` | Array | **Required** | Array of parameter objects (see below). |
 | `callScope` | String\|null | **Required** | Where this method can be called. One of: `"safe"` (anywhere, including audio thread), `"warning"` (audio thread OK with caveats -- see `callScopeNote`), `"unsafe"` (runtime only, not audio thread), `"init"` (onInit only -- runtime call throws script error), `null` (unknown -- treat as unsafe). |
 | `callScopeNote` | String\|null | Optional | Explanation for `"warning"` tier or other non-obvious classification. Most important for `"warning"` methods where it provides concrete guidance. `null` when the classification is self-evident. |

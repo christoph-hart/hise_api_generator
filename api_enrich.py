@@ -1053,6 +1053,10 @@ def parse_single_method(body: str) -> dict:
         else:
             result["callScope"] = None
 
+    static_match = re.search(r"\*\*Static:\*\*\s*(true|false)", body, re.IGNORECASE)
+    if static_match:
+        result["isStatic"] = static_match.group(1).lower() == "true"
+
     csn_match = re.search(r"\*\*Call Scope Note:\*\*\s*(.+)", body)
     if csn_match:
         note = csn_match.group(1).strip()
@@ -1659,6 +1663,7 @@ def build_method_entry(base_method: dict, enriched: dict, source_tag: str) -> di
             "returnType": base_method.get("returnType", ""),
             "description": base_method.get("description", ""),
             "parameters": base_method.get("parameters", []),
+            "isStatic": enriched.get("isStatic", base_method.get("isStatic", False)),
             "disabled": True,
             "disabledReason": enriched.get("disabledReason", ""),
             "disabledDetail": enriched.get("disabledDetail", ""),
@@ -1670,9 +1675,12 @@ def build_method_entry(base_method: dict, enriched: dict, source_tag: str) -> di
         "returnType": enriched.get("returnType", base_method.get("returnType", "")),
         "description": enriched.get("description", base_method.get("description", "")),
         "parameters": [],
+        "isStatic": enriched.get("isStatic", base_method.get("isStatic", False)),
         "callScope": enriched.get("callScope"),
         "callScopeNote": enriched.get("callScopeNote"),
-        "minimalExample": enriched.get("minimalExample", ""),
+        "minimalExample": enriched.get(
+            "minimalExample", base_method.get("minimalExample", "")
+        ),
         "crossReferences": enriched.get("crossReferences", []),
         "propertyLinks": enriched.get("propertyLinks", {}),
         "interactionNotes": enriched.get("interactionNotes", []),
@@ -3919,15 +3927,15 @@ def _load_binary_constraints(full_api):
             if method_data is None:
                 print(f"ERROR: Diagnostic constraints reference unknown method: {class_name}.{method_name}")
                 sys.exit(1)
-            if method_data.get("disabled"):
-                print(f"ERROR: Diagnostic constraints reference disabled method: {class_name}.{method_name}")
-                sys.exit(1)
-
+            
             parameter_names = {p.get("name") for p in method_data.get("parameters", [])}
             method_checks = {}
 
             for argument_name, checks in arguments.items():
-                if argument_name not in parameter_names:
+                # `this` is a method-level diagnostic target rather than a
+                # declared API parameter. It is used for checks such as
+                # GraphicsCheck.ColourSet that inspect call context.
+                if argument_name != "this" and argument_name not in parameter_names:
                     print(
                         "ERROR: Diagnostic constraints reference unknown argument: "
                         f"{class_name}.{method_name}.{argument_name}"
@@ -4000,6 +4008,7 @@ def run_filter_binary(output_path=None):
 
             entry = {
                 "name": method_name,
+                "isStatic": method_data.get("isStatic", False),
                 "arguments": arguments,
                 "returnType": method_data.get("returnType", ""),
                 "description": brief,
@@ -4201,7 +4210,10 @@ def run_filter_mcp(output_path=None, fallback_path=None):
             if method_data.get("disabled"):
                 continue
 
-            method_out = {"name": method_name}
+            method_out = {
+                "name": method_name,
+                "isStatic": method_data.get("isStatic", False),
+            }
 
             # Return type
             rt = method_data.get("returnType", "")

@@ -3,6 +3,7 @@
 ## getSystemTimeISO8601
 
 **Signature:** `String getSystemTimeISO8601(Integer includeDividerCharacters)`
+**Static:** true
 **Return Type:** `String`
 **Call Scope:** warning
 **Call Scope Note:** String return value involves atomic ref-count operations.
@@ -25,6 +26,7 @@ Returns the current system time as an ISO-8601 formatted string using the local 
 ## getSystemTimeMs
 
 **Signature:** `Integer getSystemTimeMs()`
+**Static:** true
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var ms = Date.getSystemTimeMs();`
@@ -43,6 +45,7 @@ None.
 ## ISO8601ToMilliseconds
 
 **Signature:** `Integer ISO8601ToMilliseconds(String iso8601)`
+**Static:** true
 **Return Type:** `Integer`
 **Call Scope:** warning
 **Call Scope Note:** String parameter involvement, atomic ref-count operations.
@@ -68,6 +71,7 @@ Parses an ISO-8601 formatted date string and returns the corresponding time as m
 ## millisecondsToISO8601
 
 **Signature:** `String millisecondsToISO8601(Integer miliseconds, Integer includeDividerCharacters)`
+**Static:** true
 **Return Type:** `String`
 **Call Scope:** warning
 **Call Scope Note:** String return value involves atomic ref-count operations.

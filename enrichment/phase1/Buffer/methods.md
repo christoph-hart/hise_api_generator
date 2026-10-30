@@ -419,3 +419,47 @@ Returns a two-element array `[minValue, maxValue]` for the selected sample regio
 - `$API.Buffer.getMagnitude$`
 - `$API.Buffer.getRMSLevel$`
 - `$API.Buffer.toCharString$`
+
+
+## create
+
+**Signature:** `Buffer create(Integer size)`
+**Return Type:** `Buffer`
+**Static:** true
+**Call Scope:** unsafe
+**Minimal Example:** `var b = Buffer.create(1024);`
+
+**Description:**
+Creates a new buffer with the specified number of samples.
+
+**Parameters:**
+
+| Name | Type | Forced | Description | Constraints |
+|------|------|--------|-------------|-------------|
+| size | Integer | no | Number of samples to allocate. | Must be non-negative. |
+
+**Pitfalls:**
+None.
+
+
+## referTo
+
+**Signature:** `Buffer referTo(Buffer otherBuffer, Integer offset, Integer length)`
+**Return Type:** `Buffer`
+**Static:** true
+**Call Scope:** safe
+**Minimal Example:** `var slice = Buffer.referTo(buffer, 0, 100);`
+
+**Description:**
+Creates a buffer view that refers to a range of another buffer without copying the sample data.
+
+**Parameters:**
+
+| Name | Type | Forced | Description | Constraints |
+|------|------|--------|-------------|-------------|
+| otherBuffer | Buffer | no | Source buffer to reference. | Must be a valid Buffer. |
+| offset | Integer | no | Start sample in the source buffer. | Must be within the source buffer. |
+| length | Integer | no | Number of samples in the referenced range. | Must fit within the source buffer. |
+
+**Pitfalls:**
+None.

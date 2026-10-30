@@ -3,6 +3,7 @@
 ## abs
 
 **Signature:** `Number abs(Number value)`
+**Static:** true
 **Return Type:** `Number`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.abs(-5);`
@@ -24,6 +25,7 @@ None.
 ## acos
 
 **Signature:** `Double acos(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var angle = Math.acos(0.5);`
@@ -49,6 +51,7 @@ Calculates the arc cosine (inverse cosine) of the value. Returns the angle in ra
 ## acosh
 
 **Signature:** `Double acosh(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.acosh(2.0);`
@@ -74,6 +77,7 @@ Calculates the inverse hyperbolic cosine of the value.
 ## asin
 
 **Signature:** `Double asin(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var angle = Math.asin(0.5);`
@@ -99,6 +103,7 @@ Calculates the arc sine (inverse sine) of the value. Returns the angle in radian
 ## asinh
 
 **Signature:** `Double asinh(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.asinh(1.0);`
@@ -124,6 +129,7 @@ None.
 ## fmod
 
 **Signature:** `Double fmod(Number value, Number limit)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.fmod(5.5, 2.0);`
@@ -149,6 +155,7 @@ Returns the floating-point remainder when dividing value by limit. The result ha
 ## from0To1
 
 **Signature:** `Double from0To1(Number value, Object rangeObj)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.from0To1(0.5, {"MinValue": 20.0, "MaxValue": 20000.0, "SkewFactor": 0.3});`
@@ -178,6 +185,7 @@ Converts a normalised value (0.0-1.0) to a value within the range defined by ran
 ## isinf
 
 **Signature:** `Integer isinf(Number value)`
+**Static:** true
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.isinf(1.0 / 0.0);`
@@ -203,6 +211,7 @@ None.
 ## isnan
 
 **Signature:** `Integer isnan(Number value)`
+**Static:** true
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.isnan(0.0 / 0.0);`
@@ -228,6 +237,7 @@ None.
 ## log
 
 **Signature:** `Double log(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.log(Math.E);`
@@ -253,6 +263,7 @@ Calculates the natural logarithm (base e) of the value.
 ## log10
 
 **Signature:** `Double log10(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.log10(1000.0);`
@@ -278,6 +289,7 @@ Calculates the base-10 logarithm of the value.
 ## max
 
 **Signature:** `Number max(Number first, Number second)`
+**Static:** true
 **Return Type:** `Number`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.max(3, 7);`
@@ -303,6 +315,7 @@ None.
 ## min
 
 **Signature:** `Number min(Number first, Number second)`
+**Static:** true
 **Return Type:** `Number`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.min(3, 7);`
@@ -328,6 +341,7 @@ None.
 ## pow
 
 **Signature:** `Double pow(Number base, Number exp)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.pow(2.0, 10.0);`
@@ -350,6 +364,7 @@ None.
 ## randInt
 
 **Signature:** `Integer randInt(Number low, Number high)`
+**Static:** true
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.randInt(0, 128);`
@@ -375,6 +390,7 @@ Returns a random integer in the range [low, high). The upper bound is exclusive.
 ## random
 
 **Signature:** `Double random()`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.random();`
@@ -396,6 +412,7 @@ None.
 ## range
 
 **Signature:** `Number range(Number value, Number lowerLimit, Number upperLimit)`
+**Static:** true
 **Return Type:** `Number`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.range(150, 0, 127);`
@@ -422,6 +439,7 @@ Limits the value to the given range [lowerLimit, upperLimit]. Preserves integer 
 ## round
 
 **Signature:** `Integer round(Number value)`
+**Static:** true
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.round(2.7);`
@@ -448,6 +466,7 @@ None.
 ## sanitize
 
 **Signature:** `Double sanitize(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.sanitize(0.0 / 0.0);`
@@ -473,6 +492,7 @@ None.
 ## sign
 
 **Signature:** `Number sign(Number value)`
+**Static:** true
 **Return Type:** `Number`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.sign(-42);`
@@ -494,6 +514,7 @@ None.
 ## sin
 
 **Signature:** `Double sin(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.sin(Math.PI / 2.0);`
@@ -519,6 +540,7 @@ None.
 ## sinh
 
 **Signature:** `Double sinh(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.sinh(1.0);`
@@ -544,6 +566,7 @@ None.
 ## skew
 
 **Signature:** `Double skew(Number start, Number end, Number midPoint)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var s = Math.skew(20.0, 20000.0, 1000.0);`
@@ -571,6 +594,7 @@ None.
 ## smoothstep
 
 **Signature:** `Double smoothstep(Number input, Number lower, Number upper)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.smoothstep(0.3, 0.0, 1.0);`
@@ -594,6 +618,7 @@ Calculates a smooth transition between the lower and upper bounds using cubic He
 ## sqr
 
 **Signature:** `Double sqr(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.sqr(5.0);`
@@ -618,6 +643,7 @@ None.
 ## sqrt
 
 **Signature:** `Double sqrt(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.sqrt(16.0);`
@@ -642,6 +668,7 @@ Calculates the square root of the value.
 ## tan
 
 **Signature:** `Double tan(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.tan(Math.PI / 4.0);`
@@ -667,6 +694,7 @@ None.
 ## tanh
 
 **Signature:** `Double tanh(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.tanh(1.0);`
@@ -692,6 +720,7 @@ None.
 ## to0To1
 
 **Signature:** `Double to0To1(Number value, Object rangeObj)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var n = Math.to0To1(1000.0, {"MinValue": 20.0, "MaxValue": 20000.0, "SkewFactor": 0.3});`
@@ -718,6 +747,7 @@ Converts a value within a range to a normalised value (0.0-1.0). The inverse of 
 ## toDegrees
 
 **Signature:** `Double toDegrees(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var deg = Math.toDegrees(Math.PI);`
@@ -742,6 +772,7 @@ None.
 ## toRadians
 
 **Signature:** `Double toRadians(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var rad = Math.toRadians(180.0);`
@@ -766,6 +797,7 @@ None.
 ## trunc
 
 **Signature:** `Integer trunc(Number value)`
+**Static:** true
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.trunc(2.9);`
@@ -792,6 +824,7 @@ Truncates the value toward zero by removing the decimal part. Casts to double th
 ## wrap
 
 **Signature:** `Double wrap(Number value, Number limit)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.wrap(5.5, 4.0);`
@@ -818,6 +851,7 @@ Wraps the value around the limit so the result is always in [0, limit). Computed
 ## atan
 
 **Signature:** `Double atan(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var angle = Math.atan(1.0);`
@@ -843,6 +877,7 @@ None.
 ## atanh
 
 **Signature:** `Double atanh(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.atanh(0.5);`
@@ -868,6 +903,7 @@ Calculates the inverse hyperbolic tangent of the value.
 ## ceil
 
 **Signature:** `Double ceil(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.ceil(2.3);`
@@ -894,6 +930,7 @@ None.
 ## clamp
 
 **Signature:** `Number clamp(Number value, Number lowerLimit, Number upperLimit)`
+**Static:** true
 **Return Type:** `Number`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.clamp(150, 0, 127);`
@@ -920,6 +957,7 @@ None.
 ## cos
 
 **Signature:** `Double cos(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.cos(Math.PI);`
@@ -945,6 +983,7 @@ None.
 ## cosh
 
 **Signature:** `Double cosh(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.cosh(1.0);`
@@ -970,6 +1009,7 @@ None.
 ## exp
 
 **Signature:** `Double exp(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.exp(1.0);`
@@ -995,6 +1035,7 @@ None.
 ## floor
 
 **Signature:** `Double floor(Number value)`
+**Static:** true
 **Return Type:** `Double`
 **Call Scope:** safe
 **Minimal Example:** `var x = Math.floor(2.7);`
