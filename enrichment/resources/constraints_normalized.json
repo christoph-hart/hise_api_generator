@@ -14,6 +14,11 @@
       "min": [
         "RangeCheck.{\"min\":0,\"inclusive\":true,\"clamps\":true}"
       ]
+    },
+    "setContentCallback": {
+      "contentFunction": [
+        "CallbackArgCheck.Function()"
+      ]
     }
   },
   "AudioSampleProcessor": {
@@ -305,6 +310,11 @@
       "numSamplesToPlayBeforeFadeout": [
         "RangeCheck.{\"min\":0,\"inclusive\":false}"
       ]
+    },
+    "registerGroupStartCallback": {
+      "callback": [
+        "CallbackArgCheck.Inline(groupIndex:int)"
+      ]
     }
   },
   "ContainerChild": {
@@ -336,6 +346,11 @@
     "isEqual": {
       "other": [
         "ObjectType.ContainerChild"
+      ]
+    },
+    "setPaintRoutine": {
+      "newPaintRoutine": [
+        "CallbackArgCheck.Inline(g:Graphics)"
       ]
     }
   },
@@ -534,6 +549,16 @@
       "callback": [
         "CallbackArgCheck.Function(bool, String)"
       ]
+    },
+    "setKeyPressCallback": {
+      "callback": [
+        "CallbackArgCheck.Function(event:object)"
+      ]
+    },
+    "setSuspendTimerCallback": {
+      "suspendFunction": [
+        "CallbackArgCheck.Function(shouldBeSuspended:bool)"
+      ]
     }
   },
   "DisplayBuffer": {
@@ -560,6 +585,11 @@
     "prepareToPlay": {
       "sampleRate": [
         "RangeCheck.{\"min\":0.0,\"inclusive\":false}"
+      ]
+    },
+    "injectAndProbe": {
+      "reportCallback": [
+        "CallbackArgCheck.Function(report:object)"
       ]
     }
   },
@@ -721,6 +751,9 @@
     "renderAudio": {
       "eventList": [
         "ObjectType.Array"
+      ],
+      "finishCallback": [
+        "CallbackArgCheck.Function(status:object)"
       ]
     },
     "setCurrentExpansion": {
@@ -776,6 +809,14 @@
     "sortWithFunction": {
       "arrayToSort": [
         "ObjectType.Array"
+      ],
+      "sortFunction": [
+        "CallbackArgCheck.Function(a:var, b:var)"
+      ]
+    },
+    "performUndoAction": {
+      "undoAction": [
+        "CallbackArgCheck.Function(isUndo:bool)"
       ]
     }
   },
@@ -793,6 +834,11 @@
     "simulateErrorEvent": {
       "state": [
         "RangeCheck.{\"min\":0,\"max\":13,\"inclusive\":true}"
+      ]
+    },
+    "setErrorCallback": {
+      "errorCallback": [
+        "CallbackArgCheck.Function(state:int, message:String)"
       ]
     }
   },
@@ -840,6 +886,21 @@
     "setCredentials": {
       "newCredentials": [
         "ObjectType.JSON"
+      ]
+    },
+    "setErrorFunction": {
+      "newErrorFunction": [
+        "CallbackArgCheck.Function(message:String, isCritical:bool)"
+      ]
+    },
+    "setExpansionCallback": {
+      "expansionLoadedCallback": [
+        "CallbackArgCheck.Function(expansion:var)"
+      ]
+    },
+    "setInstallCallback": {
+      "installationCallback": [
+        "CallbackArgCheck.Function(state:object)"
       ]
     }
   },
@@ -1390,6 +1451,11 @@
       "numberArray": [
         "RangeCheck.{\"min\":0,\"max\":127,\"inclusive\":true}"
       ]
+    },
+    "setUpdateCallback": {
+      "callback": [
+        "CallbackArgCheck.Function(automationData:Array)"
+      ]
     }
   },
   "MidiPlayer": {
@@ -1467,6 +1533,11 @@
     "connectToPanel": {
       "panel": [
         "ObjectType.ScriptPanel"
+      ]
+    },
+    "setSequenceCallback": {
+      "updateFunction": [
+        "CallbackArgCheck.Function(midiPlayer:MidiPlayer)"
       ]
     }
   },
@@ -1824,6 +1895,11 @@
       "newValue": [
         "Conditional.propertyId"
       ]
+    },
+    "createSelectionWithFilter": {
+      "filterFunction": [
+        "CallbackArgCheck.Function()"
+      ]
     }
   },
   "ScriptAudioWaveform": {
@@ -1850,6 +1926,11 @@
     "setStyleSheetProperty": {
       "value": [
         "Conditional.type"
+      ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
       ]
     }
   },
@@ -1920,6 +2001,11 @@
       "lafObject": [
         "ObjectType.ScriptLookAndFeel"
       ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
+      ]
     }
   },
   "ScriptComboBox": {
@@ -1989,6 +2075,11 @@
       "lafObject": [
         "ObjectType.ScriptLookAndFeel"
       ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
+      ]
     }
   },
   "ScriptDynamicContainer": {
@@ -2034,6 +2125,16 @@
     "setLocalLookAndFeel": {
       "lafObject": [
         "ObjectType.ScriptLookAndFeel"
+      ]
+    },
+    "setValueCallback": {
+      "valueFunction": [
+        "CallbackArgCheck.Function(componentId:String, newValue:var)"
+      ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
       ]
     }
   },
@@ -2109,6 +2210,11 @@
       "callbackFunction": [
         "CallbackArgCheck.Function(obj:JSON{\"Type\":\"String\",\"rowIndex\":\"int\",\"columnId\":\"String\",\"value\":\"var\"})"
       ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
+      ]
     }
   },
   "ScriptFloatingTile": {
@@ -2162,6 +2268,16 @@
     "setLocalLookAndFeel": {
       "lafObject": [
         "ObjectType.ScriptLookAndFeel"
+      ]
+    },
+    "setControlCallback": {
+      "controlFunction": [
+        "CallbackArgCheck.Inline(component:ScriptFloatingTile, value:var)"
+      ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
       ]
     }
   },
@@ -2221,6 +2337,11 @@
     "setLocalLookAndFeel": {
       "lafObject": [
         "ObjectType.ScriptLookAndFeel"
+      ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
       ]
     }
   },
@@ -2285,6 +2406,11 @@
     "setLocalLookAndFeel": {
       "lafObject": [
         "ObjectType.ScriptLookAndFeel"
+      ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
       ]
     }
   },
@@ -2420,6 +2546,16 @@
       "lafObject": [
         "ObjectType.ScriptLookAndFeel"
       ]
+    },
+    "startExternalFileDrag": {
+      "finishCallback": [
+        "CallbackArgCheck.Function()"
+      ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
+      ]
     }
   },
   "ScriptShader": {
@@ -2488,6 +2624,11 @@
       "action": [
         "StringValidator.Option[\"TextInput\",\"FineTune\",\"ResetToDefault\",\"ContextMenu\",\"ScaleModulation\"]"
       ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
+      ]
     }
   },
   "ScriptSliderPack": {
@@ -2539,6 +2680,11 @@
       "lafObject": [
         "ObjectType.ScriptLookAndFeel"
       ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
+      ]
     }
   },
   "ScriptTable": {
@@ -2561,6 +2707,21 @@
       ],
       "curve": [
         "RangeCheck.{\"min\":0.0,\"max\":1.0,\"inclusive\":true,\"clamps\":true}"
+      ]
+    },
+    "setTablePopupFunction": {
+      "newFunction": [
+        "CallbackArgCheck.Function(x:double, y:double)"
+      ]
+    },
+    "setControlCallback": {
+      "controlFunction": [
+        "CallbackArgCheck.Inline(component:ScriptTable, value:var)"
+      ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
       ]
     }
   },
@@ -2640,6 +2801,11 @@
     "setLocalLookAndFeel": {
       "lafObject": [
         "ObjectType.ScriptLookAndFeel"
+      ]
+    },
+    "setKeyPressCallback": {
+      "keyboardFunction": [
+        "CallbackArgCheck.Function(event:object)"
       ]
     }
   },
@@ -3192,6 +3358,11 @@
       "postFXData": [
         "ObjectType.JSON"
       ]
+    },
+    "setErrorHandler": {
+      "errorCallback": [
+        "CallbackArgCheck.Function(errorMessage:String)"
+      ]
     }
   },
   "SlotFX": {
@@ -3218,6 +3389,41 @@
       "callback": [
         "CallbackArgCheck.Function(var, int?, Array?)"
       ]
+    },
+    "every": {
+      "callback": [
+        "CallbackArgCheck.Function(element:var, index:int?, array:Array?)"
+      ]
+    },
+    "filter": {
+      "callback": [
+        "CallbackArgCheck.Function(element:var, index:int?, array:Array?)"
+      ]
+    },
+    "find": {
+      "callback": [
+        "CallbackArgCheck.Function(element:var, index:int?, array:Array?)"
+      ]
+    },
+    "findIndex": {
+      "callback": [
+        "CallbackArgCheck.Function(element:var, index:int?, array:Array?)"
+      ]
+    },
+    "forEach": {
+      "callback": [
+        "CallbackArgCheck.Function(element:var, index:int?, array:Array?)"
+      ]
+    },
+    "some": {
+      "callback": [
+        "CallbackArgCheck.Function(element:var, index:int?, array:Array?)"
+      ]
+    },
+    "sort": {
+      "comparator": [
+        "CallbackArgCheck.Function(a:var, b:var)"
+      ]
     }
   },
   "ScriptLookAndFeel": {
@@ -3228,6 +3434,13 @@
       ],
       "paintFunction": [
         "CallbackArgCheck.Function(Graphics, obj)"
+      ]
+    }
+  },
+  "MacroHandler": {
+    "setUpdateCallback": {
+      "callback": [
+        "CallbackArgCheck.Function(macroData:Array)"
       ]
     }
   }
