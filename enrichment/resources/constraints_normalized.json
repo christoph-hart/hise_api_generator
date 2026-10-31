@@ -19,6 +19,11 @@
       "contentFunction": [
         "CallbackArgCheck.Function()"
       ]
+    },
+    "linkTo": {
+      "otherAudioFile": [
+        "ObjectType.AudioFile"
+      ]
     }
   },
   "AudioSampleProcessor": {
@@ -183,6 +188,9 @@
     "addGlobalModulator": {
       "chainIndex": [
         "RuntimeIdCheck.Modulator"
+      ],
+      "globalMod": [
+        "ObjectType.Modulator"
       ]
     },
     "addModulator": {
@@ -193,6 +201,9 @@
     "addStaticGlobalModulator": {
       "chainIndex": [
         "RuntimeIdCheck.Modulator"
+      ],
+      "timeVariantMod": [
+        "ObjectType.Modulator"
       ]
     },
     "setModulationInitialValue": {
@@ -559,6 +570,11 @@
       "suspendFunction": [
         "CallbackArgCheck.Function(shouldBeSuspended:bool)"
       ]
+    },
+    "createScreenshot": {
+      "directory": [
+        "ObjectType.File"
+      ]
     }
   },
   "DisplayBuffer": {
@@ -597,6 +613,9 @@
     "addGlobalModulator": {
       "chainIndex": [
         "RuntimeIdCheck.Modulator"
+      ],
+      "globalMod": [
+        "ObjectType.Modulator"
       ]
     },
     "addModulator": {
@@ -607,6 +626,9 @@
     "addStaticGlobalModulator": {
       "chainIndex": [
         "RuntimeIdCheck.Modulator"
+      ],
+      "timeVariantMod": [
+        "ObjectType.Modulator"
       ]
     },
     "getAttribute": {
@@ -1014,6 +1036,11 @@
       "locationType": [
         "RangeCheck.{\"min\":0,\"max\":11,\"inclusive\":true}"
       ]
+    },
+    "findFiles": {
+      "directory": [
+        "ObjectType.File"
+      ]
     }
   },
   "FixObjectFactory": {
@@ -1208,27 +1235,69 @@
       "alignment": [
         "GraphicsCheck.ValidJustification"
       ]
+    },
+    "applyShader": {
+      "shader": [
+        "ObjectType.ScriptShader"
+      ]
+    },
+    "drawMarkdownText": {
+      "markdownRenderer": [
+        "ObjectType.MarkdownRenderer"
+      ]
+    },
+    "drawSVG": {
+      "svgObject": [
+        "ObjectType.SVG"
+      ]
     }
   },
   "LorisManager": {
     "analyse": {
       "rootFrequency": [
         "RangeCheck.{\"min\":0,\"inclusive\":false}"
+      ],
+      "file": [
+        "ObjectType.File"
       ]
     },
     "createEnvelopePaths": {
       "harmonicIndex": [
         "RangeCheck.{\"min\":0,\"inclusive\":true}"
+      ],
+      "file": [
+        "ObjectType.File"
       ]
     },
     "createEnvelopes": {
       "harmonicIndex": [
         "RangeCheck.{\"min\":0,\"inclusive\":true}"
+      ],
+      "file": [
+        "ObjectType.File"
       ]
     },
     "processCustom": {
       "processCallback": [
         "CallbackArgCheck.Function(data:JSON{\"channelIndex\":\"int\",\"partialIndex\":\"int\",\"sampleRate\":\"double\",\"rootFrequency\":\"double\",\"time\":\"double\",\"frequency\":\"double\",\"phase\":\"double\",\"gain\":\"double\",\"bandwidth\":\"double\"})"
+      ],
+      "file": [
+        "ObjectType.File"
+      ]
+    },
+    "createSnapshot": {
+      "file": [
+        "ObjectType.File"
+      ]
+    },
+    "process": {
+      "file": [
+        "ObjectType.File"
+      ]
+    },
+    "synthesise": {
+      "file": [
+        "ObjectType.File"
       ]
     }
   },
@@ -1561,12 +1630,14 @@
   "Modulator": {
     "addGlobalModulator": {
       "globalMod": [
-        "RuntimeIdCheck.Modulator"
+        "RuntimeIdCheck.Modulator",
+        "ObjectType.Modulator"
       ]
     },
     "addStaticGlobalModulator": {
       "timeVariantMod": [
-        "RuntimeIdCheck.Modulator"
+        "RuntimeIdCheck.Modulator",
+        "ObjectType.Modulator"
       ]
     },
     "getAttribute": {
@@ -1602,6 +1673,14 @@
       ],
       "numTimePixels": [
         "RangeCheck.{\"min\":0,\"inclusive\":false}"
+      ],
+      "fftObject": [
+        "ObjectType.FFT"
+      ]
+    },
+    "createModelJSONFromTextFile": {
+      "fileObject": [
+        "ObjectType.File"
       ]
     }
   },
@@ -1609,6 +1688,11 @@
     "set": {
       "value": [
         "Conditional.propertyId"
+      ]
+    },
+    "connectTo": {
+      "parameterTarget": [
+        "ObjectType.Parameter"
       ]
     }
   },
@@ -1899,6 +1983,16 @@
     "createSelectionWithFilter": {
       "filterFunction": [
         "CallbackArgCheck.Function()"
+      ]
+    },
+    "loadSfzFile": {
+      "sfzFile": [
+        "ObjectType.File"
+      ]
+    },
+    "parseSampleFile": {
+      "sampleFile": [
+        "ObjectType.File"
       ]
     }
   },
@@ -2723,6 +2817,11 @@
       "keyboardFunction": [
         "CallbackArgCheck.Function(keyEvent:MetaObjects::keyEvent)"
       ]
+    },
+    "referToData": {
+      "tableData": [
+        "ObjectType.Table"
+      ]
     }
   },
   "ScriptWebView": {
@@ -2908,6 +3007,11 @@
     "setUsePreallocatedLength": {
       "length": [
         "RangeCheck.{\"min\":0,\"inclusive\":true}"
+      ]
+    },
+    "linkTo": {
+      "other": [
+        "ObjectType.SliderPackData"
       ]
     }
   },
@@ -3102,6 +3206,16 @@
     "addMessageFromHolder": {
       "messageHolder": [
         "ObjectType.MessageHolder"
+      ]
+    },
+    "removeEffect": {
+      "effect": [
+        "ObjectType.Effect"
+      ]
+    },
+    "removeModulator": {
+      "mod": [
+        "ObjectType.Modulator"
       ]
     }
   },
@@ -3362,6 +3476,16 @@
     "setErrorHandler": {
       "errorCallback": [
         "CallbackArgCheck.Function(errorMessage:String)"
+      ]
+    },
+    "saveAsAudioFile": {
+      "outputFile": [
+        "ObjectType.File"
+      ]
+    },
+    "setEnableResynthesisCache": {
+      "cacheDirectory": [
+        "ObjectType.File"
       ]
     }
   },
