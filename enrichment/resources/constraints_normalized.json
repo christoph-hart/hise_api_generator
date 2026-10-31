@@ -155,6 +155,11 @@
       "otherBroadcaster": [
         "ObjectType.Broadcaster"
       ]
+    },
+    "sendMessage": {
+      "isSync": [
+        "Deprecated.sendSyncMessage$?warning$:use sendSyncMessage or sendAsyncMessage instead"
+      ]
     }
   },
   "Buffer": {
@@ -575,6 +580,11 @@
       "directory": [
         "ObjectType.File"
       ]
+    },
+    "setToolbarProperties": {
+      "toolbarProperties": [
+        "Deprecated.$?error$:deprecated since 2017"
+      ]
     }
   },
   "DisplayBuffer": {
@@ -840,6 +850,31 @@
       "undoAction": [
         "CallbackArgCheck.Function(isUndo:bool)"
       ]
+    },
+    "getSettingsWindowObject": {
+      "this": [
+        "Deprecated.$?error$:use the Settings class instead"
+      ]
+    },
+    "getZoomLevel": {
+      "this": [
+        "Deprecated.Settings.getZoomLevel$?warning$:use Settings.getZoomLevel() instead"
+      ]
+    },
+    "loadFont": {
+      "fileName": [
+        "Deprecated.loadFontAs$?warning$:use loadFontAs() instead to prevent cross platform issues"
+      ]
+    },
+    "setDiskMode": {
+      "mode": [
+        "Deprecated.Settings.setDiskMode$?warning$:use Settings.setDiskMode() instead"
+      ]
+    },
+    "setZoomLevel": {
+      "newLevel": [
+        "Deprecated.Settings.setZoomLevel$?warning$:use Settings.setZoomLevel() instead"
+      ]
     }
   },
   "ErrorHandler": {
@@ -923,6 +958,11 @@
     "setInstallCallback": {
       "installationCallback": [
         "CallbackArgCheck.Function(state:JSON{\"Status\":\"int\",\"Progress\":\"double\",\"TotalProgress\":\"double\",\"SourceFile\":\"File\",\"TargetFolder\":\"File\",\"SampleFolder\":\"File\",\"Expansion\":\"Expansion\"})"
+      ]
+    },
+    "setEncryptionKey": {
+      "newKey": [
+        "Deprecated.$?error$:Use the project settings to setup the project's blowfish key"
       ]
     }
   },
@@ -3216,6 +3256,16 @@
     "removeModulator": {
       "mod": [
         "ObjectType.Modulator"
+      ]
+    },
+    "noteOff": {
+      "noteNumber": [
+        "Deprecated.noteOffByEventId$?warning$:use noteOffByEventId instead"
+      ]
+    },
+    "setUseUniformVoiceHandler": {
+      "shouldUseUniformVoiceHandling": [
+        "Deprecated.$?error$:global envelopes are now automatic, remove this call"
       ]
     }
   },
