@@ -1,0 +1,336 @@
+{
+  "Effect": {
+    "getDraggableFilterData": {
+      "NumFilterBands": "int",
+      "ParameterOrder": "Array",
+      "DragActions": "Array",
+      "$additionalProperties": "var"
+    }
+  },
+  "Engine": {
+    "getPlayHead": {
+      "bpm": "double",
+      "timeSigNumerator": "double",
+      "timeSigDenominator": "double",
+      "timeInSamples": "double",
+      "timeInSeconds": "double",
+      "ppqPosition": "double",
+      "ppqPositionOfLastBarStart": "double",
+      "isPlaying": "bool",
+      "isRecording": "bool",
+      "ppqLoopStart": "double",
+      "ppqLoopEnd": "double",
+      "isLooping": "bool"
+    },
+    "getProjectInfo": {
+      "Company": "string",
+      "CompanyURL": "string",
+      "CompanyCopyright": "string",
+      "ProjectName": "string",
+      "ProjectVersion": "string",
+      "EncryptionKey": "string",
+      "HISEBuild": "string",
+      "BuildDate": "string",
+      "LicensedEmail": "string"
+    },
+    "getSystemStats": {
+      "OperatingSystemName": "string",
+      "OperatingSystem64Bit": "bool",
+      "LogonName": "string",
+      "FullUserName": "string",
+      "ComputerName": "string",
+      "UserLanguage": "string",
+      "UserRegion": "string",
+      "DisplayLanguage": "string",
+      "NumCpus": "int",
+      "NumPhysicalCpus": "int",
+      "CpuSpeedInMegahertz": "int",
+      "CpuVendor": "string",
+      "CpuModel": "string",
+      "MemorySizeInMegabytes": "int",
+      "isDarkMode": "bool"
+    }
+  },
+  "Expansion": {
+    "getProperties": {
+      "Name": "string",
+      "Version": "string",
+      "Tags": "string",
+      "ProjectName": "string",
+      "ProjectVersion": "string",
+      "$additionalProperties": "var"
+    }
+  },
+  "ExpansionHandler": {
+    "getMetaDataFromPackage": {
+      "HxiName": "string",
+      "$additionalProperties": "var"
+    }
+  },
+  "FFT": {
+    "getSpectrum2DParameters": {
+      "FFTSize": "int",
+      "DynamicRange": "int",
+      "Oversampling": "int",
+      "ColourScheme": "int",
+      "GainFactor": "int",
+      "ResamplingQuality": "string",
+      "Gamma": "int",
+      "Standardize": "bool",
+      "FrequencyGamma": "int",
+      "WindowType": "int"
+    }
+  },
+  "File": {
+    "loadAsMidiFile": {
+      "TimeSignature": "DataContent",
+      "Events": "Array"
+    },
+    "loadAudioMetadata": {
+      "SampleRate": "double",
+      "NumChannels": "int",
+      "NumSamples": "int",
+      "BitDepth": "int",
+      "Format": "string",
+      "File": "string",
+      "Metadata": "DataContent"
+    },
+    "loadMidiMetadata": {
+      "NumBars": "double",
+      "Nominator": "double",
+      "Denominator": "double",
+      "LoopStart": "double",
+      "LoopEnd": "double",
+      "Tempo": "double"
+    }
+  },
+  "MarkdownRenderer": {
+    "getStyleData": {
+      "Font": "string",
+      "BoldFont": "string",
+      "FontSize": "double",
+      "UseSpecialBoldFont": "bool",
+      "bgColour": "int",
+      "textColour": "int",
+      "headlineColour": "int",
+      "codeColour": "int",
+      "codeBgColour": "int",
+      "linkColour": "int",
+      "linkBgColour": "int",
+      "tableBgColour": "int",
+      "tableHeaderBgColour": "int",
+      "tableLineColour": "int"
+    }
+  },
+  "MidiPlayer": {
+    "getTimeSignature": {
+      "NumBars": "double",
+      "Nominator": "double",
+      "Denominator": "double",
+      "LoopStart": "double",
+      "LoopEnd": "double",
+      "Tempo": "double"
+    },
+    "getTimeSignatureFromSequence": {
+      "NumBars": "double",
+      "Nominator": "double",
+      "Denominator": "double",
+      "LoopStart": "double",
+      "LoopEnd": "double",
+      "Tempo": "double"
+    }
+  },
+  "NeuralNetwork": {
+    "getNetworkInfo": {
+      "id": "string",
+      "state": "string",
+      "backend": "string",
+      "numInputs": "int",
+      "numOutputs": "int",
+      "numNetworks": "int",
+      "hasCompiledModelJSON": "bool",
+      "activeQualityConfiguration": "string",
+      "qualityConfigurations": "Array",
+      "namGainMode": "string",
+      "namInputCalibrationLevelDbu": "double",
+      "namInputGainDb": "double",
+      "namOutputGainDb": "double",
+      "namIsModel": "bool",
+      "namHasLoudness": "bool",
+      "namLoudnessDb": "double",
+      "namHasInputLevel": "bool",
+      "namInputLevelDbu": "double",
+      "namHasOutputLevel": "bool",
+      "namOutputLevelDbu": "double",
+      "source": "string",
+      "sourceExists": "bool"
+    }
+  },
+  "Parameter": {
+    "getRangeObject": {
+      "MinValue": "double",
+      "MaxValue": "double",
+      "SkewFactor": "double",
+      "StepSize": "double",
+      "Inverted": "bool"
+    }
+  },
+  "Sampler": {
+    "getReleaseStartOptions": {
+      "ReleaseFadeTime": "int",
+      "FadeGamma": "double",
+      "UseAscendingZeroCrossing": "bool",
+      "GainMatchingMode": "string",
+      "PeakSmoothing": "double"
+    },
+    "getTimestretchOptions": {
+      "Mode": "string",
+      "Tonality": "double",
+      "SkipLatency": "bool",
+      "NumQuarters": "double",
+      "SourceBPM": "double",
+      "PreferredEngine": "string"
+    },
+    "parseSampleFile": {
+      "Root": "double",
+      "SampleStart": "double",
+      "SampleEnd": "double",
+      "$additionalProperties": "var"
+    }
+  },
+  "ScriptModulationMatrix": {
+    "getMatrixModulationProperties": {
+      "SelectableSourcesMode": "var",
+      "DefaultInitValues": "DataContent",
+      "RangeProperties": "DataContent",
+      "$additionalProperties": "var"
+    },
+    "getModulationDisplayData": {
+      "valueNormalized": "double",
+      "scaledValue": "double",
+      "addValue": "double",
+      "modulationActive": "bool",
+      "modMinValue": "double",
+      "modMaxValue": "double",
+      "lastModValue": "double"
+    }
+  },
+  "ScriptPanel": {
+    "getAnimationData": {
+      "active": "bool",
+      "currentFrame": "int",
+      "numFrames": "int",
+      "frameRate": "int"
+    }
+  },
+  "ScriptShader": {
+    "getOpenGLStatistics": {
+      "VersionString": "string",
+      "Major": "int",
+      "Minor": "int",
+      "Vendor": "string",
+      "Renderer": "string",
+      "GLSL Version": "string"
+    }
+  },
+  "WavetableController": {
+    "getResynthesisOptions": {
+      "PhaseMode": "string",
+      "MipMapSize": "int",
+      "CycleMultiplier": "int",
+      "UseTransientMode": "bool",
+      "NumCycles": "int",
+      "ForceResynthesis": "bool",
+      "UseLoris": "bool",
+      "ReverseOrder": "bool",
+      "RemoveNoise": "bool",
+      "DenoiseSettings": "DataContent",
+      "RootNote": "int"
+    }
+  },
+  "AudioFile": {
+    "getContent": ["Buffer"]
+  },
+  "ContainerChild": {
+    "getAllComponents": ["ContainerChild"]
+  },
+  "Content": {
+    "getAllComponents": ["ScriptComponent"]
+  },
+  "Engine": {
+    "getExpansionList": ["Expansion"],
+    "loadAudioFileIntoBufferArray": ["Buffer"]
+  },
+  "ExpansionHandler": {
+    "getExpansionList": ["Expansion"]
+  },
+  "FileSystem": {
+    "findFileSystemRoots": ["File"],
+    "findFiles": ["File"]
+  },
+  "LorisManager": {
+    "createEnvelopePaths": ["Path"],
+    "createEnvelopes": ["Buffer"],
+    "synthesise": ["Buffer"]
+  },
+  "MidiPlayer": {
+    "getEventList": ["MessageHolder"],
+    "getEventListFromSequence": ["MessageHolder"]
+  },
+  "Node": {
+    "getChildNodes": ["Node"]
+  },
+  "Sample": {
+    "loadIntoBufferArray": ["Buffer"]
+  },
+  "Sampler": {
+    "createListFromGUISelection": ["Sample"],
+    "createListFromScriptSelection": ["Sample"],
+    "createSelection": ["Sample"],
+    "createSelectionFromIndexes": ["Sample"],
+    "createSelectionWithFilter": ["Sample"],
+    "importSamples": ["Sample"]
+  },
+  "ScriptButton": {
+    "getChildComponents": ["ScriptComponent"]
+  },
+  "ScriptComboBox": {
+    "getChildComponents": ["ScriptComponent"]
+  },
+  "ScriptDynamicContainer": {
+    "getChildComponents": ["ScriptComponent"]
+  },
+  "ScriptFloatingTile": {
+    "getChildComponents": ["ScriptComponent"]
+  },
+  "ScriptImage": {
+    "getChildComponents": ["ScriptComponent"]
+  },
+  "ScriptLabel": {
+    "getChildComponents": ["ScriptComponent"]
+  },
+  "ScriptPanel": {
+    "getChildComponents": ["ScriptComponent"],
+    "getChildPanelList": ["ScriptPanel"]
+  },
+  "ScriptSlider": {
+    "getChildComponents": ["ScriptComponent"]
+  },
+  "ScriptSliderPack": {
+    "getChildComponents": ["ScriptComponent"]
+  },
+  "ScriptWebView": {
+    "getChildComponents": ["ScriptComponent"]
+  },
+  "ScriptedViewport": {
+    "getChildComponents": ["ScriptComponent"]
+  },
+  "Server": {
+    "getPendingCalls": ["PendingCallback"],
+    "getPendingDownloads": ["Download"]
+  },
+  "Synth": {
+    "getAllEffects": ["Effect"],
+    "getAllModulators": ["Modulator"]
+  }
+}

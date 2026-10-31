@@ -46,6 +46,7 @@ PHASE4B_DIR = ENRICHMENT_DIR / "phase4b"
 TESTS_DIR = ENRICHMENT_DIR / "tests"
 RESOURCES_DIR = ENRICHMENT_DIR / "resources"
 RETURN_OBJECT_TYPES_FILE = RESOURCES_DIR / "return_object_types.json"
+FIXED_JSON_RETURN_SCHEMAS_FILE = RESOURCES_DIR / "fixed_json_return_schemas.json"
 REQUIRED_ARGUMENT_COUNTS_FILE = RESOURCES_DIR / "required_argument_counts.json"
 OUTPUT_DIR = ENRICHMENT_DIR / "output"
 SCANNED_FILE = ENRICHMENT_DIR / "phase1_scanned.txt"
@@ -1986,6 +1987,62 @@ def load_return_object_types() -> dict:
     return methods
 
 
+def load_fixed_json_return_schemas() -> dict:
+    """Load JSON schemas for methods returning fixed JSON objects."""
+    if not FIXED_JSON_RETURN_SCHEMAS_FILE.is_file():
+        print(
+            "WARNING: Fixed JSON return schema resource not found: "
+            f"{FIXED_JSON_RETURN_SCHEMAS_FILE}"
+        )
+        return {}
+
+    with open(FIXED_JSON_RETURN_SCHEMAS_FILE, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"Expected an object in {FIXED_JSON_RETURN_SCHEMAS_FILE}"
+        )
+
+    for class_name, methods in data.items():
+        if not isinstance(methods, dict):
+            raise ValueError(f"Invalid fixed JSON schema class: {class_name}")
+        for method_name, schema in methods.items():
+            if isinstance(schema, list):
+                if len(schema) != 1 or not isinstance(schema[0], str) or not schema[0].strip():
+                    raise ValueError(
+                        f"Invalid fixed array element type for "
+                        f"{class_name}.{method_name}"
+                    )
+                continue
+
+            if not isinstance(schema, dict):
+                raise ValueError(
+                    f"Invalid fixed JSON return schema for "
+                    f"{class_name}.{method_name}"
+                )
+            for property_name, type_name in schema.items():
+                if not isinstance(property_name, str) or not isinstance(type_name, str):
+                    raise ValueError(
+                        f"Invalid fixed JSON return schema property for "
+                        f"{class_name}.{method_name}"
+                    )
+
+    return {
+        f"{class_name}.{method_name}": schema
+        for class_name, methods in data.items()
+        for method_name, schema in methods.items()
+    }
+
+
+def format_json_return_schema(schema) -> str:
+    """Format a fixed return schema using the parser's type syntax."""
+    if isinstance(schema, list):
+        return "Array." + schema[0]
+
+    return "JSON" + json.dumps(schema, separators=(",", ":"), ensure_ascii=True)
+
+
 def load_required_argument_counts() -> dict:
     """Load minimum argument counts for methods with optional parameters."""
     if not REQUIRED_ARGUMENT_COUNTS_FILE.is_file():
@@ -2045,6 +2102,7 @@ def run_merge():
     # ScriptObject. Unresolved entries remain null until source analysis fills
     # them in.
     return_object_types = load_return_object_types()
+    fixed_json_return_schemas = load_fixed_json_return_schemas()
     required_argument_counts = load_required_argument_counts()
     object_return_methods = set()
     resolved_object_return_count = 0
@@ -2237,6 +2295,12 @@ def run_merge():
                 if object_type:
                     resolved_object_return_count += 1
 
+            json_return_schema = fixed_json_return_schemas.get(method_key)
+            if json_return_schema is not None:
+                entry["returnType"] = format_json_return_schema(
+                    json_return_schema
+                )
+
             # Fixed-arity methods require every documented parameter. The
             # resource overrides this default for APIs with optional trailing
             # parameters or fully defaulted argument lists.
@@ -2288,6 +2352,9 @@ def run_merge():
 
     missing_object_returns = object_return_methods - set(return_object_types)
     stale_object_returns = set(return_object_types) - object_return_methods
+    stale_json_return_schemas = (
+        set(fixed_json_return_schemas) - merged_method_keys
+    )
     stale_required_argument_counts = (
         set(required_argument_counts) - merged_method_keys
     )
@@ -2300,6 +2367,11 @@ def run_merge():
         print(
             "WARNING: Stale return object type inventory entries: "
             + ", ".join(sorted(stale_object_returns))
+        )
+    if stale_json_return_schemas:
+        print(
+            "WARNING: Stale fixed JSON return schema entries: "
+            + ", ".join(sorted(stale_json_return_schemas))
         )
     if stale_required_argument_counts:
         print(
@@ -4000,10 +4072,23 @@ def run_filter_binary(output_path=None):
             if method_data.get("disabled"):
                 continue
 
-            # Reconstruct arguments string
+            # Reconstruct arguments string. ObjectType checks provide the
+            # concrete scripting type for parameters declared as ScriptObject
+            # or var, so backport that type into the binary API signature.
             params = method_data.get("parameters", [])
+            checks = binary_constraints.get(class_name, {}).get(method_name, {})
+            object_types = {}
+            for argument_name, check_string in checks.items():
+                for check in check_string.split("|"):
+                    if check.startswith("ObjectType."):
+                        object_types[argument_name] = check[len("ObjectType."):]
+                        break
+
             if params:
-                param_strs = [f"{p.get('type', 'var')} {p['name']}" for p in params]
+                param_strs = [
+                    f"{object_types.get(p['name'], p.get('type', 'var'))} {p['name']}"
+                    for p in params
+                ]
                 arguments = "(" + ", ".join(param_strs) + ")"
             else:
                 arguments = "()"
@@ -4045,7 +4130,6 @@ def run_filter_binary(output_path=None):
             if call_scope_note:
                 entry["callScopeNote"] = call_scope_note
 
-            checks = binary_constraints.get(class_name, {}).get(method_name)
             if checks:
                 entry["checks"] = checks
 
@@ -4235,6 +4319,7 @@ def run_filter_mcp(output_path=None, fallback_path=None):
             return_object_type = method_data.get("returnObjectType")
             if return_object_type:
                 method_out["returnObjectType"] = return_object_type
+
             method_out["numRequiredArgs"] = method_data.get(
                 "numRequiredArgs", len(method_data.get("parameters", []))
             )
