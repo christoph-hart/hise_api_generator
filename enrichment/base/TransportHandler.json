@@ -32,6 +32,17 @@
       "description": "Returns whether the transport has been started.",
       "parameters": []
     },
+    "onResync": {
+      "signature": "void onResync(double ppqPosition)",
+      "returnType": "void",
+      "description": "This callback will be called whenever the transport position needs to be resynced (eg. when the playback position was changed in the DAW or the playback position was wrapped around the loop range.",
+      "parameters": [
+        {
+          "name": "ppqPosition",
+          "type": "double"
+        }
+      ]
+    },
     "sendGridSyncOnNextCallback": {
       "signature": "void sendGridSyncOnNextCallback()",
       "returnType": "void",

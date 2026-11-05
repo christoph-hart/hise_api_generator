@@ -21,7 +21,7 @@
 ### Practical Defaults
 - Use `"Clicks Only"` for simple click handlers (buttons, links). Escalate to `"Clicks & Hover"` when hover feedback is needed, `"Clicks, Hover & Dragging"` for drag controls, and `"All Callbacks"` only for controls that need continuous mouse move tracking (sequencer grids, envelope editors).
 - Set `"opaque"` to `true` on panels that fill their entire area with a solid background. This avoids unnecessary alpha compositing and improves rendering performance.
-- A timer interval of 30ms is a good default for real-time meters and playhead tracking. Use 50ms for less time-critical polling. Never go below 15ms.
+- A timer interval of 30ms is a good default for real-time meters and playhead tracking. Use 50ms for less time-critical polling. Never go below 15ms. ScriptPanel timers are suspended when no interface is present; use `Engine.createTimerObject()` for work that must continue in the background.
 - Store all per-panel runtime state in the `data` object rather than in external variables. This keeps state co-located with the panel and accessible via `this.data` inside all callbacks.
 - Use `const var` to cache `Content.getComponent()` references at init time. Never call `Content.getComponent()` inside paint routines or timer callbacks.
 

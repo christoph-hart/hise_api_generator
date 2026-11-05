@@ -1,6 +1,6 @@
 # setTimerCallback | UNSAFE
 
-Registers a callback function that fires periodically when the timer is active. The callback takes no parameters and fires on the message thread. After registering, call `startTimer(ms)` to begin. The timer is automatically stopped on recompilation.
+Registers a callback function that fires periodically when the timer is active. The callback takes no parameters and fires on the message thread. After registering, call `startTimer(ms)` to begin. ScriptPanel timers are suspended when no interface is present or the interface is suspended, unlike Timer objects created with `Engine.createTimerObject()`. The timer is automatically stopped on recompilation.
 
 ```
 setTimerCallback(Function timerFunction)

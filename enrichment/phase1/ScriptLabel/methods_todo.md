@@ -30,6 +30,7 @@
 - [x] setStyleSheetProperty
 - [x] setStyleSheetPseudoState
 - [x] setTooltip
+- [x] setValue
 - [x] setValueNormalized
 - [x] setValueWithUndo
 - [x] setZLevel

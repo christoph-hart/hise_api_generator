@@ -702,6 +702,32 @@ Sets the tooltip text to display on mouse hover.
 - Related: get("tooltip")
 
 ---
+## setValue
+
+**Signature:** `undefined setValue(NotUndefined newValue)`
+**Return Type:** `undefined`
+**Call Scope:** unsafe
+**Minimal Example:** `{obj}.setValue("Hello");`
+
+**Description:**
+Sets the label text value. This is equivalent to calling `{obj}.set("text", newValue)` and is the preferred direct value API when updating the label contents. The value is forwarded to the component asynchronously when needed and triggers the normal value change handling.
+
+**Parameters:**
+
+| Name | Type | Forced | Description | Constraints |
+|------|------|--------|-------------|-------------|
+| newValue | NotUndefined | no | The new label text value | Use a String value for predictable results |
+
+**Property Links:**
+- Equivalent: set("text", newValue)
+- Related: getValue, get("text")
+
+**Cross References:**
+- `$API.ScriptLabel.set$`
+- `$API.ScriptLabel.getValue$`
+
+---
+
 ## setValueNormalized
 
 **Disabled:** redundant

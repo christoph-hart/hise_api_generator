@@ -31,7 +31,7 @@ The callback receives a JSON event object with positional data (`x`, `y`, `mouse
 
 ### Timer System
 
-ScriptPanel inherits from `SuspendableTimer`. Call `setTimerCallback(function(){...})` to register a zero-parameter callback, then `startTimer(ms)` to begin. The callback fires on the message thread. Call `stopTimer()` to stop. The timer is automatically stopped on recompilation.
+ScriptPanel inherits from `SuspendableTimer`. Call `setTimerCallback(function(){...})` to register a zero-parameter callback, then `startTimer(ms)` to begin. The callback fires on the message thread. Call `stopTimer()` to stop. ScriptPanel timers are suspended when no interface is present or the interface is suspended, unlike Timer objects created with `Engine.createTimerObject()`. The timer is automatically stopped on recompilation.
 
 ### Child Panel Hierarchy
 

@@ -816,7 +816,8 @@ WARN_LOGFILE           =
 INPUT                  = ../../hi_scripting/scripting/api \
                          ../../hi_scripting/scripting/engine \
                          ../../hi_scripting/scripting/scripting_audio_processor \
-                         ../../hi_scripting/scripting/scriptnode/api
+                         ../../hi_scripting/scripting/scriptnode/api \
+                         ../../hi_tools/hi_tools
 
 # This tag can be used to specify the character encoding of the source files
 # that doxygen parses. Internally doxygen uses the UTF-8 encoding. Doxygen uses
@@ -843,6 +844,7 @@ INPUT_ENCODING         = UTF-8
 
 FILE_PATTERNS          = ScriptingApiObjects.h \
                          ScriptingApiContent.h \
+                         MiscToolClasses.h \
                          DspInstance.h \
                          ScriptingApi.h \
                          JavascriptEngineMathObject.cpp \

@@ -1399,6 +1399,76 @@ Removes all images previously loaded via `loadImage()` from this panel's image c
 
 ---
 
+## startTimer
+
+**Signature:** `undefined startTimer(Integer milliseconds)`
+**Return Type:** `undefined`
+**Call Scope:** unsafe
+**Minimal Example:** `{obj}.startTimer(30);`
+
+**Description:**
+Starts or restarts the panel's message-thread timer with the given interval in milliseconds. Register a zero-argument callback with `setTimerCallback()` first. The timer is suspendable: HISE stops its callback while the interface is unavailable or suspended and resumes it when the interface becomes available again.
+
+**Parameters:**
+
+| Name | Type | Forced | Description | Constraints |
+|------|------|--------|-------------|-------------|
+| milliseconds | Integer | no | Timer interval in milliseconds | Use a practical UI interval such as 30 or greater |
+
+**Pitfalls:**
+- Starting the timer without a callback starts the timer mechanism but produces no useful callback work.
+- The callback is suspended when no interface is present. This differs from `Timer` objects created with `Engine.createTimerObject()`, which continue running without a visible interface.
+- Calling this method again restarts the timer at the new interval.
+
+**Cross References:**
+- `$API.ScriptPanel.setTimerCallback$`
+- `$API.ScriptPanel.stopTimer$`
+- `$API.Timer.startTimer$`
+
+**Example:**
+```javascript
+{obj}.setTimerCallback(function()
+{
+    this.repaint();
+});
+{obj}.startTimer(30);
+```
+
+---
+
+## stopTimer
+
+**Signature:** `undefined stopTimer()`
+**Return Type:** `undefined`
+**Call Scope:** unsafe
+**Minimal Example:** `{obj}.stopTimer();`
+
+**Description:**
+Stops the panel's suspendable message-thread timer. The registered callback remains installed and can be started again later with `startTimer()`.
+
+**Pitfalls:**
+- Stopping the timer does not clear the callback registered by `setTimerCallback()`.
+- Calling `stopTimer()` is safe when the timer is already stopped.
+
+**Cross References:**
+- `$API.ScriptPanel.startTimer$`
+- `$API.ScriptPanel.setTimerCallback$`
+- `$API.Timer.stopTimer$`
+
+**Example:**
+```javascript
+{obj}.setTimerCallback(function()
+{
+    this.repaint();
+
+    if (this.data.done)
+        this.stopTimer();
+});
+{obj}.startTimer(30);
+```
+
+---
+
 ## updateValueFromProcessorConnection
 
 **Signature:** `undefined updateValueFromProcessorConnection()`

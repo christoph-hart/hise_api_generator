@@ -2056,3 +2056,5 @@ LorisManager.process
 LorisManager.processCustom
 LorisManager.set
 LorisManager.synthesise
+ScriptPanel.startTimer
+ScriptPanel.stopTimer

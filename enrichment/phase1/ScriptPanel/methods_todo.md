@@ -59,6 +59,8 @@
 - [x] showControl
 - [x] startExternalFileDrag
 - [x] startInternalDrag
+- [x] startTimer
+- [x] stopTimer
 - [x] unloadAllImages
 - [x] updateValueFromProcessorConnection
 

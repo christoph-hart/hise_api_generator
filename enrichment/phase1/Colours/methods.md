@@ -3,7 +3,7 @@
 ## fromHsl
 
 **Signature:** `Integer fromHsl(Array hsl)`
-**Static:** true
+**Static:** false
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var c = Colours.fromHsl([0.0, 1.0, 0.5, 255]);`
@@ -31,7 +31,7 @@ Converts an HSL colour array to an ARGB integer colour value. Takes a four-eleme
 ## fromVec4
 
 **Signature:** `Integer fromVec4(Array vec4)`
-**Static:** true
+**Static:** false
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var c = Colours.fromVec4([1.0, 0.0, 0.0, 1.0]);`
@@ -55,7 +55,7 @@ Converts an RGBA float array to an ARGB integer colour value. Takes a four-eleme
 ## mix
 
 **Signature:** `Integer mix(Colour colour1, Colour colour2, Double alpha)`
-**Static:** true
+**Static:** false
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var blended = Colours.mix(Colours.blue, Colours.green, 0.5);`
@@ -83,7 +83,7 @@ Linearly interpolates between two colours in ARGB space. The `alpha` parameter c
 ## toHsl
 
 **Signature:** `Array toHsl(Colour colour)`
-**Static:** true
+**Static:** false
 **Return Type:** `Array`
 **Call Scope:** safe
 **Minimal Example:** `var hsl = Colours.toHsl(Colours.dodgerblue);`
@@ -107,7 +107,7 @@ Decomposes a colour into its HSL (hue, saturation, lightness) components plus al
 ## toVec4
 
 **Signature:** `Array toVec4(Colour colour)`
-**Static:** true
+**Static:** false
 **Return Type:** `Array`
 **Call Scope:** safe
 **Minimal Example:** `var rgba = Colours.toVec4(Colours.red);`
@@ -128,7 +128,7 @@ Converts a colour to a four-element float array `[r, g, b, a]` where each compon
 ## withAlpha
 
 **Signature:** `Integer withAlpha(Colour colour, Double alpha)`
-**Static:** true
+**Static:** false
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var semiRed = Colours.withAlpha(Colours.red, 0.5);`
@@ -149,7 +149,7 @@ Returns a new colour with the alpha channel replaced by the specified value. The
 ## withBrightness
 
 **Signature:** `Integer withBrightness(Colour colour, Double brightness)`
-**Static:** true
+**Static:** false
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var dark = Colours.withBrightness(Colours.red, 0.3);`
@@ -172,7 +172,7 @@ Returns a new colour with the brightness (HSB value component) replaced by the s
 ## withHue
 
 **Signature:** `Integer withHue(Colour colour, Double hue)`
-**Static:** true
+**Static:** false
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var shifted = Colours.withHue(Colours.red, 0.33);`
@@ -195,7 +195,7 @@ Returns a new colour with the hue replaced by the specified value. The hue param
 ## withMultipliedAlpha
 
 **Signature:** `Integer withMultipliedAlpha(Colour colour, Double factor)`
-**Static:** true
+**Static:** false
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var faded = Colours.withMultipliedAlpha(Colours.red, 0.5);`
@@ -218,7 +218,7 @@ Returns a new colour with the alpha channel multiplied by the given factor. The 
 ## withMultipliedBrightness
 
 **Signature:** `Integer withMultipliedBrightness(Colour colour, Double factor)`
-**Static:** true
+**Static:** false
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var darker = Colours.withMultipliedBrightness(Colours.dodgerblue, 0.7);`
@@ -241,7 +241,7 @@ Returns a new colour with the brightness (HSB value component) multiplied by the
 ## withMultipliedSaturation
 
 **Signature:** `Integer withMultipliedSaturation(Colour colour, Double factor)`
-**Static:** true
+**Static:** false
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var muted = Colours.withMultipliedSaturation(Colours.red, 0.5);`
@@ -264,7 +264,7 @@ Returns a new colour with the saturation (HSB saturation component) multiplied b
 ## withSaturation
 
 **Signature:** `Integer withSaturation(Colour colour, Double saturation)`
-**Static:** true
+**Static:** false
 **Return Type:** `Integer`
 **Call Scope:** safe
 **Minimal Example:** `var grey = Colours.withSaturation(Colours.red, 0.0);`

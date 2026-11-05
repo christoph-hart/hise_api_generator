@@ -617,6 +617,23 @@
         }
       ]
     },
+    "startTimer": {
+      "signature": "void startTimer(int milliseconds)",
+      "returnType": "void",
+      "description": "Starts the timer callback with the given period in milliseconds.",
+      "parameters": [
+        {
+          "name": "milliseconds",
+          "type": "int"
+        }
+      ]
+    },
+    "stopTimer": {
+      "signature": "void stopTimer()",
+      "returnType": "void",
+      "description": "Stops the timer if it was running.",
+      "parameters": []
+    },
     "unloadAllImages": {
       "signature": "void unloadAllImages()",
       "returnType": "void",

@@ -279,6 +279,14 @@ INFRASTRUCTURE_METHODS = {
     "setDebugLocation", "timerCallback", "allowRefCount",
     "isControlCallbackPending",       # REST API internal (ScriptComponent)
     "updateContentPropertyInternal",  # Internal property update (ScriptComponent)
+    "addChangeListener",              # SafeChangeBroadcaster infrastructure
+    "removeChangeListener",           # SafeChangeBroadcaster infrastructure
+    "removeAllChangeListeners",       # SafeChangeBroadcaster infrastructure
+    "enablePooledUpdate",             # SafeChangeBroadcaster infrastructure
+    "hasChangeListeners",             # SafeChangeBroadcaster infrastructure
+    "sendAllocationFreeChangeMessage",# SafeChangeBroadcaster infrastructure
+    "sendChangeMessage",              # SafeChangeBroadcaster infrastructure
+    "sendSynchronousChangeMessage",   # SafeChangeBroadcaster infrastructure
 }
 
 # C++ type substrings that indicate a non-scriptable (infrastructure) method.
@@ -296,6 +304,7 @@ NON_SCRIPTABLE_TYPE_PATTERNS = [
     "ProfileCollection",
     "WeakCallbackHolder",
     "SubComponentListener",
+    "SafeChangeListener",
     "NativeFunctionArgs",
     "Identifier",
     "Location",
