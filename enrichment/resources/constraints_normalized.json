@@ -73,10 +73,13 @@
   "Broadcaster": {
     "addComponentPropertyListener": {
       "object": [
-        "RuntimeIdCheck.ScriptComponent"
+        "Conditional.RuntimeIdCheck.ScriptComponent"
       ],
       "propertyList": [
-        "RuntimeIdCheck.ScriptComponentProperty"
+        "Conditional.RuntimeIdCheck.ScriptComponentProperty"
+      ],
+      "optionalFunction": [
+        "Conditional.CallbackArgCheck"
       ]
     },
     "addComponentRefreshListener": {
@@ -87,6 +90,9 @@
     "addComponentValueListener": {
       "object": [
         "RuntimeIdCheck.ScriptComponent"
+      ],
+      "optionalFunction": [
+        "Conditional.CallbackArgCheck"
       ]
     },
     "addDelayedListener": {
@@ -94,43 +100,72 @@
         "RangeCheck.{\"min\":0,\"inclusive\":true}"
       ]
     },
+    "addListener": {
+      "metadata": [
+      	"StringValidator.NotEmpty"
+      ],
+      "function": [
+      	"Conditional.CallbackArgCheck"
+      ]
+    },
     "attachToComplexData": {
+      "this": [
+        "Conditional.ObjectType.[\"string\", \"int\", \"var\"]"
+      ],
       "moduleIds": [
         "RuntimeIdCheck.ExternalDataHolder"
       ]
     },
     "attachToComponentMouseEvents": {
+      "this": [
+        "Conditional.ObjectType.[\"ScriptComponent\", \"MetaObjects::event\"]"
+      ],
       "componentIds": [
-        "RuntimeIdCheck.ScriptComponent"
+        "Conditional.RuntimeIdCheck.ScriptComponent"
       ]
     },
     "attachToComponentProperties": {
+      "this": [
+        "Conditional.ObjectType.[\"ScriptComponent\", \"string\", \"var\"]"
+      ],
       "componentIds": [
-        "RuntimeIdCheck.ScriptComponent"
+        "Conditional.RuntimeIdCheck.ScriptComponent"
       ],
       "propertyIds": [
         "RuntimeIdCheck.ScriptComponentProperty"
       ]
     },
     "attachToComponentValue": {
+      "this": [
+      	"Conditional.ObjectType.[\"ScriptComponent\", \"double\"]"
+      ],
       "componentIds": [
-        "RuntimeIdCheck.ScriptComponent"
+        "Conditional.RuntimeIdCheck.ScriptComponent" 
       ]
     },
     "attachToComponentVisibility": {
+      "this": [
+      	"Conditional.ObjectType.[\"ScriptComponent\", \"bool\"]"
+      ],
       "componentIds": [
-        "RuntimeIdCheck.ScriptComponent"
+        "Conditional.RuntimeIdCheck.ScriptComponent"
       ]
     },
     "attachToContextMenu": {
+      "this": [
+        "Conditional.ObjectType.[\"ScriptComponent\", \"int\"]"
+      ],
       "componentIds": [
-        "RuntimeIdCheck.ScriptComponent"
+        "Conditional.RuntimeIdCheck.ScriptComponent"
       ],
       "stateFunction": [
         "CallbackArgCheck.Function(type:String, index:int)"
       ]
     },
     "attachToEqEvents": {
+      "this": [
+        "Conditional.ObjectType.[\"string\", \"var\"]"
+      ],
       "moduleIds": [
         "RuntimeIdCheck.CurveEq"
       ],
@@ -139,6 +174,9 @@
       ]
     },
     "attachToRadioGroup": {
+      "this": [
+        "Conditional.ObjectType.[\"int\"]"
+      ],
       "radioGroupIndex": [
         "RangeCheck.{\"min\":0,\"inclusive\":false}"
       ]
@@ -154,6 +192,36 @@
     "attachToOtherBroadcaster": {
       "otherBroadcaster": [
         "ObjectType.Broadcaster"
+      ]
+    },
+    "attachToInterfaceSize": {
+      "this": [
+        "Conditional.ObjectType.[\"int\", \"int\"]"
+      ]
+    },
+    "attachToModuleParameter": {
+      "this": [
+        "Conditional.ObjectType.[\"string\", \"string\", \"double\"]"
+      ]
+    },
+    "attachToRoutingMatrix": {
+      "this": [
+        "Conditional.ObjectType.[\"string\", \"RoutingMatrix\"]"
+      ]
+    },
+    "attachToProcessingSpecs": {
+      "this": [
+        "Conditional.ObjectType.[\"double\", \"int\"]"
+      ]
+    },
+    "attachToNonRealtimeChange": {
+      "this": [
+        "Conditional.ObjectType.[\"bool\"]"
+      ]
+    },
+    "attachToSampleMap": {
+      "this": [
+        "Conditional.ObjectType.[\"string\", \"string\", \"var\"]"
       ]
     },
     "sendMessage": {
@@ -569,6 +637,11 @@
     "setKeyPressCallback": {
       "callback": [
         "CallbackArgCheck.Function(event:JSON{\"isFocusChange\":\"bool\",\"hasFocus\":\"bool\",\"character\":\"String\",\"specialKey\":\"bool\",\"isWhitespace\":\"bool\",\"isLetter\":\"bool\",\"isDigit\":\"bool\",\"keyCode\":\"int\",\"description\":\"String\",\"shift\":\"bool\",\"cmd\":\"bool\",\"alt\":\"bool\"})"
+      ]
+    },
+    "setPropertiesFromJSON": {
+      "jsonData": [
+        "Conditional.RuntimeIdCheck.ScriptComponentProperty"
       ]
     },
     "setSuspendTimerCallback": {
@@ -2116,11 +2189,6 @@
         "RangeCheck.{\"min\":0,\"max\":\"$PP.MAX_SCRIPT_HEIGHT$\",\"inclusive\":true}"
       ]
     },
-    "setPropertiesFromJSON": {
-      "jsonData": [
-        "RuntimeIdCheck.ScriptComponentProperty"
-      ]
-    },
     "setStyleSheetProperty": {
       "value": [
         "Conditional.type"
@@ -2635,11 +2703,6 @@
     "setMouseCallback": {
       "mouseFunction": [
         "CallbackArgCheck.Function(event:MetaObjects::event)"
-      ]
-    },
-    "setMouseCursor": {
-      "hitPoint": [
-        "RangeCheck.{\"min\":0.0,\"max\":1.0,\"inclusive\":true}"
       ]
     },
     "setPaintRoutine": {
@@ -3594,6 +3657,22 @@
         "CallbackArgCheck.Function(element:var, index:int?, array:Array?)"
       ]
     },
+    "clear":
+    {
+      "this": [
+        "MethodTouched.$Reset$"
+      ]
+    },
+    "push": {
+      "this": [
+        "MethodTouched.reserve$?hint$:Repeated calls to `Array.push` will reallocate the memory$>Array.reserve() to preallocate elements before inserting"
+      ]
+    },
+    "insert": {
+      "this": [
+        "MethodTouched.reserve$?hint$:Repeated calls to `Array.insert` will reallocate the memory$>Array.reserve() to preallocate elements before inserting"
+      ]
+    },
     "sort": {
       "comparator": [
         "CallbackArgCheck.Function(a:var, b:var)"
@@ -3607,7 +3686,7 @@
         "Conditional.functionName"
       ],
       "paintFunction": [
-        "CallbackArgCheck.Function(g:Graphics, obj:obj)"
+        "CallbackArgCheck.Function(g:Graphics, obj:MetaObjects::obj)"
       ]
     }
   },
