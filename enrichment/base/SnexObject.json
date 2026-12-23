@@ -1,0 +1,80 @@
+{
+  "className": "SnexObject",
+  "category": "object",
+  "description": "",
+  "methods": {
+    "autolinkApiMethods": {
+      "signature": "void autolinkApiMethods(var optionalObjectList)",
+      "returnType": "void",
+      "description": "Analyses the SNEX code and automatically binds all used API methods.",
+      "parameters": [
+        {
+          "name": "optionalObjectList",
+          "type": "var"
+        }
+      ]
+    },
+    "bindApiMethod": {
+      "signature": "void bindApiMethod(String classDotMethod)",
+      "returnType": "void",
+      "description": "Exposes an existing HiseScript API method (eg. `Engine.getUptime()`) as directly callable SNEX function.",
+      "parameters": [
+        {
+          "name": "classDotMethod",
+          "type": "String"
+        }
+      ]
+    },
+    "bindCallback": {
+      "signature": "void bindCallback(String id, var callback)",
+      "returnType": "void",
+      "description": "Call this to add HiseScript callable objects to be invoked by the SNEX / C++ code.",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "String"
+        },
+        {
+          "name": "callback",
+          "type": "var"
+        }
+      ]
+    },
+    "bindObjectMethod": {
+      "signature": "void bindObjectMethod(var object, String objectDotMethod)",
+      "returnType": "void",
+      "description": "Exposes a method on an existing HiseScript API object as a directly callable SNEX function.",
+      "parameters": [
+        {
+          "name": "object",
+          "type": "var"
+        },
+        {
+          "name": "objectDotMethod",
+          "type": "String"
+        }
+      ]
+    },
+    "createCallback": {
+      "signature": "var createCallback(String snexFunctionId, int numExpectedArgs)",
+      "returnType": "var",
+      "description": "Creates a callable object from a given function that can be passed to other methods.",
+      "parameters": [
+        {
+          "name": "snexFunctionId",
+          "type": "String"
+        },
+        {
+          "name": "numExpectedArgs",
+          "type": "int"
+        }
+      ]
+    },
+    "finalise": {
+      "signature": "void finalise()",
+      "returnType": "void",
+      "description": "Call this after you added all runtime functions.",
+      "parameters": []
+    }
+  }
+}

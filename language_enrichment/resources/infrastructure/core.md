@@ -21,6 +21,8 @@ Source files consulted:
 ## 1. Audio Buffer Types: span and dyn
 
 Scriptnode uses two fundamental array types from the `snex::Types` namespace.
+These are C++ APIs. SNEX does not expose `toSimd()` or `isSimdable()` on either type.
+In SNEX, `float4` is an alias for `span<float, 4>` and does not guarantee vector instructions.
 
 ### span<T, Size>
 

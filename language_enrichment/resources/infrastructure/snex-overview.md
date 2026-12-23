@@ -47,8 +47,7 @@ DspNetworks/
 An accompanying `.xml` metadata file stores parameter definitions, ranges, and
 ExternalData configuration.
 
-SNEX uses either the asmjit backend (x86/x64 JIT compilation) or the MIR
-backend (`SNEX_MIR_BACKEND` preprocessor flag) for code generation.
+SNEX uses MIR for native code generation. The interpreter remains available for debugging.
 
 ---
 

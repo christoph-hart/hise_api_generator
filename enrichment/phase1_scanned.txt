@@ -2058,3 +2058,9 @@ LorisManager.set
 LorisManager.synthesise
 ScriptPanel.startTimer
 ScriptPanel.stopTimer
+SnexObject.autolinkApiMethods
+SnexObject.bindApiMethod
+SnexObject.bindCallback
+SnexObject.bindObjectMethod
+SnexObject.createCallback
+SnexObject.finalise

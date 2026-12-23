@@ -106,6 +106,10 @@
       "signature": "var getModulatorChain(var chainIndex)",
       "objectType": "Modulator"
     },
+    "Engine.createSnexObject": {
+      "signature": "SnexObject createSnexObject(String fileName, String instanceId)",
+      "objectType": "SnexObject"
+    },
     "Engine.createAndRegisterAudioFile": {
       "signature": "ScriptAudioFile createAndRegisterAudioFile(int index)",
       "objectType": "AudioFile"

@@ -42,6 +42,12 @@
         }
       ]
     },
+    "createNonceForTimestamp": {
+      "signature": "String createNonceForTimestamp()",
+      "returnType": "String",
+      "description": "Creates and stores a random int number that is checked with the next checkExpirationData call.",
+      "parameters": []
+    },
     "getLicenseKeyFile": {
       "signature": "var getLicenseKeyFile()",
       "returnType": "var",

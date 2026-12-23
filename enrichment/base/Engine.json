@@ -242,6 +242,21 @@
       "description": "Creates a NKS manager object (requires the proprietary SDK).",
       "parameters": []
     },
+    "createSnexObject": {
+      "signature": "var createSnexObject(String fileName, String instanceId)",
+      "returnType": "var",
+      "description": "Creates a SNEX object from the given filename.",
+      "parameters": [
+        {
+          "name": "fileName",
+          "type": "String"
+        },
+        {
+          "name": "instanceId",
+          "type": "String"
+        }
+      ]
+    },
     "createThreadSafeStorage": {
       "signature": "var createThreadSafeStorage()",
       "returnType": "var",

@@ -1,0 +1,1 @@
+Makes an inline HISEScript function available to SNEX under the supplied ID. The ID must match the name expected by the SNEX code. Use an inline function so it is safe to call from realtime SNEX code, and bind it during `onInit` before calling `finalise()`. Example declaration: `inline function getValue() { return 0.5; }`.

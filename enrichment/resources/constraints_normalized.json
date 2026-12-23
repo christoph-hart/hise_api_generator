@@ -2164,7 +2164,7 @@
     },
     "set": {
       "propertyName": [
-        "RuntimeIdCheck.ScriptComponentProperty"
+        "Conditional.RuntimeIdCheck.ScriptComponentProperty"
       ],
       "value": [
         "Conditional.propertyId"

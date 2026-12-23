@@ -15,6 +15,7 @@
 ```text
 tempo_duration_delay_mix
   MusicalDuration        control.tempo_sync
+  DurationPosition       control.cable_expr
   DurationNormaliser     control.normaliser
   EchoMix                template.dry_wet
     EchoMix_wet_path
@@ -53,14 +54,17 @@ tempo_duration_delay_mix
 - `MusicalDuration.Enabled` = `On`
 - Supported durations = `[83.333, 750]` ms for locked public limits.
 - `MusicalDuration` output -> `SyncedDelay.DelayTime` unscaled milliseconds
-- `MusicalDuration` output -> `DurationNormaliser.Value` with range `[83.333, 750]`
+- `AllowCompilation` = `true`
+- `MusicalDuration` output -> `DurationPosition.Value` in raw milliseconds
+- `DurationPosition.Code` = `(input - 83.333) / (750 - 83.333)`
+- `DurationPosition` output -> `DurationNormaliser.Value` as a raw 0..1 position
 - `DurationNormaliser` output -> `EchoMix.DryWet` range = `[0.15, 0.65]`
 - `SyncedDelay.FadeTime` = `256` samples
 - Wet-path order = `SyncedDelay`, `EchoMix_wet_gain`
 
 ## Friction Comments To Weave In
 
-- Before `DurationNormaliser`: set its input range to the exact source millisecond domain; the node is not a unit converter.
+- Before `DurationNormaliser`: compute the position explicitly. The normaliser passes it through without rescaling.
 - Before parallel connections: DelayTime receives raw milliseconds while DryWet receives normalized source position.
 - Before wet path: preserve the template wet gain after the delay.
 

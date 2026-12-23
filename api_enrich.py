@@ -69,6 +69,7 @@ CATEGORY_MAP = {
     "Message": "namespace",
     "ModuleIds": "namespace",
     "Sampler": "namespace",
+    "SnexObject": "object",
     "Server": "namespace",
     "Settings": "namespace",
     "String": "namespace",

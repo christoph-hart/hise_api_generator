@@ -125,6 +125,12 @@
       "description": "Returns list of component's children",
       "parameters": []
     },
+    "getCSSSelectors": {
+      "signature": "var getCSSSelectors()",
+      "returnType": "var",
+      "description": "Returns a array with all selectors used by this component.",
+      "parameters": []
+    },
     "getElementProperty": {
       "signature": "var getElementProperty(int elementId, String propertyId)",
       "returnType": "var",

@@ -622,6 +622,31 @@ None.
 **Related Preprocessors:**
 `HISE_INCLUDE_NKS_SDK`
 
+## createSnexObject
+
+**Signature:** `var createSnexObject(String fileName, String instanceId)`
+**Return Type:** `ScriptObject`
+**Call Scope:** init
+**Minimal Example:** `var snex = Engine.createSnexObject("my_snex_file.h", "mySnexInstance");`
+
+**Description:**
+Creates a SNEX callable object from the specified script file. The returned `SnexObject` can bind HiseScript callbacks for use from SNEX or C++ code. Call `bindCallback()` for each runtime callback, then call `finalise()` to compile and resolve them. Creation is restricted to `onInit`.
+
+**Parameters:**
+
+| Name | Type | Forced | Description | Constraints |
+|------|------|--------|-------------|-------------|
+| fileName | String | no | SNEX source file to load. | Resolved relative to the script directory in backend builds. |
+| instanceId | String | no | Identifier for this SNEX object instance. | Converted to a valid C++ variable name internally. |
+
+**Pitfalls:**
+- Must be created during `onInit`; calls outside `onInit` report a script error.
+- Bind the object's callbacks and call `finalise()` before SNEX code invokes them.
+
+**Cross References:**
+- `$API.SnexObject.bindCallback$`
+- `$API.SnexObject.finalise$`
+
 ## createNeuralNetwork
 
 **Signature:** `ScriptNeuralNetwork createNeuralNetwork(String id)`
